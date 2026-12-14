@@ -1,0 +1,6 @@
+/* Page-specific styles for pages/new-visit.html (OPD Consultation & Dictation) */
+.dictate-btn {
+  height: 1.5rem;
+  font-size: 0.68rem;
+  padding: 0 0.55rem;
+}

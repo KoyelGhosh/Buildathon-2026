@@ -1,0 +1,7 @@
+/* Page-specific styles for pages/patient-detail.html (Patient Longitudinal Profile) */
+.visit-entry {
+  background: var(--bg-elevated);
+}
+.danger-zone-card {
+  border-color: var(--signal-danger-border);
+}

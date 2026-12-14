@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screen 03: Patient Profile & History — CareThread</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../styles/patient-detail.css" />
+</head>
+<body>
+  <div class="site-nav-shell">
+    <header class="site-nav">
+      <a href="../index.html" class="brand-anchor">
+        <span class="brand-seal">CT</span>
+        <span class="brand-meta">
+          <span class="brand-name">CareThread</span>
+          <span class="brand-tag">Clinical Continuity</span>
+        </span>
+      </a>
+
+      <nav id="primaryNavRail" class="nav-rail" aria-label="Primary Navigation">
+        <a href="../index.html" class="nav-item "><span class="nav-idx">00</span><span>Overview</span></a>
+        <a href="login.html" class="nav-item "><span class="nav-idx">01</span><span>Hospital Login</span></a>
+        <a href="patients.html" class="nav-item "><span class="nav-idx">02</span><span>Patients & Consent</span></a>
+        <a href="patient-detail.html" class="nav-item active"><span class="nav-idx">03</span><span>Patient Profile</span></a>
+        <a href="new-visit.html" class="nav-item "><span class="nav-idx">04</span><span>New Visit</span></a>
+        <a href="summary.html" class="nav-item "><span class="nav-idx">05</span><span>30s Summary</span></a>
+      </nav>
+
+      <div class="nav-controls">
+        <span class="hospital-chip" title="Authenticated Hospital Context">
+          <span class="pulse-beacon"></span>
+          <span id="sessionHospitalLabel">Demo Hospital A</span>
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-expanded="false" aria-controls="primaryNavRail">
+          Menu
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    
+    <div class="page-header" data-scroll="zoom-in">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+          <span class="badge badge-primary">Patient ID: PAT-101</span>
+          <span class="badge badge-success">Space: patient_101</span>
+        </div>
+        <h1 class="page-title">Rina Das, <span class="editorial-serif">52 yrs (Female)</span></h1>
+        <p class="page-subtitle">Longitudinal cross-hospital records, active medication correction, and right-to-erasure controls.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="new-visit.html" class="btn btn-primary">+ Record New Visit</a>
+        <a href="summary.html" class="btn btn-outline">30s Summary →</a>
+      </div>
+    </div>
+
+    <div class="grid-sidebar" data-scroll="zoom-in">
+      <div class="stack">
+        <div class="card card-hover">
+          <div class="card-header">
+            <div class="card-header-row">
+              <h2 class="card-title">Recorded Hospital Visits</h2>
+              <span class="badge" id="visitCountBadge">2 Visits</span>
+            </div>
+          </div>
+          <div class="card-body" id="visitsList">
+            <div class="card visit-entry">
+              <div class="card-header">
+                <div class="card-header-row">
+                  <strong>2026-12-01 · Demo Hospital A</strong>
+                  <span class="badge badge-primary">Dr. Ananya Sen</span>
+                </div>
+                <p class="card-desc">Reason: <strong>fever and cough</strong> · Diagnosis: <strong>respiratory infection</strong></p>
+              </div>
+              <div class="card-body" style="padding-top:0.25rem;">
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <span class="badge badge-danger">Allergy: penicillin</span>
+                  <span class="badge badge-success">Test: CBC (normal)</span>
+                  <span class="badge">Rx: azithromycin 500 mg daily</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card visit-entry">
+              <div class="card-header">
+                <div class="card-header-row">
+                  <strong>2026-12-14 · Demo Hospital B</strong>
+                  <span class="badge badge-warning">Dr. Rajesh Roy</span>
+                </div>
+                <p class="card-desc">Reason: <strong>cough follow-up</strong> · Diagnosis: <strong>persistent cough</strong></p>
+              </div>
+              <div class="card-body" style="padding-top:0.25rem;">
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <span class="badge badge-warning">Test: CBC (flagged duplicate)</span>
+                  <span class="badge">Pending Rx review</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-hover">
+          <div class="card-header">
+            <h2 class="card-title">Medications & Memory Correction</h2>
+            <p class="card-desc">Stopping a medicine or updating a dose updates the clinical record and corrects the stored memory fact.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dose</th>
+                  <th>Prescribed At</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="medsTableBody">
+                <tr>
+                  <td><strong>azithromycin</strong></td>
+                  <td><input class="input" style="height:1.9rem; width:135px;" value="500 mg daily" onchange="updateMedDose(this.value)" /></td>
+                  <td>Demo Hospital A (2026-12-01)</td>
+                  <td><span class="badge badge-success" id="azithroStatus">active</span></td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline" id="azithroBtn" onclick="toggleAzithro()">Stop Medicine</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card card-hover">
+          <div class="card-header">
+            <h3 class="card-title">Recorded Allergies</h3>
+          </div>
+          <div class="card-body" id="allergiesBox">
+            <div class="alert-box danger">
+              <div>
+                <strong>Penicillin (Severe)</strong>
+                <div style="font-size:0.76rem; margin-top:2px;">Recorded 2026-12-01 at Demo Hospital A. Blocks amoxicillin & ampicillin.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-hover">
+          <div class="card-header">
+            <h3 class="card-title">Recent Diagnostic Tests</h3>
+          </div>
+          <div class="card-body" id="testsBox">
+            <div class="alert-box warning">
+              <div>
+                <strong>CBC (Complete Blood Count)</strong>
+                <div style="font-size:0.76rem; margin-top:2px;">2026-12-01 · Demo Hospital A · Result: <strong>Normal</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-hover danger-zone-card">
+          <div class="card-header">
+            <h3 class="card-title" style="color:var(--signal-danger);">Right to Erasure ("Forget Me")</h3>
+            <p class="card-desc">Deletes all visit records and erases patient space <code>patient_101</code>.</p>
+          </div>
+          <div class="card-body">
+            <button type="button" class="btn btn-danger btn-full" onclick="eraseAllPatientData()">
+              Forget Me — Erase All Patient History
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>CareThread</strong> · Portable Clinical Memory Prototype · Synthetic Demo Dataset</div>
+      <div class="footer-links">
+        <a href="../index.html">00 · Overview</a>
+        <a href="login.html">01 · Hospital Login</a>
+        <a href="patients.html">02 · Patients & Consent</a>
+        <a href="patient-detail.html">03 · Patient Profile</a>
+        <a href="new-visit.html">04 · New Visit</a>
+        <a href="summary.html">05 · 30s Summary</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="../script.js"></script>
+  <script src="../scripts/patient-detail-wireup.js"></script>
+</body>
+</html>

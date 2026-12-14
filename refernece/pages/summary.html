@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screen 05: 30-Second Doctor Summary — CareThread</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../styles/summary.css" />
+</head>
+<body>
+  <div class="site-nav-shell">
+    <header class="site-nav">
+      <a href="../index.html" class="brand-anchor">
+        <span class="brand-seal">CT</span>
+        <span class="brand-meta">
+          <span class="brand-name">CareThread</span>
+          <span class="brand-tag">Clinical Continuity</span>
+        </span>
+      </a>
+
+      <nav id="primaryNavRail" class="nav-rail" aria-label="Primary Navigation">
+        <a href="../index.html" class="nav-item "><span class="nav-idx">00</span><span>Overview</span></a>
+        <a href="login.html" class="nav-item "><span class="nav-idx">01</span><span>Hospital Login</span></a>
+        <a href="patients.html" class="nav-item "><span class="nav-idx">02</span><span>Patients & Consent</span></a>
+        <a href="patient-detail.html" class="nav-item "><span class="nav-idx">03</span><span>Patient Profile</span></a>
+        <a href="new-visit.html" class="nav-item "><span class="nav-idx">04</span><span>New Visit</span></a>
+        <a href="summary.html" class="nav-item active"><span class="nav-idx">05</span><span>30s Summary</span></a>
+      </nav>
+
+      <div class="nav-controls">
+        <span class="hospital-chip" title="Authenticated Hospital Context">
+          <span class="pulse-beacon"></span>
+          <span id="sessionHospitalLabel">Demo Hospital A</span>
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-expanded="false" aria-controls="primaryNavRail">
+          Menu
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    
+    <div class="page-header" data-scroll="zoom-in">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+          <span class="badge badge-primary">Screen 05 · 30-Second Doctor Briefing</span>
+          <span class="badge badge-warning">Hospital B Consultation View</span>
+        </div>
+        <h1 class="page-title">30-Second Summary — <span class="editorial-serif">Rina Das (52)</span></h1>
+        <p class="page-subtitle">Deterministic safety alerts paired with a cue-tailored clinical briefing for <strong data-current-hospital>Demo Hospital B</strong>.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <input class="input" id="cueInput" style="width:220px;" value="cough follow-up" placeholder="Reason for visit cue..." />
+        <button type="button" class="btn btn-primary" onclick="runBriefing()">Generate Briefing</button>
+      </div>
+    </div>
+
+    <div class="grid-2" data-scroll="zoom-in">
+      <div class="alert-box danger">
+        <div>
+          <div style="font-weight:700; font-size:0.86rem;">CRITICAL ALLERGY CLASH: Penicillin Group</div>
+          <p style="margin-top:0.25rem; font-size:0.81rem;">Draft prescription <strong>amoxicillin 500 mg</strong> clashes with documented <strong>penicillin</strong> allergy (recorded 2026-12-01 at Demo Hospital A).</p>
+        </div>
+      </div>
+
+      <div class="alert-box warning">
+        <div>
+          <div style="font-weight:700; font-size:0.86rem;">REPEAT TEST WARNING: CBC within 30 Days</div>
+          <p style="margin-top:0.25rem; font-size:0.81rem;">A <strong>CBC blood test</strong> was completed 13 days ago on 2026-12-01 at Demo Hospital A with result: <strong>Normal</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" data-scroll="zoom-out">
+      <div class="card card-hover">
+        <div class="card-header">
+          <div class="card-header-row">
+            <h2 class="card-title">From Memory: Cue-Tailored Briefing</h2>
+            <span class="badge badge-success">Read time: ~18 sec</span>
+          </div>
+          <p class="card-desc">Surfaces prior episodes, active medicines, allergies, and recent lab results across hospitals.</p>
+        </div>
+        <div class="card-body">
+          <div class="terminal" id="briefingTerminal">
+            <div class="briefing-heading">// Briefing tailored to cue: "cough follow-up"</div>
+            <div>• <strong>Allergies:</strong> Penicillin (recorded 2026-12-01 at Demo Hospital A).</div>
+            <div>• <strong>Prior Episode:</strong> Presented on 2026-12-01 at Demo Hospital A with fever and cough; diagnosed with respiratory infection.</div>
+            <div>• <strong>Medications:</strong> Prescribed azithromycin 500 mg daily (active).</div>
+            <div>• <strong>Diagnostics:</strong> CBC blood test performed on 2026-12-01 at Demo Hospital A (Result: normal).</div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.25rem;">
+            <span class="card-desc">Isolated space: <code>patient_101</code></span>
+            <a href="patient-detail.html" class="btn btn-sm btn-outline">Edit Meds / Erase Space →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="card-header">
+          <h2 class="card-title">"What do you remember?"</h2>
+          <p class="card-desc">Ask natural-language clinical questions directly against Rina Das's cross-hospital memory.</p>
+        </div>
+        <div class="card-body">
+          <div style="display:flex; gap:0.5rem;">
+            <input class="input" id="askInput" value="What allergies and recent blood tests does Rina Das have?" />
+            <button type="button" class="btn btn-primary" onclick="askMemory()">Ask</button>
+          </div>
+
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="quickAsk('Does she have any antibiotic allergies?')">Antibiotic allergies?</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="quickAsk('What treatment did Hospital A give?')">Hospital A treatment?</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="quickAsk('Was a CBC done recently?')">Recent CBC?</button>
+          </div>
+
+          <div class="terminal" id="askResultBox" style="flex:1;">
+            <div style="color:var(--ink-muted); margin-bottom:0.25rem;">Memory Context Response:</div>
+            <div id="askAnswer">Rina Das has a documented allergy to <strong>penicillin</strong> and completed a <strong>CBC blood test (normal)</strong> on 2026-12-01 at Demo Hospital A, where she was treated with azithromycin 500 mg daily for a respiratory infection.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>CareThread</strong> · Portable Clinical Memory Prototype · Synthetic Demo Dataset</div>
+      <div class="footer-links">
+        <a href="../index.html">00 · Overview</a>
+        <a href="login.html">01 · Hospital Login</a>
+        <a href="patients.html">02 · Patients & Consent</a>
+        <a href="patient-detail.html">03 · Patient Profile</a>
+        <a href="new-visit.html">04 · New Visit</a>
+        <a href="summary.html">05 · 30s Summary</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="../script.js"></script>
+  <script src="../scripts/summary-wireup.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview & Clinical Continuity — CareThread</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="styles/overview.css" />
+</head>
+<body>
+  <div class="site-nav-shell">
+    <header class="site-nav">
+      <a href="index.html" class="brand-anchor">
+        <span class="brand-seal">CT</span>
+        <span class="brand-meta">
+          <span class="brand-name">CareThread</span>
+          <span class="brand-tag">Clinical Continuity</span>
+        </span>
+      </a>
+
+      <nav id="primaryNavRail" class="nav-rail" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-item active"><span class="nav-idx">00</span><span>Overview</span></a>
+        <a href="pages/login.html" class="nav-item "><span class="nav-idx">01</span><span>Hospital Login</span></a>
+        <a href="pages/patients.html" class="nav-item "><span class="nav-idx">02</span><span>Patients & Consent</span></a>
+        <a href="pages/patient-detail.html" class="nav-item "><span class="nav-idx">03</span><span>Patient Profile</span></a>
+        <a href="pages/new-visit.html" class="nav-item "><span class="nav-idx">04</span><span>New Visit</span></a>
+        <a href="pages/summary.html" class="nav-item "><span class="nav-idx">05</span><span>30s Summary</span></a>
+      </nav>
+
+      <div class="nav-controls">
+        <span class="hospital-chip" title="Authenticated Hospital Context">
+          <span class="pulse-beacon"></span>
+          <span id="sessionHospitalLabel">Demo Hospital A</span>
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-expanded="false" aria-controls="primaryNavRail">
+          Menu
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    
+    <section class="hero-stage" data-scroll="zoom-in">
+      <div class="hero-orb" data-parallax="0.14"></div>
+      <div style="position:relative; z-index:2;">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span class="badge badge-primary">PS-01 · Cross-Hospital Continuity</span>
+          <span class="badge badge-success">Consent-Gated Memory</span>
+        </div>
+        <h1 class="hero-headline">
+          A patient record that <span class="editorial-serif">travels</span> with the patient.
+        </h1>
+        <p class="page-subtitle">
+          Every OPD clinician across SSKM, NRS, Medical College, and private facilities opens a unified longitudinal chart—allergies, active medications, and recent lab results—in under 30 seconds.
+        </p>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1.35rem;">
+          <a href="pages/login.html" class="btn btn-outline">01. Hospital Login</a>
+          <a href="pages/summary.html" class="btn btn-primary">Launch 30s Summary →</a>
+        </div>
+      </div>
+
+      <div class="hero-telemetry" data-parallax="-0.06">
+        <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--accent-cobalt); font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">
+          // Active Demo Space Telemetry
+        </div>
+        <div class="telemetry-row">
+          <span style="color:var(--ink-secondary);">Patient Space</span>
+          <code>patient_101</code>
+        </div>
+        <div class="telemetry-row">
+          <span style="color:var(--ink-secondary);">Subject</span>
+          <strong>Rina Das · 52F</strong>
+        </div>
+        <div class="telemetry-row">
+          <span style="color:var(--ink-secondary);">Critical Allergy</span>
+          <span class="badge badge-danger">Penicillin</span>
+        </div>
+        <div class="telemetry-row">
+          <span style="color:var(--ink-secondary);">Last Lab (13d ago)</span>
+          <span class="badge badge-success">CBC · Normal</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-4" data-scroll="zoom-in">
+      <div class="card card-hover">
+        <div class="card-header">
+          <span class="metric-lbl">Seeded Patients</span>
+          <span class="metric-val">03</span>
+        </div>
+        <div class="card-body">
+          <span class="card-desc">Isolated memory namespaces: <code>patient_101</code> to <code>103</code></span>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="card-header">
+          <span class="metric-lbl">OPD Briefing Time</span>
+          <span class="metric-val">18s</span>
+        </div>
+        <div class="card-body">
+          <span class="card-desc">Cue-tailored clinical recall upon arrival</span>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="card-header">
+          <span class="metric-lbl">Allergy Guardrail</span>
+          <span class="metric-val" style="color:var(--signal-danger);">100%</span>
+        </div>
+        <div class="card-body">
+          <span class="card-desc">Penicillin group blocks amoxicillin</span>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="card-header">
+          <span class="metric-lbl">Duplicate Lab Window</span>
+          <span class="metric-val" style="color:var(--signal-warn);">30d</span>
+        </div>
+        <div class="card-body">
+          <span class="card-desc">Flags repeat CBC & imaging orders</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-scroll="zoom-out">
+      <div class="card-header">
+        <div class="card-header-row">
+          <div>
+            <h2 class="card-title">End-to-End 3-Minute Clinical Demo Flow</h2>
+            <p class="card-desc">Follow synthetic patient <strong>Rina Das, 52</strong> across Demo Hospital A and Demo Hospital B.</p>
+          </div>
+          <span class="badge badge-primary">4 Interactive Workflows</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid-4">
+          <div class="card card-hover step-card">
+            <div class="card-header">
+              <span class="badge badge-primary" style="width:fit-content;">Step 01 · Capture</span>
+              <h3 class="card-title" style="font-size:0.96rem; margin-top:0.25rem;">Visit 1 at Hospital A</h3>
+            </div>
+            <div class="card-body">
+              <p class="card-desc">Sign in as Dr. Ananya Sen at Demo Hospital A and record <strong>penicillin allergy</strong>, <strong>CBC (normal)</strong>, and <strong>azithromycin</strong>.</p>
+            </div>
+            <div class="card-footer">
+              <a href="pages/new-visit.html" class="btn btn-sm btn-outline btn-full">Record Visit 1 →</a>
+            </div>
+          </div>
+
+          <div class="card card-hover step-card">
+            <div class="card-header">
+              <span class="badge badge-primary" style="width:fit-content;">Step 02 · Transfer</span>
+              <h3 class="card-title" style="font-size:0.96rem; margin-top:0.25rem;">Switch to Hospital B</h3>
+            </div>
+            <div class="card-body">
+              <p class="card-desc">Two weeks later, switch active hospital session to <strong>Dr. Rajesh Roy at Demo Hospital B</strong>.</p>
+            </div>
+            <div class="card-footer">
+              <a href="pages/login.html" class="btn btn-sm btn-outline btn-full">Switch Hospital →</a>
+            </div>
+          </div>
+
+          <div class="card card-hover step-card">
+            <div class="card-header">
+              <span class="badge badge-warning" style="width:fit-content;">Step 03 · Recall</span>
+              <h3 class="card-title" style="font-size:0.96rem; margin-top:0.25rem;">30s Summary & Clashes</h3>
+            </div>
+            <div class="card-body">
+              <p class="card-desc">Read the 30-second briefing, query <em>"What do you remember?"</em>, and inspect <strong>amoxicillin</strong> + repeat <strong>CBC</strong> flags.</p>
+            </div>
+            <div class="card-footer">
+              <a href="pages/summary.html" class="btn btn-sm btn-primary btn-full">Open 30s Summary →</a>
+            </div>
+          </div>
+
+          <div class="card card-hover step-card">
+            <div class="card-header">
+              <span class="badge badge-danger" style="width:fit-content;">Step 04 · Govern</span>
+              <h3 class="card-title" style="font-size:0.96rem; margin-top:0.25rem;">Correct Meds & Erase</h3>
+            </div>
+            <div class="card-body">
+              <p class="card-desc">Stop azithromycin so active medications update cleanly, or erase Rina Das's record via <strong>"Forget me"</strong>.</p>
+            </div>
+            <div class="card-footer">
+              <a href="pages/patient-detail.html" class="btn btn-sm btn-outline btn-full">Manage Profile →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2" data-scroll="zoom-in">
+      <div class="card card-hover">
+        <div class="card-header">
+          <h3 class="card-title">Today: Fragmented Paper Records</h3>
+          <p class="card-desc">What happens when patients transfer between district and tertiary hospitals</p>
+        </div>
+        <div class="card-body">
+          <div class="alert-box neutral"><span><strong>Loose paper folders:</strong> Patients carry worn prescriptions across SSKM, NRS, and Medical College; critical pages go missing.</span></div>
+          <div class="alert-box neutral"><span><strong>Allergies rely on recall:</strong> In a 3-minute OPD slot, patients forget exact drug names such as penicillin.</span></div>
+          <div class="alert-box neutral"><span><strong>Redundant diagnostics:</strong> Clinicians re-order CBC panels completed days earlier due to missing reports.</span></div>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="card-header">
+          <h3 class="card-title">With CareThread: Portable Clinical Memory</h3>
+          <p class="card-desc">Consent-gated cross-hospital continuity with deterministic safety guardrails</p>
+        </div>
+        <div class="card-body">
+          <div class="alert-box success"><span><strong>History follows the patient:</strong> Consent-gated space <code>patient_101</code> travels seamlessly across every hospital.</span></div>
+          <div class="alert-box danger"><span><strong>Clashing prescriptions blocked:</strong> Drafting amoxicillin triggers an instant penicillin-group alert.</span></div>
+          <div class="alert-box warning"><span><strong>Recent labs surfaced:</strong> Ordering a repeat CBC within 30 days displays the prior result and date.</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>CareThread</strong> · Portable Clinical Memory Prototype · Synthetic Demo Dataset</div>
+      <div class="footer-links">
+        <a href="index.html">00 · Overview</a>
+        <a href="pages/login.html">01 · Hospital Login</a>
+        <a href="pages/patients.html">02 · Patients & Consent</a>
+        <a href="pages/patient-detail.html">03 · Patient Profile</a>
+        <a href="pages/new-visit.html">04 · New Visit</a>
+        <a href="pages/summary.html">05 · 30s Summary</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+  
+</body>
+</html>
