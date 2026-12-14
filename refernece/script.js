@@ -36,13 +36,18 @@
     });
   }
 
-  // Mobile Nav Drawer Toggle
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const navRail = document.getElementById('primaryNavRail');
-  if (mobileMenuBtn && navRail) {
-    mobileMenuBtn.addEventListener('click', () => {
-      const isOpen = navRail.classList.toggle('open');
-      mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+  // Collapsible Left Sidebar: hamburger menu logo expands/collapses the rail
+  const sidebarToggle = document.getElementById('mobileMenuBtn');
+  if (sidebarToggle) {
+    function setSidebarExpanded(expanded) {
+      document.body.classList.toggle('sidebar-expanded', expanded);
+      sidebarToggle.setAttribute('aria-expanded', String(expanded));
+      sidebarToggle.setAttribute('aria-label', expanded ? 'Collapse sidebar' : 'Expand sidebar');
+      localStorage.setItem('carethread_sidebar_expanded', expanded ? 'true' : 'false');
+    }
+    setSidebarExpanded(localStorage.getItem('carethread_sidebar_expanded') === 'true');
+    sidebarToggle.addEventListener('click', () => {
+      setSidebarExpanded(!document.body.classList.contains('sidebar-expanded'));
     });
   }
 

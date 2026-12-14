@@ -8,25 +8,30 @@
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Precision Daylight Palette */
-  --bg-canvas: #f4f5f7;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f9fafb;
-  --bg-glass: rgba(255, 255, 255, 0.82);
+  /* Emerald Spring color theme (21st.dev/@serafimcloud/themes/emerald-spring)
+     --background/--foreground/--primary/--card/--secondary/--accent/
+     --muted/--muted-foreground/--border tokens mapped onto the variables
+     below. (--accent-cobalt* keeps its old name; it is now the emerald
+     primary. Danger uses the theme destructive hue, darkened for text.) */
+  --bg-canvas: hsl(160 30% 99%);
+  --bg-surface: hsl(0 0% 100%);
+  --bg-elevated: hsl(160 25% 94%);
+  --bg-glass: hsl(160 30% 99% / 0.82);
 
-  --ink-primary: #0d1117;
-  --ink-secondary: #475467;
-  --ink-muted: #667085;
+  --ink-primary: hsl(160 50% 10%);
+  --ink-secondary: hsl(160 25% 30%);
+  --ink-muted: hsl(160 15% 45%);
 
-  /* Clinical Cobalt & Signal Accents */
-  --accent-cobalt: #0f4c81;
-  --accent-cobalt-bright: #1d6fb8;
-  --accent-cobalt-soft: rgba(15, 76, 129, 0.08);
-  --accent-cobalt-glow: rgba(29, 111, 184, 0.16);
+  /* Emerald Spring primary & signal accents */
+  --accent-cobalt: hsl(160 84% 35%);
+  --accent-cobalt-bright: hsl(160 84% 45%);
+  --accent-cobalt-soft: hsl(160 84% 35% / 0.08);
+  --accent-cobalt-glow: hsl(160 84% 45% / 0.16);
+  --accent-cobalt-border: hsl(160 84% 35% / 0.26);
 
-  --signal-danger: #b42318;
-  --signal-danger-bg: rgba(180, 35, 24, 0.07);
-  --signal-danger-border: rgba(180, 35, 24, 0.28);
+  --signal-danger: hsl(0 72% 42%);
+  --signal-danger-bg: hsl(0 84% 60% / 0.07);
+  --signal-danger-border: hsl(0 84% 60% / 0.28);
 
   --signal-warn: #b54708;
   --signal-warn-bg: rgba(181, 71, 8, 0.08);
@@ -36,34 +41,38 @@
   --signal-ok-bg: rgba(6, 118, 71, 0.08);
   --signal-ok-border: rgba(6, 118, 71, 0.28);
 
-  --hairline: rgba(13, 17, 23, 0.09);
-  --hairline-strong: rgba(13, 17, 23, 0.16);
-  --spotlight-color: rgba(15, 76, 129, 0.11);
+  --hairline: hsl(160 50% 10% / 0.09);
+  --hairline-strong: hsl(160 50% 10% / 0.16);
+  --spotlight-color: hsl(160 84% 35% / 0.11);
 
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-pill: 9999px;
+  --sidebar-width: 18rem;
+  --sidebar-collapsed-width: 5.5rem;
 
-  --shadow-ambient: 0 1px 2px rgba(13, 17, 23, 0.04), 0 8px 24px -12px rgba(13, 17, 23, 0.08);
-  --shadow-float: 0 14px 36px -12px rgba(13, 17, 23, 0.14), 0 2px 6px rgba(13, 17, 23, 0.04);
+  --shadow-ambient: 0 1px 2px hsl(160 50% 10% / 0.04), 0 8px 24px -12px hsl(160 50% 10% / 0.08);
+  --shadow-float: 0 14px 36px -12px hsl(160 50% 10% / 0.14), 0 2px 6px hsl(160 50% 10% / 0.04);
 }
 
 html.dark {
-  --bg-canvas: #080a0f;
-  --bg-surface: #0f131b;
-  --bg-elevated: #151b26;
-  --bg-glass: rgba(15, 19, 27, 0.82);
+  /* Emerald Spring dark tokens */
+  --bg-canvas: hsl(160 40% 3%);
+  --bg-surface: hsl(160 40% 5%);
+  --bg-elevated: hsl(160 35% 15%);
+  --bg-glass: hsl(160 40% 5% / 0.82);
 
-  --ink-primary: #f2f4f7;
-  --ink-secondary: #98a2b3;
-  --ink-muted: #667085;
+  --ink-primary: hsl(160 20% 98%);
+  --ink-secondary: hsl(160 15% 75%);
+  --ink-muted: hsl(160 15% 65%);
 
-  --accent-cobalt: #58a6ff;
-  --accent-cobalt-bright: #79c0ff;
-  --accent-cobalt-soft: rgba(88, 166, 255, 0.11);
-  --accent-cobalt-glow: rgba(88, 166, 255, 0.22);
+  --accent-cobalt: hsl(160 84% 45%);
+  --accent-cobalt-bright: hsl(160 84% 58%);
+  --accent-cobalt-soft: hsl(160 84% 45% / 0.11);
+  --accent-cobalt-glow: hsl(160 84% 45% / 0.22);
+  --accent-cobalt-border: hsl(160 84% 45% / 0.3);
 
   --signal-danger: #fda29b;
   --signal-danger-bg: rgba(240, 68, 56, 0.13);
@@ -77,9 +86,9 @@ html.dark {
   --signal-ok-bg: rgba(18, 183, 106, 0.13);
   --signal-ok-border: rgba(108, 233, 166, 0.3);
 
-  --hairline: rgba(242, 244, 247, 0.08);
-  --hairline-strong: rgba(242, 244, 247, 0.15);
-  --spotlight-color: rgba(88, 166, 255, 0.15);
+  --hairline: hsl(160 20% 98% / 0.08);
+  --hairline-strong: hsl(160 20% 98% / 0.15);
+  --spotlight-color: hsl(160 84% 45% / 0.15);
 
   --shadow-ambient: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px -12px rgba(0, 0, 0, 0.65);
   --shadow-float: 0 20px 44px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -92,11 +101,15 @@ html.dark {
 }
 
 html {
+  /* Standard web type scale: 16px base, 15px secondary text,
+     14px UI text, 12px micro-labels, 36px max page headings. */
+  font-size: 16px;
   scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: 1rem;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   line-height: 1.55;
@@ -121,7 +134,7 @@ a {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   background: var(--bg-elevated);
   padding: 0.14rem 0.42rem;
   border-radius: var(--radius-xs);
@@ -130,29 +143,128 @@ code {
 }
 
 /* ==========================================================================
-   ARCHITECTURAL STATIC TOP NAVIGATION (Non-sticky, editorial dock bar)
+   COLLAPSIBLE LEFT SIDEBAR (starts as a slim icon rail on the left)
+   The hamburger menu logo at the top of the rail expands the sidebar to
+   its full width (body.sidebar-expanded) showing brand text, nav labels
+   and control labels; clicking again collapses it back to the rail.
+   Page content is offset by the current sidebar width.
    ========================================================================== */
+body {
+  padding-left: var(--sidebar-collapsed-width);
+  transition: padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease;
+}
+
+body.sidebar-expanded {
+  padding-left: var(--sidebar-width);
+}
+
 .site-nav-shell {
-  width: 100%;
-  padding: 1.15rem 1.5rem 0.5rem;
-  position: relative;
-  z-index: 30;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-collapsed-width);
+  padding: 1rem 0.6rem;
+  z-index: 40;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.sidebar-expanded .site-nav-shell {
+  width: var(--sidebar-width);
+  padding: 1rem 0.75rem;
 }
 
 .site-nav {
-  max-width: 76rem;
-  margin: 0 auto;
+  height: 100%;
+  overflow: hidden;
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-ambient);
-  padding: 0.55rem 0.75rem;
+  padding: 0.9rem 0.5rem;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+body.sidebar-expanded .site-nav {
+  align-items: stretch;
+  padding: 0.9rem 0.75rem;
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+body.sidebar-expanded .sidebar-top {
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.6rem;
+}
+
+.sidebar-toggle {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  flex: none;
+}
+
+.sidebar-toggle svg {
+  display: block;
+}
+
+/* Collapsed rail: labels are visually hidden (still read by screen
+   readers), leaving the brand seal and nav numbers centred in the rail. */
+body:not(.sidebar-expanded) .brand-meta,
+body:not(.sidebar-expanded) .nav-item span:last-child,
+body:not(.sidebar-expanded) #sessionHospitalLabel,
+body:not(.sidebar-expanded) #themeLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+body:not(.sidebar-expanded) .brand-anchor {
+  padding: 0.25rem 0;
+  justify-content: center;
+}
+
+body:not(.sidebar-expanded) .nav-item {
+  justify-content: center;
+  width: 100%;
+  padding: 0.7rem 0.2rem;
+}
+
+body:not(.sidebar-expanded) .nav-idx {
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+body:not(.sidebar-expanded) .nav-controls {
+  flex-direction: column;
+  align-items: center;
+}
+
+body:not(.sidebar-expanded) .hospital-chip {
+  padding: 0.35rem 0.5rem;
+}
+
+body:not(.sidebar-expanded) #themeToggle {
+  padding: 0 0.55rem;
 }
 
 .brand-anchor {
@@ -169,15 +281,15 @@ code {
 }
 
 .brand-seal {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-cobalt-bright));
   color: #ffffff;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   box-shadow: 0 4px 12px var(--accent-cobalt-glow);
@@ -188,7 +300,7 @@ code {
   content: '';
   position: absolute;
   inset: 2px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
@@ -200,13 +312,13 @@ code {
 
 .brand-name {
   font-weight: 700;
-  font-size: 0.96rem;
+  font-size: 1.125rem;
   letter-spacing: -0.025em;
 }
 
 .brand-tag {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
@@ -214,11 +326,13 @@ code {
 
 .nav-rail {
   display: flex;
-  align-items: center;
-  gap: 0.25rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  width: 100%;
   background: var(--bg-elevated);
   border: 1px solid var(--hairline);
-  padding: 0.25rem;
+  padding: 0.4rem;
   border-radius: var(--radius-md);
 }
 
@@ -226,11 +340,11 @@ code {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
+  gap: 0.55rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink-secondary);
-  padding: 0.42rem 0.78rem;
+  padding: 0.6rem 0.9rem;
   border-radius: var(--radius-sm);
   transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
@@ -238,7 +352,7 @@ code {
 
 .nav-idx {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   opacity: 0.6;
 }
 
@@ -262,19 +376,21 @@ code {
 .nav-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  margin-top: auto;
 }
 
 .hospital-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.35rem 0.72rem;
+  padding: 0.45rem 0.85rem;
   border-radius: var(--radius-pill);
   background: var(--bg-elevated);
   border: 1px solid var(--hairline-strong);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-primary);
 }
@@ -298,14 +414,14 @@ code {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  height: 2.1rem;
-  padding: 0 0.72rem;
+  height: 2.4rem;
+  padding: 0 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -317,30 +433,14 @@ code {
   transform: translateY(-1px);
 }
 
-.mobile-menu-btn {
-  display: none;
-}
-
+/* On small screens the collapsed rail always stays visible; expanding
+   overlays the content instead of squeezing it. */
 @media (max-width: 1040px) {
-  .site-nav {
-    flex-wrap: wrap;
+  body.sidebar-expanded {
+    padding-left: var(--sidebar-collapsed-width);
   }
-  .mobile-menu-btn {
-    display: inline-flex;
-  }
-  .nav-rail {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 0.35rem;
-  }
-  .nav-rail.open {
-    display: flex;
-  }
-  .nav-item {
-    justify-content: space-between;
-    padding: 0.55rem 0.85rem;
+  body.sidebar-expanded .site-nav-shell {
+    width: min(var(--sidebar-width), 85vw);
   }
 }
 
@@ -348,9 +448,10 @@ code {
    MAIN VIEWPORT SHELL & EDITORIAL HEADERS
    ========================================================================== */
 .container {
-  max-width: 76rem;
+  /* Full-bleed: stretches to the screen edges (beside the sidebar)
+     instead of sitting centred in a capped column with blank margins. */
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
   padding: 1.75rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
@@ -369,7 +470,7 @@ code {
 }
 
 .page-title {
-  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -384,7 +485,7 @@ code {
 }
 
 .page-subtitle {
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: var(--ink-secondary);
   margin-top: 0.4rem;
   max-width: 46rem;
@@ -500,13 +601,14 @@ code {
 }
 
 .card-title {
-  font-size: 1.06rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .card-desc {
-  font-size: 0.83rem;
+  font-size: 0.9375rem;
   color: var(--ink-secondary);
 }
 
@@ -566,7 +668,7 @@ code {
   align-items: center;
   gap: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   padding: 0.22rem 0.6rem;
   border-radius: var(--radius-pill);
@@ -576,7 +678,7 @@ code {
   white-space: nowrap;
 }
 
-.badge-primary { background: var(--accent-cobalt-soft); border-color: rgba(15, 76, 129, 0.26); color: var(--accent-cobalt); }
+.badge-primary { background: var(--accent-cobalt-soft); border-color: var(--accent-cobalt-border); color: var(--accent-cobalt); }
 .badge-danger { background: var(--signal-danger-bg); border-color: var(--signal-danger-border); color: var(--signal-danger); }
 .badge-warning { background: var(--signal-warn-bg); border-color: var(--signal-warn-border); color: var(--signal-warn); }
 .badge-success { background: var(--signal-ok-bg); border-color: var(--signal-ok-border); color: var(--signal-ok); }
@@ -586,10 +688,10 @@ code {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  height: 2.3rem;
-  padding: 0 1rem;
+  height: 2.6rem;
+  padding: 0 1.15rem;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -600,7 +702,7 @@ code {
 
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: scale(0.98); }
-.btn-sm { height: 1.9rem; padding: 0 0.72rem; font-size: 0.75rem; }
+.btn-sm { height: 2.15rem; padding: 0 0.85rem; font-size: 0.75rem; }
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-cobalt-bright));
   color: #ffffff;
@@ -613,17 +715,17 @@ code {
 .btn-full { width: 100%; }
 
 .form-group { display: flex; flex-direction: column; gap: 0.38rem; }
-.label { font-size: 0.76rem; font-weight: 600; color: var(--ink-primary); }
+.label { font-size: 0.875rem; font-weight: 600; color: var(--ink-primary); }
 .input, .select {
   width: 100%;
-  height: 2.35rem;
+  height: 2.6rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-elevated);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: 0.83rem;
-  padding: 0.45rem 0.78rem;
+  font-size: 1rem;
+  padding: 0.55rem 0.9rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -635,10 +737,10 @@ code {
 }
 
 .table-wrap { width: 100%; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 th {
   text-align: left;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -661,7 +763,7 @@ tr:hover td { background: var(--accent-cobalt-soft); }
   gap: 0.7rem;
   padding: 0.88rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   border: 1px solid;
 }
 .alert-box.danger { background: var(--signal-danger-bg); border-color: var(--signal-danger-border); color: var(--signal-danger); }
@@ -675,7 +777,7 @@ tr:hover td { background: var(--accent-cobalt-soft); }
   border-radius: var(--radius-sm);
   padding: 1rem 1.1rem;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -690,14 +792,13 @@ tr:hover td { background: var(--accent-cobalt-soft); }
 }
 
 .footer-inner {
-  max-width: 76rem;
-  margin: 0 auto;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
   flex-wrap: wrap;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-secondary);
 }
 
@@ -722,7 +823,7 @@ tr:hover td { background: var(--accent-cobalt-soft); }
   border-left: 3px solid var(--accent-cobalt);
   border-radius: var(--radius-sm);
   padding: 0.8rem 1.1rem;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
   box-shadow: var(--shadow-float);
   z-index: 60;
