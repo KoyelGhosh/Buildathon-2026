@@ -109,13 +109,3 @@ Open [http://localhost:3000](http://localhost:3000).
 - Only synthetic or consented test data is used.
 - Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.
 
-## Demo
-
-- **Live app:** _add link_
-- **3-minute video:** _add link_
-
-## Team
-
-| Name | Role | GitHub |
-|---|---|---|
-| _Your name_ | _Role_ | _@handle_ |
