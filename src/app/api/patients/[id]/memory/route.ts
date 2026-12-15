@@ -4,7 +4,7 @@ import {
   parseIdParam,
   readJsonBody,
   requireApiConsent,
-  requireApiDoctor,
+  requireApiHospital,
   withApi,
   zodFields
 } from "@/lib/api-helpers";
@@ -17,7 +17,7 @@ import { memoryInputSchema } from "@/lib/validation";
 export const POST = withApi<{ id: string }>(
   "/api/patients/[id]/memory",
   async (request, context, log) => {
-    const result = await requireApiDoctor(log);
+    const result = await requireApiHospital(log);
     if (result.error) return result.error;
 
     const raw = await context.params;
@@ -25,7 +25,7 @@ export const POST = withApi<{ id: string }>(
     if (parsedId.error) return parsedId.error;
 
     if (!(await getPatient(parsedId.id))) return apiError("NOT_FOUND", 404);
-    const denied = await requireApiConsent(result.doctor, parsedId.id);
+    const denied = await requireApiConsent(result.hospital.hospitalId, parsedId.id);
     if (denied) return denied;
 
     const body = await readJsonBody(request);
