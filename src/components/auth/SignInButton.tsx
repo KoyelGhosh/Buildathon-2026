@@ -7,11 +7,13 @@ import { toast } from "react-toastify";
 export function SignInButton({
   label,
   signingIn,
-  errorMessage
+  errorMessage,
+  callbackUrl = "/patient"
 }: {
   label: string;
   signingIn: string;
   errorMessage: string;
+  callbackUrl?: string;
 }) {
   const [pending, setPending] = useState(false);
   return (
@@ -22,7 +24,7 @@ export function SignInButton({
       onClick={async () => {
         setPending(true);
         try {
-          await signIn("google", { callbackUrl: "/patients" });
+          await signIn("google", { callbackUrl });
         } catch {
           toast.error(errorMessage);
           setPending(false);

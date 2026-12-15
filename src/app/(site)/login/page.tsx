@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { googleAuthConfigured } from "@/auth";
 import { getConfig } from "@/lib/config/load";
 import { showTechNotes } from "@/lib/env";
-import { getSessionDoctor } from "@/lib/session";
+import { getSessionHospital, getSessionPatient, getSessionRole } from "@/lib/session";
 import { SignInButton } from "@/components/auth/SignInButton";
+import { HospitalSignInForm } from "@/components/auth/HospitalSignInForm";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
 
@@ -12,8 +14,16 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const doctor = await getSessionDoctor();
-  if (doctor) redirect("/patients");
+  const role = await getSessionRole();
+  if (role === "patient") {
+    const patient = await getSessionPatient();
+    if (patient) redirect("/patient");
+  }
+  if (role === "admin") redirect("/admin");
+  if (role === "hospital") {
+    const hospital = await getSessionHospital();
+    if (hospital) redirect(hospital.hospital.approved ? "/patients" : "/pending");
+  }
 
   const config = getConfig();
   const copy = config.pages.login;
@@ -32,18 +42,18 @@ export default async function LoginPage({
         actions={<Badge variant="danger">{config.meta.disclaimer}</Badge>}
       />
 
-      <div className="auth-wrap" data-scroll="zoom-in">
+      <div className="grid-2" data-scroll="zoom-in" style={{ maxWidth: "64rem", margin: "0 auto" }}>
         <Card className="auth-panel">
           <div className="card-header">
             <div className="login-brand">
-              <BrandLogo size={56} />
+              <BrandLogo size={48} />
               <div>
                 <div className="brand-name">{config.brand.name}</div>
                 <div className="brand-tag">{config.brand.tagline}</div>
               </div>
             </div>
-            <h2 className="card-title">{copy.panelTitle}</h2>
-            <p className="card-desc">{copy.panelDescription}</p>
+            <h2 className="card-title">{copy.patientPanelTitle}</h2>
+            <p className="card-desc">{copy.patientPanelDescription}</p>
           </div>
           <div className="card-body">
             {errorMessage ? <AlertBox variant="danger">{errorMessage}</AlertBox> : null}
@@ -58,11 +68,9 @@ export default async function LoginPage({
               <AlertBox variant="warning" title={copy.oauthMissingTitle}>
                 {copy.oauthMissingBody}
               </AlertBox>
-            ) : null}
-
-            {showTechNotes ? (
-              <AlertBox variant="neutral">{copy.securityNote}</AlertBox>
-            ) : null}
+            ) : (
+              <AlertBox variant="warning">{copy.oauthMissingTitle}</AlertBox>
+            )}
 
             {!googleAuthConfigured && showTechNotes ? (
               <div className="stack-sm">
@@ -74,12 +82,33 @@ export default async function LoginPage({
                 </ol>
               </div>
             ) : null}
+          </div>
+        </Card>
 
+        <Card className="auth-panel">
+          <div className="card-header">
+            <h2 className="card-title">{copy.hospitalPanelTitle}</h2>
+            <p className="card-desc">{copy.hospitalPanelDescription}</p>
+          </div>
+          <div className="card-body">
+            <HospitalSignInForm
+              emailLabel={copy.emailLabel}
+              passwordLabel={copy.passwordLabel}
+              buttonLabel={copy.hospitalButton}
+              signingIn={copy.hospitalSigningIn}
+              errorMessage={copy.hospitalError}
+            />
             <p className="card-desc">
-              <strong>{copy.helpLabel}</strong> {copy.helpText}
+              <strong>{copy.registerLinkLabel}</strong>{" "}
+              <Link href="/register">{copy.registerLinkText}</Link>
             </p>
           </div>
         </Card>
+      </div>
+
+      <div style={{ maxWidth: "64rem", margin: "1rem auto 0" }}>
+        <AlertBox variant="neutral">{copy.helpText}</AlertBox>
+        {showTechNotes ? <AlertBox variant="neutral">{copy.securityNote}</AlertBox> : null}
       </div>
     </>
   );
