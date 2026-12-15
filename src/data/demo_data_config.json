@@ -1,0 +1,605 @@
+{
+  "meta": {
+    "appName": "CareThread",
+    "titleTemplate": "%s — CareThread",
+    "description": "A patient record that travels with the patient, so every doctor starts with the full history.",
+    "disclaimer": "Prototype for demonstration only. It uses synthetic test data and is not a medical device or a substitute for clinical judgement."
+  },
+  "brand": {
+    "seal": "CT",
+    "name": "CareThread",
+    "tagline": "Clinical Continuity"
+  },
+  "theme": {
+    "defaultMode": "light",
+    "storageKey": "carethread_theme",
+    "lightLabel": "Light",
+    "darkLabel": "Dark",
+    "toggleLightAria": "Switch to light theme",
+    "toggleDarkAria": "Switch to dark theme"
+  },
+  "navigation": {
+    "expandLabel": "Expand sidebar",
+    "collapseLabel": "Collapse sidebar",
+    "signedOutLabel": "Signed out",
+    "sessionTitle": "Authenticated hospital context",
+    "items": [
+      { "id": "overview", "index": "00", "label": "Overview", "href": "/" },
+      { "id": "login", "index": "01", "label": "Hospital Login", "href": "/login" },
+      { "id": "patients", "index": "02", "label": "Patients & Consent", "href": "/patients" },
+      { "id": "patientDetail", "index": "03", "label": "Patient Profile", "hrefTemplate": "/patients/{id}", "patientScoped": true },
+      { "id": "newVisit", "index": "04", "label": "New Visit", "hrefTemplate": "/patients/{id}/visit", "patientScoped": true },
+      { "id": "summary", "index": "05", "label": "30s Summary", "hrefTemplate": "/patients/{id}/summary", "patientScoped": true }
+    ],
+    "patientSelectLabel": "Select a patient first",
+    "patientSelectedLabel": "Active patient"
+  },
+  "footer": {
+    "copy": "CareThread · Portable Clinical Memory Prototype · Synthetic Demo Dataset",
+    "disclaimer": "Prototype for demonstration only. Not a medical device.",
+    "linksTitle": "Screens"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "back": "Back",
+    "notSignedIn": "Not signed in",
+    "signOut": "Sign out",
+    "signedOut": "Signed out",
+    "patientCountLabel": "patients",
+    "errors": {
+      "UNAUTHORIZED": "Please sign in to continue.",
+      "NOT_PROVISIONED": "This Google account is not linked to a hospital doctor profile.",
+      "FORBIDDEN_CONSENT": "This hospital does not have consent to read or write this patient's history.",
+      "NOT_FOUND": "The requested record was not found.",
+      "VALIDATION_FAILED": "Please check the highlighted fields and try again.",
+      "MEMORY_UNAVAILABLE": "Memory is temporarily unavailable. Database records are still shown.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    },
+    "toasts": {
+      "signedIn": "Signed in as {doctor} at {hospital}",
+      "signedOut": "Signed out",
+      "consentGranted": "Consent granted: {patient} → {hospital}",
+      "consentRevoked": "Consent revoked: {patient} → {hospital}",
+      "visitSaved": "Visit saved. Memory indexing status: updating.",
+      "medicineUpdated": "Medicine updated and corrected in memory.",
+      "medicineStopped": "Medicine stopped and corrected in memory.",
+      "medicineReactivated": "Medicine reactivated and corrected in memory.",
+      "historyDeleted": "Patient history deleted and memory space erased.",
+      "briefingGenerated": "Briefing generated for cue \"{cue}\".",
+      "memoryQueried": "Queried patient memory space.",
+      "demoSignIn": "Signed in with development demo access.",
+      "selectPatient": "Select a patient from the directory first."
+    },
+    "status": {
+      "active": "active",
+      "stopped": "stopped",
+      "normal": "normal",
+      "ordered": "ordered",
+      "pending": "pending",
+      "memoryUpdating": "Memory updating",
+      "memoryUnavailable": "Memory unavailable",
+      "demoMemory": "Demo memory",
+      "consentGranted": "Consent granted",
+      "consentRevoked": "Consent revoked"
+    }
+  },
+  "pages": {
+    "overview": {
+      "badges": [
+        { "label": "PS-01 · Cross-Hospital Continuity", "variant": "primary" },
+        { "label": "Consent-Gated Memory", "variant": "success" }
+      ],
+      "headline": {
+        "before": "A patient record that ",
+        "emphasis": "travels",
+        "after": " with the patient."
+      },
+      "subtitle": "Every OPD clinician across SSKM, NRS, Medical College and private facilities opens a unified longitudinal chart—allergies, active medications and recent lab results—in under 30 seconds.",
+      "ctas": [
+        { "label": "01. Hospital Login", "href": "/login", "variant": "outline" },
+        { "label": "Open Patient Directory", "href": "/patients", "variant": "primary" }
+      ],
+      "metrics": [
+        {
+          "label": "Synthetic Patients",
+          "valueSource": "patientCount",
+          "value": "",
+          "tone": "default",
+          "description": "Isolated memory namespaces per patient"
+        },
+        {
+          "label": "OPD Briefing Target",
+          "valueSource": "static",
+          "value": "30s",
+          "tone": "default",
+          "description": "Cue-tailored clinical recall on arrival"
+        },
+        {
+          "label": "Allergy Guardrail",
+          "valueSource": "static",
+          "value": "100%",
+          "tone": "danger",
+          "description": "Penicillin group blocks amoxicillin"
+        },
+        {
+          "label": "Duplicate Lab Window",
+          "valueSource": "repeatWindow",
+          "value": "",
+          "tone": "warning",
+          "description": "Flags repeat tests inside the window"
+        }
+      ],
+      "telemetry": {
+        "enabled": true,
+        "title": "// Active demo space telemetry",
+        "patientId": "PAT-101",
+        "spaceLabel": "Patient space",
+        "subjectLabel": "Subject",
+        "allergyLabel": "Critical allergy",
+        "lastLabLabel": "Last lab",
+        "noAllergy": "None recorded",
+        "noLab": "No labs recorded"
+      },
+      "demoFlow": {
+        "title": "End-to-end 3-minute clinical demo flow",
+        "subtitle": "Follow synthetic patient Rina Das, 52, across Demo Hospital A and Demo Hospital B.",
+        "badge": "4 Interactive Workflows",
+        "steps": [
+          {
+            "step": "Step 01 · Capture",
+            "title": "Visit 1 at Hospital A",
+            "body": "Sign in at Demo Hospital A and record penicillin allergy, CBC (normal), and azithromycin.",
+            "label": "Record Visit 1",
+            "hrefTemplate": "/patients/{id}/visit",
+            "variant": "outline",
+            "badgeVariant": "primary"
+          },
+          {
+            "step": "Step 02 · Transfer",
+            "title": "Switch to Hospital B",
+            "body": "Two weeks later, switch the active hospital session to Demo Hospital B.",
+            "label": "Switch Hospital",
+            "href": "/login",
+            "variant": "outline",
+            "badgeVariant": "primary"
+          },
+          {
+            "step": "Step 03 · Recall",
+            "title": "30s Summary & clashes",
+            "body": "Read the 30-second briefing, ask \"What do you remember?\", and inspect amoxicillin + repeat CBC flags.",
+            "label": "Open 30s Summary",
+            "hrefTemplate": "/patients/{id}/summary",
+            "variant": "primary",
+            "badgeVariant": "warning"
+          },
+          {
+            "step": "Step 04 · Govern",
+            "title": "Correct meds & erase",
+            "body": "Stop a medicine so active medications update cleanly, or erase the patient's record via Forget me.",
+            "label": "Manage Profile",
+            "hrefTemplate": "/patients/{id}",
+            "variant": "outline",
+            "badgeVariant": "danger"
+          }
+        ]
+      },
+      "comparison": {
+        "today": {
+          "title": "Today: fragmented paper records",
+          "description": "What happens when patients transfer between district and tertiary hospitals.",
+          "items": [
+            { "title": "Loose paper folders", "body": "Patients carry worn prescriptions across hospitals; critical pages go missing." },
+            { "title": "Allergies rely on recall", "body": "In a 3-minute OPD slot, patients forget exact drug names such as penicillin." },
+            { "title": "Redundant diagnostics", "body": "Clinicians re-order CBC panels completed days earlier due to missing reports." }
+          ]
+        },
+        "carethread": {
+          "title": "With CareThread: portable clinical memory",
+          "description": "Consent-gated cross-hospital continuity with deterministic safety guardrails.",
+          "items": [
+            { "title": "History follows the patient", "body": "A consent-gated memory space travels seamlessly across every hospital.", "variant": "success" },
+            { "title": "Clashing prescriptions flagged", "body": "Drafting amoxicillin triggers an instant penicillin-group alert.", "variant": "danger" },
+            { "title": "Recent labs surfaced", "body": "Ordering a repeat test inside the window displays the prior result and date.", "variant": "warning" }
+          ]
+        }
+      }
+    },
+    "login": {
+      "badge": "Production Access · Google Workspace",
+      "titleBefore": "Hospital Doctor ",
+      "titleEmphasis": "Login",
+      "subtitle": "Your active facility is resolved from your authenticated doctor profile—never from an editable client form field.",
+      "panelTitle": "Continue with your hospital Google account",
+      "panelDescription": "Use the Google account linked to your doctor profile. Access to patient history also requires patient consent for your hospital.",
+      "googleButton": "Continue with Google",
+      "signingIn": "Redirecting to Google…",
+      "securityNote": "The API key and session secrets stay server-side. Patient consent is checked before any record or memory is read.",
+      "notProvisionedTitle": "Account not provisioned",
+      "notProvisionedBody": "This Google account is not linked to a hospital doctor profile. Ask an administrator to add your email to the doctor directory.",
+      "oauthMissingTitle": "Google OAuth is not configured",
+      "oauthMissingBody": "Add AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET to .env.local, then restart the app.",
+      "demoTitle": "Development sign-in",
+      "demoDescription": "Google OAuth is not configured. This button signs in as the first seeded doctor and is disabled in production.",
+      "demoButton": "Sign in with demo doctor",
+      "setupTitle": "Google OAuth setup",
+      "setupSteps": [
+        "Create a Google OAuth client in Google Cloud Console.",
+        "Add the authorized redirect URI /api/auth/callback/google.",
+        "Set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET in .env.local.",
+        "Link the Google email to a doctor record."
+      ],
+      "errorMessages": {
+        "not-provisioned": "This Google account is not linked to a hospital doctor profile.",
+        "OAuthAccountNotLinked": "This email is already linked to another sign-in method.",
+        "AccessDenied": "Access was denied. Use an approved hospital Google account.",
+        "Configuration": "Sign-in is not configured correctly. Contact an administrator.",
+        "default": "Sign-in failed. Please try again."
+      },
+      "helpLabel": "Need access?",
+      "helpText": "Contact your hospital administrator to provision your doctor profile."
+    },
+    "patients": {
+      "badge": "Directory & Consent Gate",
+      "titleBefore": "Patients & ",
+      "titleEmphasis": "Hospital Consent",
+      "subtitle": "The patient index exposes demographics and consent flags only. Longitudinal clinical records stay locked until explicitly authorized.",
+      "activeHospitalLabel": "Active hospital",
+      "newVisitLabel": "+ Record New Visit",
+      "tableTitle": "Registered patients",
+      "tableDescription": "Toggle facility consent below to simulate patient-controlled cross-hospital authorization.",
+      "filterPlaceholder": "Filter by name or ID…",
+      "headers": ["Patient ID", "Full name", "Age", "Memory space", "Hospital consent", "Actions"],
+      "emptyTitle": "No patients found",
+      "emptyBody": "Try a different search term.",
+      "consentLabels": {
+        "granted": "Granted",
+        "revoked": "Revoked",
+        "toggleAria": "Toggle consent for {hospital}"
+      },
+      "actions": {
+        "history": "History",
+        "summary": "30s Summary"
+      },
+      "conditionFallback": "No condition summary recorded",
+      "consentRequiredNote": "Clinical history is hidden until consent is granted for your hospital."
+    },
+    "patientDetail": {
+      "badgePrefix": "Patient ID: ",
+      "spacePrefix": "Space: ",
+      "titleTemplate": "{name}",
+      "titleEmphasisTemplate": "{age} yrs ({sex})",
+      "subtitle": "Longitudinal cross-hospital records, active medication correction, and right-to-erasure controls.",
+      "newVisitLabel": "+ Record New Visit",
+      "summaryLabel": "30s Summary",
+      "visitsTitle": "Recorded hospital visits",
+      "visitsCountTemplate": "{count} visits",
+      "noVisits": "No visits recorded.",
+      "visitReasonLabel": "Reason",
+      "visitDiagnosisLabel": "Diagnosis",
+      "medicationsTitle": "Medications & memory correction",
+      "medicationsDescription": "Stopping a medicine or updating a dose updates the clinical record and corrects the stored memory fact.",
+      "medHeaders": ["Medicine", "Dose", "Prescribed at", "Status", "Action"],
+      "noMedications": "No medications stored.",
+      "doseAria": "Dose for {name}",
+      "stopLabel": "Stop medicine",
+      "reactivateLabel": "Reactivate",
+      "allergiesTitle": "Recorded allergies",
+      "noAllergies": "No allergies stored.",
+      "allergyRecordedTemplate": "Recorded {date} at {hospital}. Blocks {group}.",
+      "allergySeverityTemplate": "{name} ({severity})",
+      "testsTitle": "Recent diagnostic tests",
+      "noTests": "No diagnostic tests stored.",
+      "testResultTemplate": "{date} · {hospital} · Result: {result}",
+      "dangerTitle": "Right to erasure (\"Forget me\")",
+      "dangerDescription": "Deletes all visit records and erases the patient memory space.",
+      "dangerButton": "Forget me — erase all patient history",
+      "dangerConfirmTitle": "Erase all patient history?",
+      "dangerConfirmBody": "This cannot be undone. All visits, medicines, allergies and tests for {name} will be deleted.",
+      "dangerConfirmYes": "Erase history",
+      "dangerConfirmNo": "Keep history",
+      "consentGateTitle": "Consent required",
+      "consentGateBody": "{hospital} does not have consent to read this patient's history.",
+      "consentGateAction": "Manage consent in the patient directory",
+      "visitHospitalLabel": "Hospital",
+      "visitDoctorLabel": "Doctor"
+    },
+    "newVisit": {
+      "badge": "Structured Visit Capture",
+      "titlePrefix": "Record New Visit — ",
+      "titleEmphasisTemplate": "{name} ({age})",
+      "subtitleBefore": "Hospital is bound automatically from your active login session (",
+      "subtitleAfter": ").",
+      "formTitle": "OPD consultation form",
+      "fields": {
+        "date": { "label": "Visit date", "required": true, "aria": "Visit date" },
+        "reason": { "label": "Reason for visit", "required": true, "placeholder": "e.g., fever and cough" },
+        "diagnosis": { "label": "Clinical diagnosis", "required": true, "placeholder": "e.g., respiratory infection" },
+        "medicineName": { "label": "Medicine name", "placeholder": "e.g., amoxicillin" },
+        "medicineDose": { "label": "Dose & frequency", "placeholder": "e.g., 500 mg daily" },
+        "medicineStatus": {
+          "label": "Status",
+          "options": [
+            { "value": "active", "label": "Active" },
+            { "value": "stopped", "label": "Stopped" }
+          ]
+        },
+        "allergy": { "label": "Allergies (comma-separated)", "placeholder": "e.g., penicillin" },
+        "test": { "label": "Diagnostic / lab test", "placeholder": "e.g., CBC" }
+      },
+      "dictateLabel": "Dictate (en-IN)",
+      "dictatePrompt": "Listening (en-IN)…",
+      "dictateUnsupported": "Voice dictation is not supported in this browser. Demo text was filled instead.",
+      "checkLabel": "Run pre-save safety check",
+      "saveLabel": "Save visit & view summary",
+      "factPreviewTitle": "Structured memory fact preview",
+      "factPreviewDescription": "One dated hospital fact per line ingested into the patient's memory space.",
+      "factEmpty": "Fill the form to preview memory facts.",
+      "memoryNote": "Structured rows save immediately while semantic memory indexing runs asynchronously.",
+      "presetsTitle": "Demo presets",
+      "presets": [
+        {
+          "id": "visit-1",
+          "label": "Fill demo visit 1 (Hospital A)",
+          "values": {
+            "date": "2026-12-01",
+            "reason": "fever and cough",
+            "diagnosis": "respiratory infection",
+            "medicineName": "azithromycin",
+            "medicineDose": "500 mg daily",
+            "medicineStatus": "active",
+            "allergy": "penicillin",
+            "test": "CBC"
+          }
+        },
+        {
+          "id": "visit-2",
+          "label": "Fill demo visit 2 (Hospital B)",
+          "values": {
+            "date": "2026-12-14",
+            "reason": "cough follow-up",
+            "diagnosis": "persistent cough",
+            "medicineName": "amoxicillin",
+            "medicineDose": "500 mg",
+            "medicineStatus": "active",
+            "allergy": "",
+            "test": "CBC"
+          }
+        }
+      ],
+      "photoTitle": "Prescription photo extraction",
+      "photoDescription": "Extracts fields into this form without persisting the uploaded image.",
+      "photoButton": "Simulate prescription photo OCR",
+      "photoToast": "Extracted fields from prescription image (image discarded).",
+      "validation": {
+        "date": "Enter a valid date.",
+        "reason": "Reason is required.",
+        "diagnosis": "Diagnosis is required.",
+        "medicineDose": "Add a dose when a medicine name is present."
+      },
+      "alertsTitle": "Live safety checks",
+      "noAlerts": "No allergy clashes or duplicate tests found.",
+      "consentGateTitle": "Consent required",
+      "consentGateBody": "{hospital} does not have consent to add a visit for this patient.",
+      "consentGateAction": "Manage consent in the patient directory"
+    },
+    "summary": {
+      "badge": "30-Second Doctor Briefing",
+      "titlePrefix": "30-Second Summary — ",
+      "titleEmphasisTemplate": "{name} ({age})",
+      "subtitleBefore": "Deterministic safety alerts paired with a cue-tailored clinical briefing for ",
+      "subtitleAfter": ".",
+      "cueLabel": "Reason for visit cue",
+      "cuePlaceholder": "Reason for visit cue…",
+      "generateLabel": "Generate briefing",
+      "briefingTitle": "From memory: cue-tailored briefing",
+      "briefingDescription": "Surfaces prior episodes, active medicines, allergies and recent lab results across hospitals.",
+      "briefingSourceLabel": "Demo memory",
+      "readTimeTemplate": "Read time: ~{seconds} sec",
+      "briefingCueTemplate": "// Briefing tailored to cue: \"{cue}\"",
+      "briefingEmpty": "No memory facts are available yet.",
+      "askTitle": "\"What do you remember?\"",
+      "askDescription": "Ask natural-language clinical questions against this patient's cross-hospital memory.",
+      "askPlaceholder": "What allergies and recent blood tests does this patient have?",
+      "askButton": "Ask",
+      "askEmpty": "Ask a question to recall the patient's history.",
+      "quickQuestions": [
+        "Does the patient have any antibiotic allergies?",
+        "What treatment did Hospital A give?",
+        "Was a CBC done recently?"
+      ],
+      "noAlerts": "No safety alerts for the latest visit.",
+      "alertsTitle": "Safety alerts",
+      "disclaimer": "Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.",
+      "profileLinkLabel": "Open patient profile",
+      "spaceLabel": "Isolated space",
+      "consentGateTitle": "Consent required",
+      "consentGateBody": "{hospital} does not have consent to read this patient's summary.",
+      "consentGateAction": "Manage consent in the patient directory",
+      "latestVisitLabel": "Alerts evaluated against the latest visit"
+    }
+  },
+  "hospitals": [
+    { "id": "HOSP-KOL-A", "name": "Demo Hospital A", "code": "HOSP-KOL-A" },
+    { "id": "HOSP-KOL-B", "name": "Demo Hospital B", "code": "HOSP-KOL-B" }
+  ],
+  "doctors": [
+    {
+      "id": "DOC-001",
+      "name": "Dr. Ananya Sen",
+      "email": "ananya.sen@hospital-a.demo.in",
+      "hospitalId": "HOSP-KOL-A",
+      "department": "OPD General Medicine",
+      "role": "doctor"
+    },
+    {
+      "id": "DOC-002",
+      "name": "Dr. Rajesh Roy",
+      "email": "rajesh.roy@hospital-b.demo.in",
+      "hospitalId": "HOSP-KOL-B",
+      "department": "OPD Respiratory Medicine",
+      "role": "doctor"
+    }
+  ],
+  "patients": [
+    {
+      "id": "PAT-101",
+      "name": "Rina Das",
+      "age": 52,
+      "sex": "Female",
+      "summary": "Primary 3-minute demo patient · respiratory follow-up",
+      "space": "patient_101",
+      "createdAt": "2026-11-20"
+    },
+    {
+      "id": "PAT-102",
+      "name": "Arnab Ghosh",
+      "age": 64,
+      "sex": "Male",
+      "summary": "Type 2 diabetes · hypertension follow-up",
+      "space": "patient_102",
+      "createdAt": "2026-11-21"
+    },
+    {
+      "id": "PAT-103",
+      "name": "Meera Mondal",
+      "age": 39,
+      "sex": "Female",
+      "summary": "Sulfa allergy · post-op orthopedic check",
+      "space": "patient_103",
+      "createdAt": "2026-11-22"
+    }
+  ],
+  "consents": [
+    { "patientId": "PAT-101", "hospitalId": "HOSP-KOL-A", "granted": true },
+    { "patientId": "PAT-101", "hospitalId": "HOSP-KOL-B", "granted": true },
+    { "patientId": "PAT-102", "hospitalId": "HOSP-KOL-A", "granted": true },
+    { "patientId": "PAT-102", "hospitalId": "HOSP-KOL-B", "granted": false },
+    { "patientId": "PAT-103", "hospitalId": "HOSP-KOL-A", "granted": true },
+    { "patientId": "PAT-103", "hospitalId": "HOSP-KOL-B", "granted": true }
+  ],
+  "visits": [
+    {
+      "id": "VIS-001",
+      "patientId": "PAT-101",
+      "hospitalId": "HOSP-KOL-A",
+      "doctorId": "DOC-001",
+      "date": "2026-12-01",
+      "reason": "fever and cough",
+      "diagnosis": "respiratory infection",
+      "createdAt": "2026-12-01T10:20:00.000Z"
+    },
+    {
+      "id": "VIS-002",
+      "patientId": "PAT-101",
+      "hospitalId": "HOSP-KOL-B",
+      "doctorId": "DOC-002",
+      "date": "2026-12-14",
+      "reason": "cough follow-up",
+      "diagnosis": "persistent cough",
+      "createdAt": "2026-12-14T09:05:00.000Z"
+    }
+  ],
+  "medicines": [
+    { "id": "MED-001", "patientId": "PAT-101", "visitId": "VIS-001", "name": "azithromycin", "dose": "500 mg daily", "status": "active", "prescribedAt": "2026-12-01", "hospitalId": "HOSP-KOL-A" },
+    { "id": "MED-002", "patientId": "PAT-101", "visitId": "VIS-002", "name": "amoxicillin", "dose": "500 mg", "status": "active", "prescribedAt": "2026-12-14", "hospitalId": "HOSP-KOL-B" },
+    { "id": "MED-003", "patientId": "PAT-102", "visitId": "VIS-003", "name": "metformin", "dose": "500 mg twice daily", "status": "active", "prescribedAt": "2026-12-05", "hospitalId": "HOSP-KOL-A" },
+    { "id": "MED-004", "patientId": "PAT-102", "visitId": "VIS-003", "name": "amlodipine", "dose": "5 mg daily", "status": "active", "prescribedAt": "2026-12-05", "hospitalId": "HOSP-KOL-A" },
+    { "id": "MED-005", "patientId": "PAT-103", "visitId": "VIS-004", "name": "ibuprofen", "dose": "400 mg as needed", "status": "stopped", "prescribedAt": "2026-12-08", "hospitalId": "HOSP-KOL-A" }
+  ],
+  "allergies": [
+    { "id": "ALG-001", "patientId": "PAT-101", "name": "penicillin", "severity": "Severe", "recordedAt": "2026-12-01", "hospitalId": "HOSP-KOL-A" },
+    { "id": "ALG-002", "patientId": "PAT-103", "name": "sulfa", "severity": "Moderate", "recordedAt": "2026-12-08", "hospitalId": "HOSP-KOL-A" }
+  ],
+  "tests": [
+    { "id": "TST-001", "patientId": "PAT-101", "visitId": "VIS-001", "name": "CBC", "date": "2026-12-01", "result": "normal", "hospitalId": "HOSP-KOL-A", "status": "completed" },
+    { "id": "TST-002", "patientId": "PAT-101", "visitId": "VIS-002", "name": "CBC", "date": "2026-12-14", "result": "ordered", "hospitalId": "HOSP-KOL-B", "status": "ordered" },
+    { "id": "TST-003", "patientId": "PAT-102", "visitId": "VIS-003", "name": "HbA1c", "date": "2026-12-05", "result": "7.1%", "hospitalId": "HOSP-KOL-A", "status": "completed" },
+    { "id": "TST-004", "patientId": "PAT-103", "visitId": "VIS-004", "name": "X-ray left wrist", "date": "2026-12-08", "result": "healing fracture", "hospitalId": "HOSP-KOL-A", "status": "completed" }
+  ],
+  "memory": {
+    "spacePrefix": "patient_",
+    "defaultCue": "general checkup",
+    "briefing": {
+      "allergiesLabel": "Allergies",
+      "episodeLabel": "Prior episode",
+      "medicationsLabel": "Medications",
+      "diagnosticsLabel": "Diagnostics",
+      "noAllergies": "No allergies recorded.",
+      "noEpisodes": "No prior episodes recorded.",
+      "noMedications": "No active medications recorded.",
+      "noDiagnostics": "No recent diagnostics recorded.",
+      "episodeTemplate": "Presented on {date} at {hospital} with {reason}; diagnosed with {diagnosis}.",
+      "medicationTemplate": "Prescribed {name} {dose} ({status}).",
+      "diagnosticTemplate": "{name} performed on {date} at {hospital} (result: {result}).",
+      "allergyTemplate": "{name} (recorded {date} at {hospital}).",
+      "recentLimit": 3,
+      "recentDays": 90,
+      "readSecondsPerWord": 0.35,
+      "minimumReadSeconds": 10
+    },
+    "ask": {
+      "noRecords": "No clinical records are available for this patient yet.",
+      "fallback": "This patient has {visitCount} recorded visit(s). Allergies: {allergies}. Active medications: {medications}. Recent tests: {tests}.",
+      "intents": [
+        {
+          "id": "allergy",
+          "keywords": ["allerg", "antibiotic", "penicillin", "sulfa"],
+          "template": "Recorded allergies: {allergies}. Avoid medicines in the same drug group.",
+          "empty": "No allergies are recorded for this patient."
+        },
+        {
+          "id": "treatment",
+          "keywords": ["treatment", "medicine", "medication", "prescrib", "drug", "hospital a", "hospital b"],
+          "template": "Active medications: {medications}. Last recorded visit: {lastVisit}.",
+          "empty": "No medications are recorded for this patient."
+        },
+        {
+          "id": "test",
+          "keywords": ["test", "lab", "cbc", "blood", "x-ray", "hba1c"],
+          "template": "Recent diagnostics: {tests}.",
+          "empty": "No diagnostic tests are recorded for this patient."
+        },
+        {
+          "id": "visit",
+          "keywords": ["visit", "history", "when", "diagnos"],
+          "template": "Recorded visits: {visits}.",
+          "empty": "No visits are recorded for this patient."
+        }
+      ],
+      "joinSeparator": "; ",
+      "listSeparator": ", ",
+      "visitSummaryTemplate": "{date} at {hospital}: {reason} — {diagnosis}"
+    },
+    "facts": {
+      "visitTemplate": "On {date} at {hospital}: {reason} — {diagnosis}.",
+      "allergyTemplate": "On {date} at {hospital}: allergy to {name} recorded.",
+      "medicineTemplate": "On {date} at {hospital}: prescribed {name} {dose} ({status}).",
+      "testTemplate": "On {date} at {hospital}: {name} test logged.",
+      "testResultTemplate": "On {date} at {hospital}: {name} test {status} (result: {result})."
+    }
+  },
+  "alerts": {
+    "repeatTestWindowDays": 30,
+    "drugGroups": {
+      "penicillin": ["penicillin", "amoxicillin", "ampicillin", "augmentin"],
+      "sulfa": ["sulfa", "sulfamethoxazole", "co-trimoxazole"],
+      "nsaid": ["ibuprofen", "diclofenac", "naproxen", "aspirin"]
+    },
+    "allergyTemplate": "ALLERGY CLASH: {medicine} belongs to the {allergy} drug group recorded on {date} at {hospital}.",
+    "repeatTestTemplate": "REPEAT TEST: {test} was completed {days} days ago on {date} at {hospital} (result: {result}).",
+    "allergyTitle": "Critical allergy clash",
+    "repeatTestTitle": "Repeat test inside window",
+    "unknownResult": "unknown"
+  },
+  "features": {
+    "demoPresets": true,
+    "photoExtraction": false,
+    "voiceDictation": true,
+    "demoAuth": true
+  }
+}
