@@ -6,6 +6,12 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 > Prototype for demonstration only. It uses synthetic test data and is not a medical device or a substitute for clinical judgement.
 
+## Current status
+
+Phase 1, the frontend migration, is complete and verified. The app is fully dynamic: page copy and seeded clinical data come from `src/data/demo_data_config.json` through a typed repository layer.
+
+PostgreSQL/Neon and Geniffy are **not connected yet**. Repositories currently use an in-memory demo store, so changes reset when the dev server restarts. Database, API hardening and Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
+
 ## The problem
 
 Patients from the districts carry paper files between Kolkata hospitals such as SSKM, NRS and Medical College, as well as private hospitals. Files go missing, tests are repeated, and allergies and failed treatments are missed in short consultations.
@@ -22,92 +28,157 @@ CareThread records every visit and turns the history into a summary the next doc
 | Allergies depend on recall | Clashing prescriptions are flagged |
 | Tests get repeated | Recent tests are highlighted |
 
-## Features
+## What works now
 
-- [ ] One memory space per patient, with recorded consent
-- [ ] Visit capture by text, voice or prescription photo
-- [ ] 30-second visit summary, tailored to the reason for the visit
-- [ ] Alerts for allergy clashes and recently repeated tests
-- [ ] Correction of stopped medicines and changed doses
-- [ ] "What do you remember?" view
-- [ ] "Forget me" to delete a patient's history
-- [ ] Stretch: extraction from handwritten prescriptions and lab reports
+- [x] Google OAuth via Auth.js, plus a development-only demo sign-in
+- [x] Patient directory with recorded consent per hospital
+- [x] Consent gate: history is hidden until the hospital has consent
+- [x] Patient profile with visits, medicines, allergies and tests
+- [x] New visit form with live allergy and repeat-test checks
+- [x] Voice dictation for reason and diagnosis via the browser Web Speech API
+- [x] 30-second visit summary tailored to the reason for the visit
+- [x] Deterministic alerts for drug-group allergy clashes and repeat tests within 30 days
+- [x] Correction of stopped medicines and changed doses
+- [x] "What do you remember?" answers from the demo memory layer
+- [x] "Forget me" deletes the patient's seeded history from the demo store
+- [x] Toastify feedback, light/dark theme and responsive layout
+- [ ] Real PostgreSQL persistence and migrations
+- [ ] Geniffy memory layer
+- [ ] Prescription photo extraction
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js (App Router) |
-| Language | TypeScript |
-| Server logic | Route handlers |
-| Database | PostgreSQL (exact records: patients, consent, visits, medicines, allergies, tests) |
-| Memory layer | [Geniffy](https://docs.geniffy.com) (`geniffy` npm package) |
+| Framework | Next.js 16 App Router |
+| Language | TypeScript, strict |
+| UI | Plain CSS ported from the reference design, inline SVG icons, no Tailwind |
+| Auth | Auth.js v5 with Google OAuth and a dev-only demo provider |
+| Validation | Zod 4 |
+| Feedback | react-toastify |
+| Data now | JSON seed + typed in-memory demo store |
+| Data next | Neon PostgreSQL + Drizzle ORM (planned) |
+| Memory next | Geniffy (planned) |
 
 ## How it works
 
 ```
-Visit (text / voice / photo)
-        │
-        ▼
-Next.js route handler ──► PostgreSQL (exact records, safety checks)
-        │
-        └───────────────► Geniffy (one space per patient)
-                                   │
-Reason for next visit ──► briefing()
-                                   │
-                                   ▼
-                    Doctor summary + safety alerts
+Browser
+   │
+   ▼
+App Router page ──► session check ──► consent check
+   │                                      │
+   ▼                                      ▼
+Repository layer ───────────────► in-memory demo store
+   ▲                                      ▲
+   │                                      │
+API route handler ──► zod validation ─────┘
 ```
 
-The demo follows four steps:
+The repository and memory layers are intentionally swappable. Phase 2 replaces the in-memory store with Neon-backed repositories without changing pages or API contracts.
 
-1. **Save:** Hospital A records an allergy and a blood test.
-2. **Return:** Weeks later, the patient visits Hospital B in a new session.
-3. **Retrieve:** The summary shows both records.
-4. **Continue:** A clashing prescription is flagged before the doctor proceeds.
+## Demo flow
 
-## Where Geniffy is used
+1. Sign in with Google, or use the development demo sign-in.
+2. Select **Rina Das** (`PAT-101`) from the patient directory.
+3. See the seeded history recorded at Demo Hospital A and Demo Hospital B.
+4. Start a visit, prescribe amoxicillin and order CBC: the allergy and repeat-test alerts fire before saving.
+5. Open the summary to see the 30-second briefing.
+6. Ask "What do you remember?", stop a medicine, or use "Forget me".
 
-All memory code lives in [`lib/memory.ts`](lib/memory.ts). The rest of the app calls only its functions.
+Because Phase 1 is in-memory, restarting the dev server restores the seed data.
 
-| Function | Geniffy call | Purpose |
+## Getting started
+
+**Prerequisites:** Node.js 20.9 or later and npm. No database is needed for the current frontend phase.
+
+```bash
+npm install
+cp .env.example .env.local   # set AUTH_SECRET and DEMO_AUTH_ENABLED=true
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+For local development without Google credentials, set `DEMO_AUTH_ENABLED=true` in `.env.local`. The demo provider is ignored in production.
+
+### Google OAuth
+
+1. Create an OAuth client in Google Cloud Console.
+2. Add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI.
+3. Set `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
+4. Add the Google account email to a doctor in `src/data/demo_data_config.json`.
+
+Unknown Google emails are refused and redirected to `/login?error=not-provisioned`. The session stores identity only; the doctor and hospital are re-resolved from data on every request.
+
+### Environment variables
+
+| Variable | Description |
+|---|---|
+| `AUTH_URL` | Public app URL, for example `http://localhost:3000` |
+| `AUTH_SECRET` | Signs Auth.js sessions; required outside local development |
+| `AUTH_GOOGLE_ID` | Google OAuth client ID |
+| `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
+| `DEMO_AUTH_ENABLED` | Enables the dev-only demo provider when not in production |
+| `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used in Phase 2 |
+| `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string for migrations |
+| `GENIFFY_API_KEY` | Geniffy server-side key, used in Phase 5 |
+
+### Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript without emitting files |
+
+There is no automated test suite in this phase, by request. Changes are verified with `typecheck`, `lint`, `build` and manual API/browser checks.
+
+## Project structure
+
+```
+src/app/                   pages, layouts and API route handlers
+src/components/            shell, auth, patients, visits, summary and UI primitives
+src/data/demo_data_config.json   all page copy and seeded clinical data
+src/lib/config/            zod schema, types and config loader
+src/lib/repositories/      swappable doctor, patient and clinical data access
+src/lib/server/            in-memory demo store
+src/lib/memory/            deterministic demo memory; Geniffy will live in src/lib/memory.ts
+src/lib/                   alerts, summary, validation, session and API helpers
+src/styles/                modular CSS ported from the reference design
+src/auth.ts                Auth.js configuration
+PHASES.md                  build phases and current status
+docs/                      architecture, API, fields, demo and Geniffy notes
+refernece/                 static design reference, not used at runtime
+```
+
+## Geniffy (planned)
+
+All Geniffy code will live in `src/lib/memory.ts`, and only that file will import the SDK. The current demo memory is deterministic and local, in `src/lib/memory/demo.ts`.
+
+| Function | Planned Geniffy call | Purpose |
 |---|---|---|
 | `spaceFor` | `client.space()` | Isolate each patient's history |
 | `remember` | `memories.add()` | Save diagnosis, medicines, allergies, tests, date and hospital |
 | `recall` | `briefing({ cue })` | Retrieve history for the reason of the visit |
 | `correct` | `memories.correct()` | Update a stopped medicine or changed dose |
 | `forget` | `client.forgetSpace()` | Erase a patient's history |
+| `ask` | `context()` | "What do you remember?" |
 
-The "What do you remember?" view uses `context()`.
-
-## Getting started
-
-**Prerequisites:** Node.js (a version supported by your Next.js release), a PostgreSQL database and a [Geniffy API key](https://geniffy.com/app/keys).
-
-```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-npm install
-cp .env.example .env.local   # then fill in the values
-npm run db:push              # create the tables
-npm run seed                 # fictional hospitals, doctors and patients
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string, used on the server only |
-| `GENIFFY_API_KEY` | Geniffy API key, used on the server only |
-| `SESSION_SECRET` | Signs the doctor's login session |
+Briefings are shown as notes and never decide an alert.
 
 ## Privacy and safety
 
-- The API key stays on the server and is never committed.
-- The doctor's identity and hospital come from the login session. Consent is checked before any patient record or memory is read.
-- A patient's consent is required before any record is saved.
-- Patients can delete their history at any time, from both PostgreSQL and Geniffy.
-- Only synthetic or consented test data is used.
-- Text saved to Geniffy is processed by third-party AI models ([details](https://geniffy.com/security)). Voice dictation uses the browser's speech service, which may send audio to its provider.
+- Every seeded patient, doctor and hospital is fictional.
+- Keys stay server-side in `.env.local` and are never committed or printed.
+- The doctor's identity and hospital come from the session, but are re-resolved from data before each read or write.
+- Consent is checked before any patient history is read or written. A missing consent returns `403 FORBIDDEN_CONSENT`.
+- The demo store is in-memory and resets on restart. No clinical text is logged.
+- Google OAuth sends sign-in identity to Google. Geniffy, when connected, will process memory text with third-party models.
 - Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.
+
+## Roadmap
+
+See [`PHASES.md`](PHASES.md) for the database, API hardening, production auth, Geniffy and demo-polish phases.

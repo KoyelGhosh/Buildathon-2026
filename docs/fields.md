@@ -1,31 +1,36 @@
 # Fields
 
 ## Patient (seeded, fictional)
-name, age, consented hospitals. Example: Rina Das (made up), 52.
+
+name, age, sex, summary, memory space and consented hospitals. Example: Rina Das (made up), 52.
 
 ## Visit form
-The hospital comes from the login.
+
+The hospital comes from the signed-in doctor.
 
 | Field | Type | Required |
 |---|---|---|
 | date | date, defaults to today, editable | yes |
 | reason | short text | yes |
 | diagnosis | short text | yes |
-| medicines | name, dose, status (active or stopped) | no |
-| allergies | list of text | no |
-| tests | name, date, result | no |
+| medicine | name, dose, status (active or stopped) | no |
+| allergies | comma-separated text, stored as a list | no |
+| test | one test name | no |
+
+The API also accepts an optional test `result`, but the Phase 1 form only captures the test name.
 
 ## Demo data
+
 | Field | Visit 1, Hospital A | Visit 2, Hospital B |
 |---|---|---|
 | date | 2026-12-01 | 2026-12-14 |
 | reason | fever and cough | cough follow-up |
 | diagnosis | respiratory infection | persistent cough |
-| medicines | azithromycin, 500 mg daily | amoxicillin, 500 mg |
+| medicine | azithromycin, 500 mg daily | amoxicillin, 500 mg |
 | allergies | penicillin | none added |
-| tests | CBC, normal | CBC, ordered |
+| test | CBC, normal | CBC, ordered |
 
 ## Voice and photo
-Both only fill the form. The doctor checks it and saves.
-- Voice: browser Web Speech API dictation into text fields.
-- Photo (stretch): a vision model returns the form fields. Needs an extra server-side key. Do not store the image.
+
+- Voice: the visit form can dictate reason and diagnosis with the browser Web Speech API in `en-IN`. The doctor checks the text before saving.
+- Photo (stretch): not built. A vision model would return form fields server-side. The image would never be stored.

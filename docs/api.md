@@ -1,19 +1,46 @@
 # API
 
-All routes except login need a session. Patient history routes also need consent for the doctor's hospital (403 if not).
+All routes except the Auth.js endpoints require a session. Clinical history routes also require consent for the signed-in doctor's hospital.
+
+Authentication uses Auth.js:
+
+| Route | Does |
+|---|---|
+| `GET/POST /api/auth/[...nextauth]` | Auth.js sign-in, callback and session endpoints |
+
+## Session and patient routes
 
 | Route | Input | Does |
 |---|---|---|
-| POST /api/login | email, password | start session |
-| POST /api/logout | none | end session |
-| GET /api/patients | none | names and ages only |
-| PUT /api/patients/[id]/consent | granted | add or remove this hospital |
-| GET /api/patients/[id]/visits | none | history |
-| POST /api/patients/[id]/check | medicines, tests | alerts, saves nothing |
-| POST /api/patients/[id]/visits | see docs/fields.md | save to PostgreSQL, then Geniffy |
-| PATCH /api/medicines/[id] | status or dose | update PostgreSQL, then correct memory |
-| POST /api/patients/[id]/summary | reason | records, briefing, alerts |
-| POST /api/patients/[id]/memory | question | "What do you remember?" |
-| DELETE /api/patients/[id]/history | none | delete records and the Geniffy space |
+| `GET /api/me` | none | Signed-in doctor and hospital |
+| `GET /api/patients` | none | Patient list with name, age, sex, summary and consent flag |
+| `GET /api/patients/[id]` | none | Patient, consent flag and records; `records` is `null` without consent |
+| `PUT /api/patients/[id]/consent` | `{ "granted": boolean }` | Add or remove consent for the doctor's hospital |
+| `GET /api/patients/[id]/visits` | none | Visit history; requires consent |
+| `POST /api/patients/[id]/visits` | see `docs/fields.md` | Save a visit; requires consent |
+| `POST /api/patients/[id]/check` | date, medicine, allergy, test | Live alerts and fact preview; saves nothing |
+| `POST /api/patients/[id]/summary` | `{ "reason": string }` | Records, alerts and 30-second briefing |
+| `POST /api/patients/[id]/memory` | `{ "question": string }` | "What do you remember?" answer |
+| `DELETE /api/patients/[id]/history` | none | Delete the patient's records; requires consent |
+| `PATCH /api/medicines/[id]` | `{ "status"?: "active" \| "stopped", "dose"?: string }` | Stop a medicine or change a dose; requires consent |
 
-If Geniffy fails on save, keep the database record and say memory was not updated. On summary, show database records and say memory is unavailable. On delete, say deletion is incomplete.
+## Errors
+
+Errors use this shape:
+
+```json
+{ "error": { "code": "VALIDATION_FAILED", "fields": { "reason": "..." } } }
+```
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | Body or query failed zod validation |
+| 401 | `UNAUTHORIZED` | No valid session |
+| 403 | `FORBIDDEN_CONSENT` | The doctor's hospital has no consent for this patient |
+| 404 | `NOT_FOUND` | Patient or medicine does not exist |
+
+## Current storage
+
+Phase 1 routes read and write the in-memory demo store. No PostgreSQL or Geniffy calls happen yet. Mutations reset when the dev server restarts.
+
+When Geniffy is connected in Phase 5, a failed memory save must not discard the database record. The API should report that memory was not updated, and summary reads should fall back to database records.

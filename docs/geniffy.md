@@ -1,6 +1,6 @@
 # Geniffy
 
-One server-side client, one space per patient: `patient_<id>`. All code in `lib/memory.ts`.
+Planned for Phase 5. One server-side client, one space per patient: `patient_<id>`. All code will live in `src/lib/memory.ts`. Phase 1 currently uses deterministic demo memory in `src/lib/memory/demo.ts`.
 
 | Function | SDK call | Purpose |
 |---|---|---|

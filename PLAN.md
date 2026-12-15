@@ -3,15 +3,16 @@
 Coding agent: `README.md` says what the product is. This file says what to build and when. Check SDK signatures at https://docs.geniffy.com before using them.
 
 ## Stack
-- Next.js (App Router), TypeScript strict, Tailwind
+- Next.js 16 (App Router), TypeScript strict, plain CSS ported from the reference
 - Route handlers for server logic
+- Auth.js v5 with Google OAuth; dev-only demo provider
 - PostgreSQL on Neon, Drizzle ORM
 - Geniffy (`geniffy` package), server side only
 - Deploy on Vercel
 - No LLM for now: the summary is built in code from the records, with the Geniffy briefing
 
 ## Screens (4)
-1. Login: two seeded doctors, at Demo Hospital A and Demo Hospital B.
+1. Login: Google OAuth; development demo sign-in when enabled.
 2. Patient list and patient page: consent, history, "Forget me".
 3. New visit: form in `docs/fields.md`; stop a medicine or change a dose.
 4. Summary: alerts, 30-second summary, "From memory" briefing, "What do you remember?".
