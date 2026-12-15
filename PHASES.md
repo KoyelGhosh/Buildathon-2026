@@ -35,11 +35,26 @@ Next (teammate-owned) — do the whole DB wireup, not just the SQL files:
 - Added audit log lines for consent changes and history deletion with ids only, no clinical text.
 - Verified with `npm run typecheck`, `npm run lint`, `npm run build`, and manual curl checks covering 401/403/404/400/503, pagination, consent toggling, invalid JSON, oversized body, bad dates, unknown fields, and log privacy.
 
-## Phase 4: Production auth
-- Verify Google OAuth in production.
-- Add role-based access (admin, doctor, patient).
-- Provision doctor and hospital mappings from the database.
-- Development demo provider removed entirely; Google OAuth is the only doctor sign-in (dev-only admin sign-in remains for local dashboard access).
+## Phase 3.5: Phase 4 foundations (DONE)
+- DB schema written and applied (`npm run db:push`): `hospitals.email`/`password_hash`, `patients.email` with nullable `age`/`sex`, `approval_requests` table + indexes (see `db/*.sql`). Additive — no code reads them yet.
+- JWT sessions with per-request DB re-resolution, and scrypt password hash/verify utilities (`src/lib/server/password-hash.ts`, currently used by dev admin sign-in).
+- Admin approve/reject queue for pending hospitals in the `/admin` dashboard, plus `/pending` gate mechanics with admin exemption. Today the queue is fed by Google auto-provisioning; Phase 4 re-points it to registration.
+- Hospital-scoped doctor directory CRUD ("Manage doctors" in nav, `/hospital/doctors`): doctors are directory names only, no login identity.
+
+## Phase 4: Patient and hospital accounts, patient-approved records
+- Status: planned — implement only the bullets below; do not invent flows beyond them. PostgreSQL remains the exact record and alerts stay code-decided from it.
+- Session principals: `patient` (Google only; own profile, own summary, own request inbox, own granted-hospitals list; never another patient's data) and `hospital` (email+password account, not a doctor). `admin` stays unchanged. Refactor the doctor-session surface to hospital/patient resolution (pending gate + admin exemption preserved).
+- Hospital registration: public form (hospital name, contact email, password) created as pending; password scrypt-hashed; duplicate email rejected. Feeds the existing admin queue.
+- Hospital login: email + password only. Unapproved hospitals land on `/pending` (update its copy to registration wording). No username login, no hospital Google login.
+- Seeded hospitals intentionally have no login credentials — registering a fresh hospital is the demo path. Do not add seeded passwords.
+- Patient Google login resolves by email: existing patient reused, unknown email auto-creates the patient (generated id, null age/sex until completed on the profile page). Delete `ensureDoctorForGoogleLogin`; Google no longer provisions doctors. Patient sessions fail closed on every doctor API.
+- Patient pages: own profile (edit name/age/sex/summary, email read-only), own summary, request inbox, granted hospitals with revoke. Patients can revoke consent anytime; already-approved records stay.
+- Approval workflow on `approval_requests`: hospital without consent clicks "Request access" → patient approves → consent granted, rejects → nothing changes. Hospital submits a visit → stored as pending `record` request, nothing inserted; patient approves → visit (with medicine/test/allergies) created via existing visit creation and consent granted if missing; rejects → nothing created. Duplicate pending request for same patient+hospital+kind → `409`.
+- Visit form picks the attending doctor from the hospital's directory (existing Manage-doctors CRUD); the picked doctor is attribution only.
+- Only a visit's creator hospital may edit/delete it and its medicines; other consented hospitals get read-only history.
+- Login page splits into patient (Google) and hospital (email+password) panels, linking to registration.
+- Done when: register → admin approve → hospital login works; wrong password and unapproved login refused; Google creates the patient once and reuses the row; access and visit approval round-trips work (reject inserts nothing); non-creator hospital edit/delete refused; patient blocked from doctor routes and other patients' pages; consent revoke re-locks a hospital; typecheck/lint/build clean.
+- Non-goals: Geniffy wiring (Phase 5 — may only remember approved records), password reset/recovery, email verification, patient password login, hospital Google login, doctor logins of any kind, changing admin sign-in/dashboard behaviour.
 
 ## Phase 5: Geniffy memory
 - Implement `src/lib/memory.ts` with one space per patient.

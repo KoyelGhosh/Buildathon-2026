@@ -88,6 +88,14 @@ The repository and memory layers are intentionally swappable. Phase 2 replaced t
 
 Records persist in Neon across restarts. Run `npm run seed` to restore the seeded demo rows after testing "Forget me" (app-created visits are not deleted by seeding).
 
+### Phase 4 demo flow (planned — see `PHASES.md` ## Phase 4)
+
+1. Hospital registers at `/register/hospital` (email + password) and waits pending; admin approves it in `/admin`.
+2. Hospital logs in with email + password, opens a patient, and sends an access request.
+3. Patient signs in with Google, sees the request in their profile inbox, and approves — consent is granted.
+4. Hospital submits a visit; nothing is saved yet. The patient approves the record request in their inbox.
+5. Only then is the visit (with medicine/test/allergies) added; summary and alerts include it, and only the creating hospital can edit it.
+
 ## Getting started
 
 **Prerequisites:** Node.js 20.9 or later and npm, plus a Neon PostgreSQL database (the app reads/writes clinical records there; there is no JSON fallback).
@@ -105,7 +113,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 For local development, the dev-only admin sign-in below also works without Google credentials (it signs in as the first doctor row).
 
-For local development only, a tiny **Admin** button in the nav opens a popup admin sign-in when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` are set in `.env.local`. Keep the real password only in `.env.local`, never commit it, and never enable admin sign-in in production. `ADMIN_PASSWORD` may be a plain dev password or a `scrypt$...` hash. Admin sign-in does not bypass patient consent. After signing in, the **Admin dashboard** nav item (visible only to admin sessions) opens `/admin` with tabs to manage hospitals (approve/reject pending applications, edit, revoke approval — hospitals register themselves on their first doctor's Google sign-in), doctors, patients, consents, and — for patients consented to the admin's hospital — visits, medicines, allergies and tests.
+For local development only, a tiny **Admin** button in the nav opens a popup admin sign-in when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` are set in `.env.local`. Keep the real password only in `.env.local`, never commit it, and never enable admin sign-in in production. `ADMIN_PASSWORD` may be a plain dev password or a `scrypt$...` hash. Admin sign-in does not bypass patient consent. After signing in, the **Admin dashboard** nav item (visible only to admin sessions) opens `/admin` with tabs to manage hospitals (approve/reject pending applications, edit, revoke approval), doctors, patients, consents, and — for patients consented to the admin's hospital — visits, medicines, allergies and tests.
 
 ### Google OAuth
 
@@ -114,7 +122,7 @@ For local development only, a tiny **Admin** button in the nav opens a popup adm
 3. Set `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
 4. Add the Google account email to a doctor row in the `doctors` table (see `db/seed.sql`; re-run `npm run seed` after editing it, or insert the row directly).
 
-Unknown Google emails are refused and redirected to `/login?error=not-provisioned`. The session stores identity only; the doctor and hospital are re-resolved from data on every request.
+Until Phase 4 lands, unknown Google emails are auto-provisioned as pending doctors. Phase 4 (see `PHASES.md`) changes this: Google sign-in becomes patient-only (unknown emails auto-create a patient profile), and hospitals register with a form and log in with email + password. The session stores identity only; the doctor/hospital/patient is re-resolved from data on every request.
 
 ### Environment variables
 
@@ -145,6 +153,7 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 | `npm run db:push` | Run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` against Neon (unpooled URL), then print row counts |
 | `npm run seed` | Re-run only `db/seed.sql` |
 | `npm run db:verify` | Print seeded row counts only |
+| `npm run db:reset` | **DEV ONLY — destructive:** run `db/reset.sql` (drops all tables), then re-run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` and print counts. Never run against production |
 
 There is no automated test suite in this phase, by request. Changes are verified with `typecheck`, `lint`, `build` and manual API/browser checks.
 

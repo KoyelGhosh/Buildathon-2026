@@ -40,6 +40,23 @@ Authentication uses Auth.js:
 | `DELETE /api/admin/medicines/[id]` | none | Delete a medicine; admin session + consent required |
 | `DELETE /api/admin/allergies/[id]` | none | Delete an allergy; admin session + consent required |
 
+## Phase 4 planned routes (not yet implemented — spec in `PHASES.md` ## Phase 4)
+
+| Route | Input | Does |
+|---|---|---|
+| `POST /api/auth/register-hospital` | `{ "name", "email", "password" }` | Register a hospital (pending approval); password stored scrypt-hashed |
+| `GET/PATCH /api/patient/me` | patch: `{ "name"?, "age"?, "sex"?, "summary"? }` | Own patient profile; patient session only, own row only |
+| `GET /api/patient/requests` | none | Pending approval requests for the signed-in patient |
+| `POST /api/patient/requests/[id]/decide` | `{ "decision": "approve" \| "reject" }` | Approve (grants consent / executes the visit payload) or reject a request |
+| `GET /api/patient/consents` | none | Hospitals the patient has consented to |
+| `DELETE /api/patient/consents/[hospitalId]` | none | Revoke consent for one hospital, effective immediately |
+| `POST /api/patients/[id]/consent-requests` | none | Hospital requests patient consent (`409` if already granted or pending) |
+| `GET /api/hospital/requests` | none | Requests sent by the signed-in hospital and their statuses |
+| `POST /api/hospital/doctors` | `{ "name", "department"? }` | Quick-add a doctor directory row under the session hospital |
+| `PATCH/DELETE /api/visits/[id]` | patch: visit fields | Edit/delete a visit; creator hospital only (`403` otherwise) |
+
+Changed in Phase 4: `POST /api/patients/[id]/visits` creates a pending `record` approval request (`201 {requestId, status}`) instead of inserting the visit; `PATCH /api/medicines/[id]` requires the parent visit's hospital; hospital login is `POST /api/auth/callback/hospital` (email + password, Auth.js Credentials).
+
 ## Pagination
 
 `GET /api/patients` and `GET /api/patients/[id]/visits` accept `limit` and `offset` query params:

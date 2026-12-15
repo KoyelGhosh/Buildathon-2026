@@ -4,7 +4,7 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 
 ## Read before any task
 1. `README.md`: the product.
-2. `PLAN.md`: scope and schedule. Do not build beyond it.
+2. `PLAN.md`: scope and schedule. `PHASES.md`: current phase spec (Phase 4 section governs patient/hospital account work). Do not build beyond them; do not invent flows they do not describe.
 3. `docs/progress.md`: done, next, broken.
 4. The doc for your task: `docs/architecture.md`, `docs/api.md`, `docs/geniffy.md`, `docs/fields.md` or `docs/demo.md`.
 5. For memory code, load the skill `carethread-memory`.
@@ -18,6 +18,10 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 - Keys stay server side in `.env.local`. Never commit or print them.
 - Only `lib/memory.ts` imports `geniffy`.
 - Check login and consent before any patient read or write.
+- Two account types only (Phase 4): patients (Google sign-in, own row only — never another patient's data) and hospitals (email+password). Doctors are directory names, never logins; the hospital credential holder enters records under the hospital identity.
+- Hospital-written records are approval requests until the patient approves them; never insert a visit directly from a hospital submit (see `PHASES.md` ## Phase 4 and `approval_requests` in `db/schema.sql`).
+- Only a visit's creator hospital may edit or delete that visit and its medicines.
+- Admin sign-in and dashboard stay dev-only and unchanged unless the task explicitly says otherwise.
 - PostgreSQL is the exact record. Alerts are decided by code from it.
 - Never log memory text or visit details.
 - No emojis in the UI. Use SVG icons.

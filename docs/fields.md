@@ -4,9 +4,23 @@
 
 name, age, sex, summary, memory space and consented hospitals. Example: Rina Das (made up), 52.
 
+## Hospital registration (Phase 4, planned — see `PHASES.md`)
+
+| Field | Type | Required |
+|---|---|---|
+| hospital name | short text | yes |
+| contact email | email, unique login identity | yes |
+| password | hashed server-side (scrypt), never stored raw | yes |
+
+The hospital stays pending (`approved=false`) until an admin approves it in `/admin`. Doctors are not part of registration: they are directory names added by the hospital later.
+
+## Patient profile (Phase 4, planned)
+
+Google sign-in auto-creates the patient with name + email only; the patient completes the rest on their profile page. Editable: name, age (nullable until set), sex (nullable until set), summary. Email is read-only. Seeded patients keep their seeded values.
+
 ## Visit form
 
-The hospital comes from the signed-in doctor.
+The hospital comes from the signed-in hospital account. Phase 4 adds a **doctor** select (directory doctors of that hospital, quick-add allowed) — the chosen doctor is attribution on the visit, not a login — and submission creates a patient-approval request instead of saving directly (see `PHASES.md` ## Phase 4).
 
 | Field | Type | Required |
 |---|---|---|
