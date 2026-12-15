@@ -105,13 +105,15 @@
       "consentGranted": "Consent granted: {patient} → {hospital}",
       "consentRevoked": "Consent revoked: {patient} → {hospital}",
       "visitSaved": "Visit saved. Memory indexing status: updating.",
+      "visitSavedPlain": "Visit saved.",
       "medicineUpdated": "Medicine updated and corrected in memory.",
       "medicineStopped": "Medicine stopped and corrected in memory.",
       "medicineReactivated": "Medicine reactivated and corrected in memory.",
       "historyDeleted": "Patient history deleted and memory space erased.",
+      "historyDeletedPlain": "Patient history deleted.",
       "briefingGenerated": "Briefing generated for cue \"{cue}\".",
       "memoryQueried": "Queried patient memory space.",
-      "demoSignIn": "Signed in with development demo access.",
+      "memoryQueriedPlain": "Memory updated.",
       "selectPatient": "Select a patient from the directory first."
     },
     "status": {
@@ -266,7 +268,7 @@
           "items": [
             {
               "title": "History follows the patient",
-              "body": "A consent-gated memory space travels seamlessly across every hospital.",
+              "body": "A consent-gated record travels seamlessly across every hospital.",
               "variant": "success"
             },
             {
@@ -297,9 +299,6 @@
       "notProvisionedBody": "This Google account is not linked to a hospital doctor profile. Ask an administrator to add your email to the doctor directory.",
       "oauthMissingTitle": "Google OAuth is not configured",
       "oauthMissingBody": "Add AUTH_GOOGLE_CLIENT_ID, AUTH_GOOGLE_CLIENT_SECRET and AUTH_SECRET to .env.local, then restart the app.",
-      "demoTitle": "Development sign-in",
-      "demoDescription": "Google OAuth is not configured. This button signs in as the first seeded doctor and is disabled in production.",
-      "demoButton": "Sign in with demo doctor",
       "setupTitle": "Google OAuth setup",
       "setupSteps": [
         "Create a Google OAuth client in Google Cloud Console.",
@@ -839,7 +838,6 @@
   "features": {
     "demoPresets": true,
     "photoExtraction": false,
-    "voiceDictation": true,
-    "demoAuth": true
+    "voiceDictation": true
   }
 }

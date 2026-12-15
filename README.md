@@ -30,7 +30,7 @@ CareThread records every visit and turns the history into a summary the next doc
 
 ## What works now
 
-- [x] Google OAuth via Auth.js, plus a development-only demo sign-in
+- [x] Google OAuth via Auth.js (plus a dev-only admin sign-in for local dashboard access)
 - [x] Patient directory with recorded consent per hospital
 - [x] Consent gate: history is hidden until the hospital has consent
 - [x] Patient profile with visits, medicines, allergies and tests
@@ -53,7 +53,7 @@ CareThread records every visit and turns the history into a summary the next doc
 | Framework | Next.js 16 App Router |
 | Language | TypeScript, strict |
 | UI | Plain CSS ported from the reference design, inline SVG icons, no Tailwind |
-| Auth | Auth.js v5 with Google OAuth, a dev-only demo provider, and a dev-only hashed admin sign-in |
+| Auth | Auth.js v5 with Google OAuth, and a dev-only hashed admin sign-in |
 | Validation | Zod 4 |
 | Feedback | react-toastify |
 | Data now | Static JSON config + Neon PostgreSQL (seeded fictional demo data) via `@neondatabase/serverless` |
@@ -79,7 +79,7 @@ The repository and memory layers are intentionally swappable. Phase 2 replaced t
 
 ## Demo flow
 
-1. Sign in with Google, or use the development demo sign-in.
+1. Sign in with Google using a provisioned doctor email (see Google OAuth setup below).
 2. Select **Rina Das** (`PAT-101`) from the patient directory.
 3. See the seeded history recorded at Demo Hospital A and Demo Hospital B.
 4. Start a visit, prescribe amoxicillin and order CBC: the allergy and repeat-test alerts fire before saving.
@@ -94,7 +94,7 @@ Records persist in Neon across restarts. Run `npm run seed` to restore the seede
 
 ```bash
 npm install
-cp .env.example .env.local   # set AUTH_SECRET, DEMO_AUTH_ENABLED=true, NEON_DATABASE_URL and NEON_DATABASE_URL_UNPOOLED
+cp .env.example .env.local   # set AUTH_SECRET, NEON_DATABASE_URL and NEON_DATABASE_URL_UNPOOLED
 npm run db:push              # runs db/schema.sql, db/initial.sql, db/seed.sql and prints row counts
 npm run dev
 ```
@@ -103,9 +103,9 @@ The same SQL files can instead be pasted into the Neon SQL Editor in that order.
 
 Open [http://localhost:3000](http://localhost:3000).
 
-For local development without Google credentials, set `DEMO_AUTH_ENABLED=true` in `.env.local`. The demo provider is ignored in production.
+For local development, the dev-only admin sign-in below also works without Google credentials (it signs in as the first doctor row).
 
-For local development only, a tiny **Admin** button in the nav opens a popup admin sign-in when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` are set in `.env.local`. Keep the real password only in `.env.local`, never commit it, and never enable admin sign-in in production. `ADMIN_PASSWORD` may be a plain dev password or a `scrypt$...` hash. Admin sign-in does not bypass patient consent.
+For local development only, a tiny **Admin** button in the nav opens a popup admin sign-in when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` are set in `.env.local`. Keep the real password only in `.env.local`, never commit it, and never enable admin sign-in in production. `ADMIN_PASSWORD` may be a plain dev password or a `scrypt$...` hash. Admin sign-in does not bypass patient consent. After signing in, the **Admin dashboard** nav item (visible only to admin sessions) opens `/admin` with tabs to manage hospitals (approve/reject pending applications, edit, revoke approval — hospitals register themselves on their first doctor's Google sign-in), doctors, patients, consents, and — for patients consented to the admin's hospital — visits, medicines, allergies and tests.
 
 ### Google OAuth
 
@@ -125,7 +125,7 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 | `AUTH_GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `AUTH_GOOGLE_REDIRECT_URI` | Reference callback URL that must match Google Cloud; Auth.js derives the callback from `AUTH_URL` |
-| `DEMO_AUTH_ENABLED` | Enables the dev-only demo provider when not in production |
+| `PRODUCTION` | Set to `true` in production to hide developer-only explanatory copy in the UI |
 | `ADMIN_LOGIN_ENABLED` | Enables the dev-only admin sign-in when not in production |
 | `ADMIN_USERNAME` | Development admin username; local `.env.local` only |
 | `ADMIN_PASSWORD` | Development admin password or `scrypt$...` hash; `.env.local` only, never production |

@@ -60,8 +60,7 @@ export const siteConfigSchema = z.object({
   features: z.object({
     demoPresets: z.boolean(),
     photoExtraction: z.boolean(),
-    voiceDictation: z.boolean(),
-    demoAuth: z.boolean()
+    voiceDictation: z.boolean()
   })
 });
 

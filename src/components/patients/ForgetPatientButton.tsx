@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import type { AppConfig } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError } from "@/lib/client/notify";
+import { showTechNotes } from "@/lib/env";
 import { Card } from "@/components/ui/primitives";
 
 export function ForgetPatientButton({
@@ -31,7 +32,9 @@ export function ForgetPatientButton({
     setPending(true);
     try {
       await api.deleteHistory(patientId);
-      toast.success(common.toasts.historyDeleted);
+      toast.success(
+        showTechNotes ? common.toasts.historyDeleted : common.toasts.historyDeletedPlain
+      );
       setOpen(false);
       router.push("/patients");
       router.refresh();
@@ -49,7 +52,7 @@ export function ForgetPatientButton({
           <h3 className="card-title" style={{ color: "var(--signal-danger)" }}>
             {copy.dangerTitle}
           </h3>
-          <p className="card-desc">{copy.dangerDescription}</p>
+          {showTechNotes ? <p className="card-desc">{copy.dangerDescription}</p> : null}
         </div>
         <div className="card-body">
           <button

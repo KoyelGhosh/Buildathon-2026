@@ -1,15 +1,12 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { getDoctorByEmail, getDoctors } from "@/lib/repositories/doctors";
+import { ensureDoctorForGoogleLogin } from "@/lib/repositories/doctors";
 import { adminLoginEnabled, verifyAdminCredentials } from "@/lib/server/admin-auth";
 
 export const googleAuthConfigured = Boolean(
   process.env.AUTH_GOOGLE_CLIENT_ID && process.env.AUTH_GOOGLE_CLIENT_SECRET
 );
-
-export const demoAuthEnabled =
-  process.env.NODE_ENV !== "production" && process.env.DEMO_AUTH_ENABLED === "true";
 
 const providers = [];
 
@@ -21,25 +18,6 @@ if (googleAuthConfigured) {
     })
   );
 }
-
-providers.push(
-  Credentials({
-    id: "demo",
-    name: "Development demo access",
-    credentials: {},
-    async authorize() {
-      if (!demoAuthEnabled) return null;
-      const doctor = (await getDoctors())[0];
-      if (!doctor) return null;
-      return {
-        id: doctor.id,
-        name: doctor.name,
-        email: doctor.email,
-        image: null
-      };
-    }
-  })
-);
 
 if (adminLoginEnabled) {
   providers.push(

@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import type { AppConfig, SummaryResult } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError, selectPatient } from "@/lib/client/notify";
+import { showTechNotes } from "@/lib/env";
 import { AlertBox, Badge, Card, Terminal } from "@/components/ui/primitives";
 
 type SummaryCopy = AppConfig["pages"]["summary"];
@@ -64,7 +65,9 @@ export function SummaryPanel({
     try {
       const result = await api.askMemory(patient.id, text);
       setAnswer(result.answer);
-      toast.success(common.toasts.memoryQueried);
+      toast.success(
+        showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
+      );
     } catch (error) {
       notifyError(error, common.errors);
     } finally {
@@ -143,9 +146,11 @@ export function SummaryPanel({
               ))}
             </Terminal>
             <div className="read-row">
-              <span className="card-desc">
-                {copy.spaceLabel}: <code>{patient.space}</code>
-              </span>
+              {showTechNotes ? (
+                <span className="card-desc">
+                  {copy.spaceLabel}: <code>{patient.space}</code>
+                </span>
+              ) : null}
               <Link
                 href={`/patients/${patient.id}`}
                 className="btn btn-sm btn-outline"

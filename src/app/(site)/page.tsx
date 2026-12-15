@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getConfig } from "@/lib/config/load";
+import { showTechNotes } from "@/lib/env";
 import { getPatients } from "@/lib/repositories/patients";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { AlertBox, Badge, Card } from "@/components/ui/primitives";
@@ -71,10 +72,12 @@ export default async function OverviewPage() {
             >
               {telemetry.title}
             </div>
-            <div className="telemetry-row">
-              <span style={{ color: "var(--ink-secondary)" }}>{telemetry.spaceLabel}</span>
-              <code>{featured.space}</code>
-            </div>
+            {showTechNotes ? (
+              <div className="telemetry-row">
+                <span style={{ color: "var(--ink-secondary)" }}>{telemetry.spaceLabel}</span>
+                <code>{featured.space}</code>
+              </div>
+            ) : null}
             <div className="telemetry-row">
               <span style={{ color: "var(--ink-secondary)" }}>{telemetry.subjectLabel}</span>
               <strong>

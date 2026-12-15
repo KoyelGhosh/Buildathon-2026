@@ -27,16 +27,19 @@ Next (teammate-owned) — do the whole DB wireup, not just the SQL files:
 - After DB read/write is verified end to end, remove the demo data path completely: delete `src/data/demo_data_config.json`, remove `getDemoData()`/`demoDataSchema` usage, delete the in-memory demo store, and grep to confirm no demo JSON imports or demo seed fallbacks remain for clinical data.
 - Re-verify with typecheck, lint, build, and manual checks for login, patient list/detail, consent on/off, visit creation, medicine correction, summary, check alerts, history, and forget.
 
-## Phase 3: API hardening
-- Harden every route handler against the database.
-- Add pagination, consistent error codes and request logging without clinical text.
-- Add integration checks for consent enforcement.
+## Phase 3: API hardening (DONE, verified 15 Dec 2026)
+- Hardened all non-auth route handlers with a shared `withApi` wrapper: structured request logging (request id, method, route pattern, status, duration, doctor/hospital id, error code only), generic 500/503 error mapping and `x-request-id` response header.
+- Added strict JSON body parsing with a 32 KB limit, real calendar-date validation, strict path id validation, strict body schemas (unknown keys rejected) and `limit`/`offset` pagination (1..100, default 50) for `GET /api/patients` and `GET /api/patients/[id]/visits`.
+- Kept patient detail UI-friendly (`records: null` without consent) and added consent checks to `POST /api/patients/[id]/check`.
+- Medicine PATCH now validates the id, checks consent and returns 404 when the update finds no row.
+- Added audit log lines for consent changes and history deletion with ids only, no clinical text.
+- Verified with `npm run typecheck`, `npm run lint`, `npm run build`, and manual curl checks covering 401/403/404/400/503, pagination, consent toggling, invalid JSON, oversized body, bad dates, unknown fields, and log privacy.
 
 ## Phase 4: Production auth
 - Verify Google OAuth in production.
-- Add role-based access (doctor, admin, patient).
+- Add role-based access (admin, doctor, patient).
 - Provision doctor and hospital mappings from the database.
-- Remove the development demo provider from deployment config.
+- Development demo provider removed entirely; Google OAuth is the only doctor sign-in (dev-only admin sign-in remains for local dashboard access).
 
 ## Phase 5: Geniffy memory
 - Implement `src/lib/memory.ts` with one space per patient.

@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import type { AppConfig, Patient } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError, selectPatient } from "@/lib/client/notify";
+import { showTechNotes } from "@/lib/env";
 import { Badge, Card, EmptyState, Switch } from "@/components/ui/primitives";
 
 type Row = Patient & { consent: boolean };
@@ -71,7 +72,7 @@ export function PatientsTable({
         <div className="card-header-row">
           <div>
             <h2 className="card-title">{copy.tableTitle}</h2>
-            <p className="card-desc">{copy.tableDescription}</p>
+            {showTechNotes ? <p className="card-desc">{copy.tableDescription}</p> : null}
           </div>
           <input
             className="input filter-input"
@@ -86,7 +87,10 @@ export function PatientsTable({
         <table>
           <thead>
             <tr>
-              {copy.headers.map((header) => (
+              {(showTechNotes
+                ? copy.headers
+                : copy.headers.filter((_, index) => index !== 3)
+              ).map((header) => (
                 <th key={header}>{header}</th>
               ))}
             </tr>
@@ -94,7 +98,7 @@ export function PatientsTable({
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={copy.headers.length}>
+                <td colSpan={showTechNotes ? copy.headers.length : copy.headers.length - 1}>
                   <EmptyState>
                     <strong>{copy.emptyTitle}</strong>
                     <div>{copy.emptyBody}</div>
@@ -127,9 +131,11 @@ export function PatientsTable({
                     </div>
                   </td>
                   <td>{patient.age}</td>
-                  <td>
-                    <code>{patient.space}</code>
-                  </td>
+                  {showTechNotes ? (
+                    <td>
+                      <code>{patient.space}</code>
+                    </td>
+                  ) : null}
                   <td>
                     <div className="inline-actions">
                       <Switch

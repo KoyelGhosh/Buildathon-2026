@@ -1,4 +1,5 @@
 import { getConfig } from "@/lib/config/load";
+import { showTechNotes } from "@/lib/env";
 import { listPatientsForHospital } from "@/lib/repositories/patients";
 import { requireDoctor } from "@/lib/session";
 import { PatientsTable } from "@/components/patients/PatientsTable";
@@ -16,7 +17,7 @@ export default async function PatientsPage() {
         badge={copy.badge}
         title={copy.titleBefore}
         emphasis={copy.titleEmphasis}
-        subtitle={copy.subtitle}
+        subtitle={showTechNotes ? copy.subtitle : undefined}
         actions={
           <Badge>
             {copy.activeHospitalLabel}: <strong style={{ marginLeft: 4 }}>{doctor.hospital.name}</strong>

@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
 import { ApiError, api } from "@/lib/api-client";
 import { notifyError, selectPatient } from "@/lib/client/notify";
+import { showTechNotes } from "@/lib/env";
 import {
   AlertBox,
   Badge,
@@ -168,7 +169,9 @@ export function VisitForm({
           .filter(Boolean),
         test: form.test.trim() ? { name: form.test.trim() } : null
       });
-      toast.success(common.toasts.visitSaved);
+      toast.success(
+        showTechNotes ? common.toasts.visitSaved : common.toasts.visitSavedPlain
+      );
       selectPatient(patient.id);
       router.push(`/patients/${patient.id}/summary`);
     } catch (error) {
@@ -233,7 +236,7 @@ export function VisitForm({
             <h2 className="card-title">{copy.formTitle}</h2>
             <Badge variant="primary">{hospitalName}</Badge>
           </div>
-          <p className="card-desc">{copy.memoryNote}</p>
+          {showTechNotes ? <p className="card-desc">{copy.memoryNote}</p> : null}
         </div>
         <div className="card-body">
           {features.demoPresets && copy.presets.length ? (
@@ -385,7 +388,7 @@ export function VisitForm({
         <Card hover>
           <div className="card-header">
             <h3 className="card-title">{copy.factPreviewTitle}</h3>
-            <p className="card-desc">{copy.factPreviewDescription}</p>
+            {showTechNotes ? <p className="card-desc">{copy.factPreviewDescription}</p> : null}
           </div>
           <div className="card-body">
             <Terminal>
@@ -393,7 +396,9 @@ export function VisitForm({
                 ? factPreview.map((line) => <div key={line}>{line}</div>)
                 : copy.factEmpty}
             </Terminal>
-            <AlertBox variant="neutral">{copy.memoryNote}</AlertBox>
+            {showTechNotes ? (
+              <AlertBox variant="neutral">{copy.memoryNote}</AlertBox>
+            ) : null}
           </div>
         </Card>
 

@@ -46,9 +46,9 @@ src/auth.ts                Auth.js configuration
 
 ## Auth and consent
 
-- Auth.js uses Google OAuth. A development-only credentials provider signs in as the first doctor in the `doctors` table (ordered by id) when `DEMO_AUTH_ENABLED=true` and the app is not in production.
+- Auth.js uses Google OAuth as the only doctor sign-in. Unknown Google accounts are auto-provisioned as unapproved doctors (pending admin approval).
 - A separate development-only admin credentials provider is enabled only outside production when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME` is set, and `ADMIN_PASSWORD` is set. The nav shows a tiny Admin button with a popup form; it signs in as the primary doctor row with an admin role marker and does not bypass hospital consent.
-- Unknown Google emails are refused with `/login?error=not-provisioned`.
+- Google sign-in without an email redirects to `/login?error=not-provisioned`; with an email it provisions a pending doctor/hospital (see `ensureDoctorForGoogleLogin`).
 - The session stores identity only. The doctor and hospital are re-resolved from the data layer on every request, so database changes apply without re-login.
 - Patient history reads and writes require consent for the signed-in doctor's hospital. A missing consent returns `403 FORBIDDEN_CONSENT`.
 - The doctor records consent and deletion on the patient's behalf for this prototype.
@@ -69,7 +69,7 @@ AUTH_SECRET=
 AUTH_GOOGLE_CLIENT_ID=
 AUTH_GOOGLE_CLIENT_SECRET=
 AUTH_GOOGLE_REDIRECT_URI=
-DEMO_AUTH_ENABLED=true
+PRODUCTION=false
 ADMIN_LOGIN_ENABLED=false
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
@@ -78,7 +78,7 @@ NEON_DATABASE_URL_UNPOOLED=
 GENIFFY_API_KEY=
 ```
 
-`AUTH_*`, `DEMO_AUTH_ENABLED`, and the dev-only admin variables drive sign-in. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. The Geniffy variable is reserved for Phase 5.
+`AUTH_*` and the dev-only admin variables drive sign-in; `PRODUCTION=true` additionally hides developer-only explanatory UI copy. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. The Geniffy variable is reserved for Phase 5.
 
 `AUTH_URL` is the public origin: `http://localhost:3000` locally and `https://your-domain.com` in production. It must match the Google Cloud authorized redirect URI. `AUTH_GOOGLE_REDIRECT_URI` is kept as a reference value; Auth.js derives the actual callback from `AUTH_URL`.
 

@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
-import { demoAuthEnabled, googleAuthConfigured } from "@/auth";
+import { googleAuthConfigured } from "@/auth";
 import { getConfig } from "@/lib/config/load";
+import { showTechNotes } from "@/lib/env";
 import { getSessionDoctor } from "@/lib/session";
 import { SignInButton } from "@/components/auth/SignInButton";
-import { DemoSignInButton } from "@/components/auth/DemoSignInButton";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
 
@@ -54,27 +54,17 @@ export default async function LoginPage({
                 signingIn={copy.signingIn}
                 errorMessage={messages.default}
               />
-            ) : (
+            ) : showTechNotes ? (
               <AlertBox variant="warning" title={copy.oauthMissingTitle}>
                 {copy.oauthMissingBody}
               </AlertBox>
-            )}
-
-            {!googleAuthConfigured && demoAuthEnabled ? (
-              <div className="stack-sm">
-                <span className="label">{copy.demoTitle}</span>
-                <p className="card-desc">{copy.demoDescription}</p>
-                <DemoSignInButton
-                  label={copy.demoButton}
-                  toastMessage={config.common.toasts.demoSignIn}
-                  errorMessage={messages.default}
-                />
-              </div>
             ) : null}
 
-            <AlertBox variant="neutral">{copy.securityNote}</AlertBox>
+            {showTechNotes ? (
+              <AlertBox variant="neutral">{copy.securityNote}</AlertBox>
+            ) : null}
 
-            {!googleAuthConfigured ? (
+            {!googleAuthConfigured && showTechNotes ? (
               <div className="stack-sm">
                 <strong>{copy.setupTitle}</strong>
                 <ol className="notice-list">
