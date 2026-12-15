@@ -6,7 +6,7 @@ Coding agent: `README.md` says what the product is. This file says what to build
 - Next.js 16 (App Router), TypeScript strict, plain CSS ported from the reference
 - Route handlers for server logic
 - Auth.js v5 with Google OAuth; dev-only demo provider
-- PostgreSQL on Neon, Drizzle ORM
+- PostgreSQL on Neon via `@neondatabase/serverless` raw SQL (`db/*.sql` is the source of truth; Phase 2 done 15 Dec 2026)
 - Geniffy (`geniffy` package), server side only
 - Deploy on Vercel
 - No LLM for now: the summary is built in code from the records, with the Geniffy briefing

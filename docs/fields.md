@@ -30,6 +30,8 @@ The API also accepts an optional test `result`, but the Phase 1 form only captur
 | allergies | penicillin | none added |
 | test | CBC, normal | CBC, ordered |
 
+The database seed (`db/seed.sql`) also defines VIS-003 (PAT-102, 2026-12-05, Hospital A) and VIS-004 (PAT-103, 2026-12-08, Hospital A), reconstructed in Phase 2 because their medicines/tests referenced visits that the old demo JSON never defined.
+
 ## Voice and photo
 
 - Voice: the visit form can dictate reason and diagnosis with the browser Web Speech API in `en-IN`. The doctor checks the text before saving.

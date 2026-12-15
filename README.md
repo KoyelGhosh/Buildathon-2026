@@ -8,9 +8,9 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phase 1, the frontend migration, is complete and verified. Static site content lives in `src/data/config.json`; seeded clinical demo entities temporarily live in `src/data/demo_data_config.json` behind a typed repository layer.
+Phase 1, the frontend migration, and Phase 2, the database setup, are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`).
 
-PostgreSQL/Neon and Geniffy are **not connected yet**. Phase 2 database migration is owned by the teammate: she will create/run the Neon SQL and replace the demo store. Until then, repositories use an in-memory demo store, so changes reset when the dev server restarts. Database, API hardening and Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
+Geniffy is **not connected yet**. API hardening, production auth and the Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
 
 ## The problem
 
@@ -40,9 +40,9 @@ CareThread records every visit and turns the history into a summary the next doc
 - [x] Deterministic alerts for drug-group allergy clashes and repeat tests within 30 days
 - [x] Correction of stopped medicines and changed doses
 - [x] "What do you remember?" answers from the demo memory layer
-- [x] "Forget me" deletes the patient's seeded history from the demo store
+- [x] "Forget me" deletes the patient's history from PostgreSQL
 - [x] Toastify feedback, light/dark theme and responsive layout
-- [ ] Real PostgreSQL persistence and migrations
+- [x] Real PostgreSQL persistence and migrations (`db/*.sql` + `npm run db:push`)
 - [ ] Geniffy memory layer
 - [ ] Prescription photo extraction
 
@@ -56,8 +56,8 @@ CareThread records every visit and turns the history into a summary the next doc
 | Auth | Auth.js v5 with Google OAuth, a dev-only demo provider, and a dev-only hashed admin sign-in |
 | Validation | Zod 4 |
 | Feedback | react-toastify |
-| Data now | Static JSON config + dynamic demo JSON seed + typed in-memory demo store |
-| Data next | Neon PostgreSQL and Neon-backed repositories (teammate-owned Phase 2) |
+| Data now | Static JSON config + Neon PostgreSQL (seeded fictional demo data) via `@neondatabase/serverless` |
+| Data next | Geniffy memory layer over the same records (Phase 5) |
 | Memory next | Geniffy (planned) |
 
 ## How it works
@@ -69,13 +69,13 @@ Browser
 App Router page ──► session check ──► consent check
    │                                      │
    ▼                                      ▼
-Repository layer ───────────────► in-memory demo store
+Repository layer ───────────────► Neon PostgreSQL
    ▲                                      ▲
    │                                      │
 API route handler ──► zod validation ─────┘
 ```
 
-The repository and memory layers are intentionally swappable. Phase 2 replaces the in-memory store with Neon-backed repositories without changing pages or API contracts.
+The repository and memory layers are intentionally swappable. Phase 2 replaced the in-memory demo store with Neon-backed repositories without changing pages or API contracts.
 
 ## Demo flow
 
@@ -86,17 +86,20 @@ The repository and memory layers are intentionally swappable. Phase 2 replaces t
 5. Open the summary to see the 30-second briefing.
 6. Ask "What do you remember?", stop a medicine, or use "Forget me".
 
-Because Phase 1 is in-memory, restarting the dev server restores the seed data.
+Records persist in Neon across restarts. Run `npm run seed` to restore the seeded demo rows after testing "Forget me" (app-created visits are not deleted by seeding).
 
 ## Getting started
 
-**Prerequisites:** Node.js 20.9 or later and npm. No database is needed for the current frontend phase.
+**Prerequisites:** Node.js 20.9 or later and npm, plus a Neon PostgreSQL database (the app reads/writes clinical records there; there is no JSON fallback).
 
 ```bash
 npm install
-cp .env.example .env.local   # set AUTH_SECRET and DEMO_AUTH_ENABLED=true
+cp .env.example .env.local   # set AUTH_SECRET, DEMO_AUTH_ENABLED=true, NEON_DATABASE_URL and NEON_DATABASE_URL_UNPOOLED
+npm run db:push              # runs db/schema.sql, db/initial.sql, db/seed.sql and prints row counts
 npm run dev
 ```
+
+The same SQL files can instead be pasted into the Neon SQL Editor in that order. `npm run seed` re-runs only `db/seed.sql`; `npm run db:verify` prints the seeded row counts.
 
 Open [http://localhost:3000](http://localhost:3000).
 
@@ -109,7 +112,7 @@ For local development only, a tiny **Admin** button in the nav opens a popup adm
 1. Create an OAuth client in Google Cloud Console.
 2. Add `http://localhost:3000/api/auth/callback/google` locally, and `https://your-domain.com/api/auth/callback/google` in production, as authorized redirect URIs.
 3. Set `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
-4. Add the Google account email to a doctor in `src/data/demo_data_config.json`.
+4. Add the Google account email to a doctor row in the `doctors` table (see `db/seed.sql`; re-run `npm run seed` after editing it, or insert the row directly).
 
 Unknown Google emails are refused and redirected to `/login?error=not-provisioned`. The session stores identity only; the doctor and hospital are re-resolved from data on every request.
 
@@ -126,8 +129,8 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 | `ADMIN_LOGIN_ENABLED` | Enables the dev-only admin sign-in when not in production |
 | `ADMIN_USERNAME` | Development admin username; local `.env.local` only |
 | `ADMIN_PASSWORD` | Development admin password or `scrypt$...` hash; `.env.local` only, never production |
-| `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used in Phase 2 |
-| `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string for migrations |
+| `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used by the app |
+| `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string used by the setup scripts (`npm run db:push` / `npm run seed`) |
 | `GENIFFY_API_KEY` | Geniffy server-side key, used in Phase 5 |
 
 ### Scripts
@@ -139,6 +142,9 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript without emitting files |
+| `npm run db:push` | Run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` against Neon (unpooled URL), then print row counts |
+| `npm run seed` | Re-run only `db/seed.sql` |
+| `npm run db:verify` | Print seeded row counts only |
 
 There is no automated test suite in this phase, by request. Changes are verified with `typecheck`, `lint`, `build` and manual API/browser checks.
 
@@ -148,10 +154,11 @@ There is no automated test suite in this phase, by request. Changes are verified
 src/app/                   pages, layouts and API route handlers
 src/components/            shell, auth, patients, visits, summary and UI primitives
 src/data/config.json       static site content/configuration
-src/data/demo_data_config.json   temporary dynamic demo entities, deleted after DB wiring
+db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
+scripts/db-run.mjs         runs the db/*.sql files against Neon (npm run db:push / seed)
 src/lib/config/            zod schema, types and config loader
-src/lib/repositories/      swappable doctor, patient and clinical data access
-src/lib/server/            in-memory demo store
+src/lib/repositories/      swappable doctor, patient and clinical data access (Neon-backed)
+src/lib/server/            Neon client (db.ts) and dev admin auth
 src/lib/memory/            deterministic demo memory; Geniffy will live in src/lib/memory.ts
 src/lib/                   alerts, summary, validation, session and API helpers
 src/styles/                modular CSS ported from the reference design
@@ -182,7 +189,7 @@ Briefings are shown as notes and never decide an alert.
 - Keys stay server-side in `.env.local` and are never committed or printed.
 - The doctor's identity and hospital come from the session, but are re-resolved from data before each read or write.
 - Consent is checked before any patient history is read or written. A missing consent returns `403 FORBIDDEN_CONSENT`.
-- The demo store is in-memory and resets on restart. No clinical text is logged.
+- Clinical records persist in PostgreSQL across restarts; seeded demo rows can be restored with `npm run seed`. No clinical text is logged.
 - Google OAuth sends sign-in identity to Google. Geniffy, when connected, will process memory text with third-party models.
 - Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.
 

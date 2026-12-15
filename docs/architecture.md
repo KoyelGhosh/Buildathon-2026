@@ -14,23 +14,25 @@ App Router page ──► Auth.js session ──► doctor/hospital lookup
 Server component ──► repository layer ◄──┘
                           │
                           ▼
-                  in-memory demo store
-                  (JSON seed, resets on restart)
+                  Neon PostgreSQL
+                  (db/*.sql schema + seed, persists)
 ```
 
 API mutations follow the same path: route handler, session check, consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
 
-Phase 2 keeps the repository and route interfaces but replaces the in-memory store with Neon-backed repositories. Phase 5 replaces the deterministic demo memory with Geniffy.
+Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 5 will replace the deterministic demo memory with Geniffy.
 
 ## Folders
 
 ```
 src/app/                   pages, layouts and app/api route handlers
 src/components/            shell, auth, patients, visits, summary and UI primitives
-src/data/                  config.json: static site content; demo_data_config.json: temporary dynamic demo entities
+src/data/                  config.json: static site content (permanent control file)
+db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
+scripts/db-run.mjs         runs db/*.sql against Neon (npm run db:push / seed / db:verify)
 src/lib/config/            zod schema, types and validated config loader
-src/lib/repositories/      doctors, patients and clinical data access
-src/lib/server/            in-memory demo store
+src/lib/repositories/      doctors, patients and clinical data access (async, Neon-backed)
+src/lib/server/            Neon client (db.ts, pooled URL) and dev admin auth
 src/lib/memory/            deterministic demo memory
 src/lib/alerts.ts          allergy and repeat-test rules
 src/lib/summary.ts         builds the summary from records
@@ -44,8 +46,8 @@ src/auth.ts                Auth.js configuration
 
 ## Auth and consent
 
-- Auth.js uses Google OAuth. A development-only credentials provider signs in as the first seeded doctor when `DEMO_AUTH_ENABLED=true` and the app is not in production.
-- A separate development-only admin credentials provider is enabled only outside production when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME` is set, and `ADMIN_PASSWORD` is set. The nav shows a tiny Admin button with a popup form; it signs in as the primary seeded doctor with an admin role marker and does not bypass hospital consent.
+- Auth.js uses Google OAuth. A development-only credentials provider signs in as the first doctor in the `doctors` table (ordered by id) when `DEMO_AUTH_ENABLED=true` and the app is not in production.
+- A separate development-only admin credentials provider is enabled only outside production when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME` is set, and `ADMIN_PASSWORD` is set. The nav shows a tiny Admin button with a popup form; it signs in as the primary doctor row with an admin role marker and does not bypass hospital consent.
 - Unknown Google emails are refused with `/login?error=not-provisioned`.
 - The session stores identity only. The doctor and hospital are re-resolved from the data layer on every request, so database changes apply without re-login.
 - Patient history reads and writes require consent for the signed-in doctor's hospital. A missing consent returns `403 FORBIDDEN_CONSENT`.
@@ -54,10 +56,10 @@ src/auth.ts                Auth.js configuration
 ## Data
 
 - `src/data/config.json` is the permanent source for static site content and configuration: meta, brand, theme, navigation, footer, common/page copy, memory templates, alert rules, and features.
-- `src/data/demo_data_config.json` temporarily holds DB-bound demo entities: hospitals, doctors, patients, consents, visits, medicines, allergies, and tests. It is deleted after repositories are Neon-backed.
-- `src/lib/config/load.ts` validates both JSON files with zod and is server-only. `getConfig()` returns static content; `getDemoData()` returns temporary dynamic demo data.
+- Clinical/dynamic records live in Neon PostgreSQL: hospitals, doctors, patients, consents, visits, medicines, allergies, and tests (`db/schema.sql`). Fictional demo rows are seeded by `db/seed.sql` (idempotent `ON CONFLICT` inserts; `npm run seed` restores them). The former `demo_data_config.json` and in-memory demo store were deleted in Phase 2; there is no JSON fallback for clinical data.
+- `src/lib/config/load.ts` validates the site JSON with zod and is server-only. `getConfig()` returns static content only.
 - Client components receive copy as props; they do not import the JSON directly.
-- `src/lib/server/demo-store.ts` deep-clones the seed into `globalThis.__carethreadDemoStore`. Mutations are in-memory and reset on server restart.
+- `src/lib/server/db.ts` is the server-only Neon client (pooled `NEON_DATABASE_URL`) plus DATE/TIMESTAMPTZ-to-string mapping. Repository functions are async and keep their Phase 1 names/signatures; consent is checked in `src/lib/session.ts` / `src/lib/api-helpers.ts` before any patient read or write. Alerts and summaries stay pure functions of the records plus a hospital-name map fetched once by the caller.
 
 ## Environment
 
@@ -76,15 +78,15 @@ NEON_DATABASE_URL_UNPOOLED=
 GENIFFY_API_KEY=
 ```
 
-Only `AUTH_*`, `DEMO_AUTH_ENABLED`, and the dev-only admin variables are used before Phase 2 wiring. Neon and Geniffy variables are reserved for later phases.
+`AUTH_*`, `DEMO_AUTH_ENABLED`, and the dev-only admin variables drive sign-in. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. The Geniffy variable is reserved for Phase 5.
 
 `AUTH_URL` is the public origin: `http://localhost:3000` locally and `https://your-domain.com` in production. It must match the Google Cloud authorized redirect URI. `AUTH_GOOGLE_REDIRECT_URI` is kept as a reference value; Auth.js derives the actual callback from `AUTH_URL`.
 
 ## Known limits
 
 - Fictional test data only.
-- No database or Geniffy integration yet.
-- In-memory mutations reset when the server restarts.
+- No Geniffy integration yet.
+- Mutations persist in PostgreSQL; re-seeding restores seeded demo rows but does not delete app-created rows.
 - English only. PS-01 lists Bengali and English as a must-have.
 - No automated test suite in Phase 1, by request.
 

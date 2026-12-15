@@ -41,6 +41,6 @@ Errors use this shape:
 
 ## Current storage
 
-Phase 1 routes read and write the in-memory demo store. No PostgreSQL or Geniffy calls happen yet. Mutations reset when the dev server restarts.
+Routes read and write Neon PostgreSQL through the async repositories in `src/lib/repositories/` (Phase 2). Mutations persist across dev-server restarts. No Geniffy calls happen yet; the deterministic demo memory still answers "What do you remember?" from the database records.
 
 When Geniffy is connected in Phase 5, a failed memory save must not discard the database record. The API should report that memory was not updated, and summary reads should fall back to database records.
