@@ -1,20 +1,23 @@
 import Link from "next/link";
-import { getConfig, getDemoData } from "@/lib/config/load";
+import { getConfig } from "@/lib/config/load";
 import { getPatients } from "@/lib/repositories/patients";
+import { getRecordSet } from "@/lib/repositories/clinical";
 import { AlertBox, Badge, Card } from "@/components/ui/primitives";
 
-export default function OverviewPage() {
+// Overview telemetry comes from PostgreSQL, so render per request instead
+// of prerendering database results at build time.
+export const dynamic = "force-dynamic";
+
+export default async function OverviewPage() {
   const config = getConfig();
-  const demo = getDemoData();
   const overview = config.pages.overview;
-  const patients = getPatients();
+  const patients = await getPatients();
   const telemetry = overview.telemetry;
   const featured = patients.find((patient) => patient.id === telemetry.patientId) ?? patients[0];
-  const featuredAllergy = demo.allergies.find(
-    (allergy) => allergy.patientId === featured?.id
-  );
-  const featuredTest = demo.tests
-    .filter((test) => test.patientId === featured?.id && test.status === "completed")
+  const featuredRecords = featured ? await getRecordSet(featured.id) : null;
+  const featuredAllergy = featuredRecords?.allergies[0];
+  const featuredTest = featuredRecords?.tests
+    .filter((test) => test.status === "completed")
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 
   function metricValue(source: string, value: string): string {

@@ -8,7 +8,7 @@ export default async function PatientsPage() {
   const doctor = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.patients;
-  const patients = listPatientsForHospital(doctor.hospitalId);
+  const patients = await listPatientsForHospital(doctor.hospitalId);
 
   return (
     <>

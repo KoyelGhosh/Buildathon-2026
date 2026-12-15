@@ -10,12 +10,12 @@ export async function GET(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  const patient = getPatient(id);
+  const patient = await getPatient(id);
   if (!patient) return apiError("NOT_FOUND", 404);
-  const consent = getConsent(id, result.doctor.hospitalId);
+  const consent = await getConsent(id, result.doctor.hospitalId);
   return NextResponse.json({
     patient,
     consent,
-    records: consent ? getRecordSet(id) : null
+    records: consent ? await getRecordSet(id) : null
   });
 }

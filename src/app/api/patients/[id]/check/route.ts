@@ -7,6 +7,7 @@ import {
   zodFields
 } from "@/lib/api-helpers";
 import { getRecordSet } from "@/lib/repositories/clinical";
+import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getPatient } from "@/lib/repositories/patients";
 import { checkInputSchema } from "@/lib/validation";
 import { buildFactLines } from "@/lib/visit-facts";
@@ -18,8 +19,8 @@ export async function POST(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, id);
+  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
+  const denied = await requireApiConsent(result.doctor, id);
   if (denied) return denied;
 
   const body = await request.json().catch(() => null);
@@ -29,18 +30,24 @@ export async function POST(
   }
 
   const date = parsed.data.date ?? new Date().toISOString().slice(0, 10);
-  const records = getRecordSet(id);
+  const [records, hospitalNames] = await Promise.all([
+    getRecordSet(id),
+    getHospitalNames()
+  ]);
   const medicine = parsed.data.medicine ?? null;
   const test = parsed.data.test ?? "";
   const allergy = parsed.data.allergy ?? "";
 
-  const alerts = computeAlerts({
-    date,
-    medicineNames: medicine?.name ? [medicine.name] : [],
-    testNames: test ? [test] : [],
-    allergies: records.allergies,
-    priorTests: records.tests
-  });
+  const alerts = computeAlerts(
+    {
+      date,
+      medicineNames: medicine?.name ? [medicine.name] : [],
+      testNames: test ? [test] : [],
+      allergies: records.allergies,
+      priorTests: records.tests
+    },
+    hospitalNames
+  );
 
   const factPreview = buildFactLines({
     date,

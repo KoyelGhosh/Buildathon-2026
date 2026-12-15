@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
-import { getLatestVisit, getRecordSet } from "@/lib/repositories/clinical";
+import { getRecordSet } from "@/lib/repositories/clinical";
+import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getConsent, getPatient } from "@/lib/repositories/patients";
 import { requireDoctor } from "@/lib/session";
 import { buildSummary } from "@/lib/summary";
@@ -15,14 +16,14 @@ export default async function SummaryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const patient = getPatient(id);
+  const patient = await getPatient(id);
   if (!patient) notFound();
 
   const doctor = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.summary;
 
-  if (!getConsent(patient.id, doctor.hospitalId)) {
+  if (!(await getConsent(patient.id, doctor.hospitalId))) {
     return (
       <ConsentGate
         title={copy.consentGateTitle}
@@ -33,11 +34,15 @@ export default async function SummaryPage({
     );
   }
 
-  const records = getRecordSet(patient.id);
-  const latestVisit = getLatestVisit(patient.id);
+  const [records, hospitalNames] = await Promise.all([
+    getRecordSet(patient.id),
+    getHospitalNames()
+  ]);
+  const latestVisit = records.visits[0] ?? null;
   const initial = buildSummary(
     records,
-    latestVisit?.reason ?? config.memory.defaultCue
+    latestVisit?.reason ?? config.memory.defaultCue,
+    hospitalNames
   );
 
   return (

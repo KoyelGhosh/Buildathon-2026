@@ -10,10 +10,10 @@ export async function DELETE(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, id);
+  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
+  const denied = await requireApiConsent(result.doctor, id);
   if (denied) return denied;
 
-  deletePatientHistory(id);
+  await deletePatientHistory(id);
   return NextResponse.json({ deleted: true });
 }

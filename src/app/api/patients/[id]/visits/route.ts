@@ -17,10 +17,10 @@ export async function GET(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, id);
+  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
+  const denied = await requireApiConsent(result.doctor, id);
   if (denied) return denied;
-  return NextResponse.json({ visits: getVisits(id) });
+  return NextResponse.json({ visits: await getVisits(id) });
 }
 
 export async function POST(
@@ -30,8 +30,8 @@ export async function POST(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, id);
+  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
+  const denied = await requireApiConsent(result.doctor, id);
   if (denied) return denied;
 
   const body = await request.json().catch(() => null);
@@ -40,7 +40,7 @@ export async function POST(
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  const created = createVisit(result.doctor, id, parsed.data);
+  const created = await createVisit(result.doctor, id, parsed.data);
   return NextResponse.json({
     visitId: created.visit.id,
     memoryStatus: getConfig().common.status.memoryUpdating

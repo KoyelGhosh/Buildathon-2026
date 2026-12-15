@@ -7,6 +7,7 @@ import {
 } from "@/lib/api-helpers";
 import { answerMemory } from "@/lib/memory/demo";
 import { getRecordSet } from "@/lib/repositories/clinical";
+import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getPatient } from "@/lib/repositories/patients";
 import { memoryInputSchema } from "@/lib/validation";
 
@@ -17,8 +18,8 @@ export async function POST(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, id);
+  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
+  const denied = await requireApiConsent(result.doctor, id);
   if (denied) return denied;
 
   const body = await request.json().catch(() => null);
@@ -27,5 +28,11 @@ export async function POST(
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  return NextResponse.json(answerMemory(parsed.data.question, getRecordSet(id)));
+  const [records, hospitalNames] = await Promise.all([
+    getRecordSet(id),
+    getHospitalNames()
+  ]);
+  return NextResponse.json(
+    answerMemory(parsed.data.question, records, hospitalNames)
+  );
 }

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
 import {
-  getDoctorById,
-  getHospitals
+  getDoctors,
+  getHospitalNames
 } from "@/lib/repositories/doctors";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getConsent, getPatient } from "@/lib/repositories/patients";
@@ -26,14 +26,14 @@ export default async function PatientDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const patient = getPatient(id);
+  const patient = await getPatient(id);
   if (!patient) notFound();
 
   const doctor = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.patientDetail;
 
-  if (!getConsent(patient.id, doctor.hospitalId)) {
+  if (!(await getConsent(patient.id, doctor.hospitalId))) {
     return (
       <ConsentGate
         title={copy.consentGateTitle}
@@ -44,10 +44,12 @@ export default async function PatientDetailPage({
     );
   }
 
-  const records = getRecordSet(patient.id);
-  const hospitalNames = Object.fromEntries(
-    getHospitals().map((hospital) => [hospital.id, hospital.name])
-  );
+  const [records, hospitalNames, doctors] = await Promise.all([
+    getRecordSet(patient.id),
+    getHospitalNames(),
+    getDoctors()
+  ]);
+  const doctorById = Object.fromEntries(doctors.map((item) => [item.id, item]));
 
   const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
   function groupMembers(name: string): string {
@@ -100,7 +102,7 @@ export default async function PatientDetailPage({
                 <EmptyState>{copy.noVisits}</EmptyState>
               ) : (
                 records.visits.map((visit) => {
-                  const visitDoctor = getDoctorById(visit.doctorId);
+                  const visitDoctor = doctorById[visit.doctorId];
                   const visitMedicines = records.medicines.filter(
                     (medicine) => medicine.visitId === visit.id
                   );

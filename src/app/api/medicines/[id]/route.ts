@@ -15,9 +15,9 @@ export async function PATCH(
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   const { id } = await params;
-  const medicine = getMedicineById(id);
+  const medicine = await getMedicineById(id);
   if (!medicine) return apiError("NOT_FOUND", 404);
-  const denied = requireApiConsent(result.doctor, medicine.patientId);
+  const denied = await requireApiConsent(result.doctor, medicine.patientId);
   if (denied) return denied;
 
   const body = await request.json().catch(() => null);
@@ -26,6 +26,6 @@ export async function PATCH(
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  const updated = updateMedicine(id, parsed.data);
+  const updated = await updateMedicine(id, parsed.data);
   return NextResponse.json({ id: updated?.id ?? id });
 }

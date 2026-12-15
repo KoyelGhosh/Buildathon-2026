@@ -6,6 +6,6 @@ export async function GET() {
   const result = await requireApiDoctor();
   if (result.error) return result.error;
   return NextResponse.json({
-    patients: listPatientsForHospital(result.doctor.hospitalId)
+    patients: await listPatientsForHospital(result.doctor.hospitalId)
   });
 }

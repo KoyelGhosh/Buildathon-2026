@@ -14,14 +14,14 @@ export default async function NewVisitPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const patient = getPatient(id);
+  const patient = await getPatient(id);
   if (!patient) notFound();
 
   const doctor = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.newVisit;
 
-  if (!getConsent(patient.id, doctor.hospitalId)) {
+  if (!(await getConsent(patient.id, doctor.hospitalId))) {
     return (
       <ConsentGate
         title={copy.consentGateTitle}
