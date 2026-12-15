@@ -1,0 +1,420 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
+import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
+import { ApiError, api } from "@/lib/api-client";
+import { notifyError, selectPatient } from "@/lib/client/notify";
+import {
+  AlertBox,
+  Badge,
+  Card,
+  Field,
+  Terminal
+} from "@/components/ui/primitives";
+
+type NewVisitCopy = AppConfig["pages"]["newVisit"];
+type CommonCopy = AppConfig["common"];
+
+type FormState = {
+  date: string;
+  reason: string;
+  diagnosis: string;
+  medicineName: string;
+  medicineDose: string;
+  medicineStatus: MedicineStatus;
+  allergy: string;
+  test: string;
+};
+
+function today(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function VisitForm({
+  patient,
+  hospitalName,
+  copy,
+  common,
+  features
+}: {
+  patient: { id: string; name: string; age: number };
+  hospitalName: string;
+  copy: NewVisitCopy;
+  common: CommonCopy;
+  features: AppConfig["features"];
+}) {
+  const router = useRouter();
+  const [form, setForm] = useState<FormState>({
+    date: today(),
+    reason: "",
+    diagnosis: "",
+    medicineName: "",
+    medicineDose: "",
+    medicineStatus: "active",
+    allergy: "",
+    test: ""
+  });
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [factPreview, setFactPreview] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function payload() {
+    return {
+      date: form.date,
+      medicine: form.medicineName.trim()
+        ? {
+            name: form.medicineName.trim(),
+            dose: form.medicineDose.trim(),
+            status: form.medicineStatus
+          }
+        : null,
+      allergy: form.allergy,
+      test: form.test
+    };
+  }
+
+  useEffect(() => {
+    const hasData =
+      form.reason.trim() ||
+      form.diagnosis.trim() ||
+      form.medicineName.trim() ||
+      form.test.trim() ||
+      form.allergy.trim();
+    if (!hasData) {
+      setAlerts([]);
+      setFactPreview([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const result = await api.check(patient.id, payload());
+        if (!cancelled) {
+          setAlerts(result.alerts);
+          setFactPreview(result.factPreview);
+        }
+      } catch {
+        // Live checks are advisory; submit still reports errors.
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    patient.id,
+    form.date,
+    form.reason,
+    form.diagnosis,
+    form.medicineName,
+    form.medicineDose,
+    form.medicineStatus,
+    form.allergy,
+    form.test
+  ]);
+
+  async function runCheck(notify: boolean) {
+    try {
+      const result = await api.check(patient.id, payload());
+      setAlerts(result.alerts);
+      setFactPreview(result.factPreview);
+      if (notify) {
+        if (result.alerts.length) toast.warning(copy.alertsTitle);
+        else toast.success(copy.noAlerts);
+      }
+    } catch (error) {
+      if (notify) notifyError(error, common.errors);
+    }
+  }
+
+  async function submit() {
+    const errors: Record<string, string> = {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) errors.date = copy.validation.date;
+    if (!form.reason.trim()) errors.reason = copy.validation.reason;
+    if (!form.diagnosis.trim()) errors.diagnosis = copy.validation.diagnosis;
+    if (form.medicineName.trim() && !form.medicineDose.trim()) {
+      errors.medicineDose = copy.validation.medicineDose;
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      toast.error(Object.values(errors)[0]);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await api.createVisit(patient.id, {
+        date: form.date,
+        reason: form.reason.trim(),
+        diagnosis: form.diagnosis.trim(),
+        medicine: form.medicineName.trim()
+          ? {
+              name: form.medicineName.trim(),
+              dose: form.medicineDose.trim(),
+              status: form.medicineStatus
+            }
+          : null,
+        allergies: form.allergy
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        test: form.test.trim() ? { name: form.test.trim() } : null
+      });
+      toast.success(common.toasts.visitSaved);
+      selectPatient(patient.id);
+      router.push(`/patients/${patient.id}/summary`);
+    } catch (error) {
+      if (error instanceof ApiError && error.fields) setFieldErrors(error.fields);
+      notifyError(error, common.errors);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function dictate(field: "reason" | "diagnosis") {
+    if (!features.voiceDictation) {
+      toast.info(copy.dictateUnsupported);
+      return;
+    }
+    const speechWindow = window as typeof window & {
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: (event: { results: { 0: { 0: { transcript: string } } } }) => void;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: (event: { results: { 0: { 0: { transcript: string } } } }) => void;
+        start: () => void;
+      };
+    };
+    const Recognition =
+      speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      toast.info(copy.dictateUnsupported);
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = "en-IN";
+    recognition.onresult = (event) => {
+      update(field, event.results[0][0].transcript);
+    };
+    recognition.start();
+    toast.info(copy.dictatePrompt);
+  }
+
+  function loadPreset(values: NewVisitCopy["presets"][number]["values"]) {
+    setForm({
+      date: values.date,
+      reason: values.reason,
+      diagnosis: values.diagnosis,
+      medicineName: values.medicineName,
+      medicineDose: values.medicineDose,
+      medicineStatus: values.medicineStatus as MedicineStatus,
+      allergy: values.allergy,
+      test: values.test
+    });
+    setFieldErrors({});
+  }
+
+  return (
+    <div className="grid-sidebar" data-scroll="zoom-in">
+      <Card>
+        <div className="card-header">
+          <div className="card-header-row">
+            <h2 className="card-title">{copy.formTitle}</h2>
+            <Badge variant="primary">{hospitalName}</Badge>
+          </div>
+          <p className="card-desc">{copy.memoryNote}</p>
+        </div>
+        <div className="card-body">
+          {features.demoPresets && copy.presets.length ? (
+            <div className="stack-sm">
+              <span className="label">{copy.presetsTitle}</span>
+              <div className="inline-actions">
+                {copy.presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    onClick={() => loadPreset(preset.values)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="grid-2">
+            <Field label={copy.fields.date.label} required error={fieldErrors.date}>
+              <input
+                className="input"
+                type="date"
+                value={form.date}
+                aria-label={copy.fields.date.aria}
+                onChange={(event) => update("date", event.target.value)}
+              />
+            </Field>
+            <Field
+              label={copy.fields.reason.label}
+              required
+              error={fieldErrors.reason}
+              action={
+                <button
+                  type="button"
+                  className="btn btn-secondary dictate-btn"
+                  onClick={() => dictate("reason")}
+                >
+                  {copy.dictateLabel}
+                </button>
+              }
+            >
+              <input
+                className="input"
+                value={form.reason}
+                placeholder={copy.fields.reason.placeholder}
+                onChange={(event) => update("reason", event.target.value)}
+              />
+            </Field>
+          </div>
+
+          <Field
+            label={copy.fields.diagnosis.label}
+            required
+            error={fieldErrors.diagnosis}
+            action={
+              <button
+                type="button"
+                className="btn btn-secondary dictate-btn"
+                onClick={() => dictate("diagnosis")}
+              >
+                {copy.dictateLabel}
+              </button>
+            }
+          >
+            <input
+              className="input"
+              value={form.diagnosis}
+              placeholder={copy.fields.diagnosis.placeholder}
+              onChange={(event) => update("diagnosis", event.target.value)}
+            />
+          </Field>
+
+          <div className="grid-3">
+            <Field label={copy.fields.medicineName.label}>
+              <input
+                className="input"
+                value={form.medicineName}
+                placeholder={copy.fields.medicineName.placeholder}
+                onChange={(event) => update("medicineName", event.target.value)}
+              />
+            </Field>
+            <Field label={copy.fields.medicineDose.label} error={fieldErrors.medicineDose}>
+              <input
+                className="input"
+                value={form.medicineDose}
+                placeholder={copy.fields.medicineDose.placeholder}
+                onChange={(event) => update("medicineDose", event.target.value)}
+              />
+            </Field>
+            <Field label={copy.fields.medicineStatus.label}>
+              <select
+                className="select"
+                value={form.medicineStatus}
+                onChange={(event) =>
+                  update("medicineStatus", event.target.value as MedicineStatus)
+                }
+              >
+                {copy.fields.medicineStatus.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          <div className="grid-2">
+            <Field label={copy.fields.allergy.label}>
+              <input
+                className="input"
+                value={form.allergy}
+                placeholder={copy.fields.allergy.placeholder}
+                onChange={(event) => update("allergy", event.target.value)}
+              />
+            </Field>
+            <Field label={copy.fields.test.label}>
+              <input
+                className="input"
+                value={form.test}
+                placeholder={copy.fields.test.placeholder}
+                onChange={(event) => update("test", event.target.value)}
+              />
+            </Field>
+          </div>
+
+          <div id="liveAlertsBox" className="stack" style={{ gap: "0.55rem" }}>
+            {alerts.map((alert) => (
+              <AlertBox key={`${alert.type}-${alert.message}`} variant={alert.severity} title={alert.title}>
+                {alert.message}
+              </AlertBox>
+            ))}
+          </div>
+        </div>
+
+        <div className="card-footer">
+          <button type="button" className="btn btn-outline" onClick={() => runCheck(true)}>
+            {copy.checkLabel}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={submit} disabled={saving}>
+            {copy.saveLabel}
+          </button>
+        </div>
+      </Card>
+
+      <div className="stack">
+        <Card hover>
+          <div className="card-header">
+            <h3 className="card-title">{copy.factPreviewTitle}</h3>
+            <p className="card-desc">{copy.factPreviewDescription}</p>
+          </div>
+          <div className="card-body">
+            <Terminal>
+              {factPreview.length
+                ? factPreview.map((line) => <div key={line}>{line}</div>)
+                : copy.factEmpty}
+            </Terminal>
+            <AlertBox variant="neutral">{copy.memoryNote}</AlertBox>
+          </div>
+        </Card>
+
+        {features.photoExtraction ? (
+          <Card hover>
+            <div className="card-header">
+              <h3 className="card-title">{copy.photoTitle}</h3>
+              <p className="card-desc">{copy.photoDescription}</p>
+            </div>
+            <div className="card-body">
+              <button
+                type="button"
+                className="btn btn-secondary btn-full"
+                onClick={() => toast.info(copy.photoToast)}
+              >
+                {copy.photoButton}
+              </button>
+            </div>
+          </Card>
+        ) : null}
+      </div>
+    </div>
+  );
+}
