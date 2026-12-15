@@ -22,12 +22,14 @@ export function SummaryPanel({
   patient,
   initial,
   copy,
-  common
+  common,
+  own = false
 }: {
-  patient: { id: string; name: string; age: number; space: string };
+  patient: { id: string; name: string; age: number | null; space: string };
   initial: SummaryResult;
   copy: SummaryCopy;
   common: CommonCopy;
+  own?: boolean;
 }) {
   const [summary, setSummary] = useState(initial);
   const [cue, setCue] = useState(initial.cue);
@@ -44,7 +46,9 @@ export function SummaryPanel({
     }
     setLoading(true);
     try {
-      const next = await api.getSummary(patient.id, reason);
+      const next = own
+        ? await api.getOwnSummary(reason)
+        : await api.getSummary(patient.id, reason);
       setSummary(next);
       toast.success(fill(common.toasts.briefingGenerated, { cue: reason }));
     } catch (error) {
@@ -63,7 +67,9 @@ export function SummaryPanel({
     setQuestion(text);
     setAsking(true);
     try {
-      const result = await api.askMemory(patient.id, text);
+      const result = own
+        ? await api.askOwnMemory(text)
+        : await api.askMemory(patient.id, text);
       setAnswer(result.answer);
       toast.success(
         showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
@@ -151,12 +157,14 @@ export function SummaryPanel({
                   {copy.spaceLabel}: <code>{patient.space}</code>
                 </span>
               ) : null}
-              <Link
-                href={`/patients/${patient.id}`}
-                className="btn btn-sm btn-outline"
-              >
-                {copy.profileLinkLabel}
-              </Link>
+              {own ? null : (
+                <Link
+                  href={`/patients/${patient.id}`}
+                  className="btn btn-sm btn-outline"
+                >
+                  {copy.profileLinkLabel}
+                </Link>
+              )}
             </div>
             <span className="card-desc" style={{ color: "var(--signal-warn)" }}>
               {copy.disclaimer}
