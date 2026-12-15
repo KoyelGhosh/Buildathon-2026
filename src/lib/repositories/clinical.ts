@@ -2,7 +2,6 @@ import "server-only";
 import type {
   Allergy,
   DiagnosticTest,
-  DoctorWithHospital,
   Medicine,
   MedicineStatus,
   PatientRecordSet,
@@ -231,9 +230,11 @@ export async function getRecordSet(patientId: string): Promise<PatientRecordSet>
 }
 
 export async function createVisit(
-  doctor: DoctorWithHospital,
-  patientId: string,
-  input: CreateVisitInput
+  input: CreateVisitInput & {
+    patientId: string;
+    hospitalId: string;
+    doctorId: string;
+  }
 ): Promise<{ visit: Visit; medicine: Medicine | null; allergies: Allergy[]; test: DiagnosticTest | null }> {
   const sql = getSql();
   const visitId = `VIS-${crypto.randomUUID()}`;
@@ -243,7 +244,7 @@ export async function createVisit(
   const queries = [
     sql`
       INSERT INTO visits (id, patient_id, hospital_id, doctor_id, date, reason, diagnosis)
-      VALUES (${visitId}, ${patientId}, ${doctor.hospitalId}, ${doctor.id}, ${input.date}, ${input.reason}, ${input.diagnosis})
+      VALUES (${visitId}, ${input.patientId}, ${input.hospitalId}, ${input.doctorId}, ${input.date}, ${input.reason}, ${input.diagnosis})
       RETURNING ${sql.unsafe(VISIT_COLUMNS)}
     `
   ];
@@ -252,7 +253,7 @@ export async function createVisit(
   if (hasMedicine && input.medicine) {
     queries.push(sql`
       INSERT INTO medicines (id, patient_id, visit_id, name, dose, status, prescribed_at, hospital_id)
-      VALUES (${`MED-${crypto.randomUUID()}`}, ${patientId}, ${visitId}, ${input.medicine.name}, ${input.medicine.dose}, ${input.medicine.status}, ${input.date}, ${doctor.hospitalId})
+      VALUES (${`MED-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.medicine.name}, ${input.medicine.dose}, ${input.medicine.status}, ${input.date}, ${input.hospitalId})
       RETURNING ${sql.unsafe(MEDICINE_COLUMNS)}
     `);
   }
@@ -260,7 +261,7 @@ export async function createVisit(
   for (const name of allergyNames) {
     queries.push(sql`
       INSERT INTO allergies (id, patient_id, name, severity, recorded_at, hospital_id)
-      VALUES (${`ALG-${crypto.randomUUID()}`}, ${patientId}, ${name}, 'Recorded', ${input.date}, ${doctor.hospitalId})
+      VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${name}, 'Recorded', ${input.date}, ${input.hospitalId})
       RETURNING ${sql.unsafe(ALLERGY_COLUMNS)}
     `);
   }
@@ -269,7 +270,7 @@ export async function createVisit(
   if (hasTest && input.test) {
     queries.push(sql`
       INSERT INTO tests (id, patient_id, visit_id, name, date, result, hospital_id, status)
-      VALUES (${`TST-${crypto.randomUUID()}`}, ${patientId}, ${visitId}, ${input.test.name}, ${input.date}, ${testResult ?? "ordered"}, ${doctor.hospitalId}, ${testResult ? "completed" : "ordered"})
+      VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.test.name}, ${input.date}, ${testResult ?? "ordered"}, ${input.hospitalId}, ${testResult ? "completed" : "ordered"})
       RETURNING ${sql.unsafe(TEST_COLUMNS)}
     `);
   }
@@ -368,6 +369,35 @@ export async function deleteVisit(id: string): Promise<boolean> {
     DELETE FROM visits WHERE id = ${id} RETURNING id
   `) as { id: string }[];
   return rows.length > 0;
+}
+
+export async function updateVisit(
+  id: string,
+  patch: { date?: string; reason?: string; diagnosis?: string; doctorId?: string }
+): Promise<Visit | null> {
+  const sql = getSql();
+  const sets: string[] = [];
+  const values: unknown[] = [];
+  const fields: [string | undefined, string][] = [
+    [patch.date, "date"],
+    [patch.reason, "reason"],
+    [patch.diagnosis, "diagnosis"],
+    [patch.doctorId, "doctor_id"]
+  ];
+  for (const [value, column] of fields) {
+    if (value !== undefined) {
+      values.push(column === "reason" || column === "diagnosis" ? value.trim() : value);
+      sets.push(`${column} = $${values.length}`);
+    }
+  }
+  if (sets.length === 0) return getVisitById(id);
+  values.push(id);
+  const rows = (await sql.query(
+    `UPDATE visits SET ${sets.join(", ")} WHERE id = $${values.length}
+     RETURNING ${VISIT_COLUMNS}`,
+    values
+  )) as VisitRow[];
+  return rows[0] ? toVisit(rows[0]) : null;
 }
 
 export async function deleteMedicine(id: string): Promise<boolean> {

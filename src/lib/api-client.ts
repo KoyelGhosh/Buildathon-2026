@@ -1,6 +1,7 @@
 import type {
   Alert,
   Allergy,
+  ApprovalRequest,
   DiagnosticTest,
   Doctor,
   Hospital,
@@ -63,6 +64,7 @@ export type CheckResponse = {
 };
 
 export type CreateVisitPayload = {
+  doctorId: string;
   date: string;
   reason: string;
   diagnosis: string;
@@ -72,8 +74,19 @@ export type CreateVisitPayload = {
 };
 
 export type CreateVisitResponse = {
-  visitId: string;
-  memoryStatus: string;
+  requestId: string;
+  status: string;
+};
+
+export type RequestAccessResponse = {
+  requestId: string;
+  status: string;
+};
+
+export type DecideRequestResponse = {
+  status: string;
+  kind?: string;
+  memoryStatus?: string;
 };
 
 export type MemoryResponse = {
@@ -82,10 +95,19 @@ export type MemoryResponse = {
 };
 
 export const api = {
-  updateConsent(patientId: string, granted: boolean): Promise<{ granted: boolean }> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/consent`, {
-      method: "PUT",
-      body: JSON.stringify({ granted })
+  registerHospital(input: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<{ id: string; name: string; code: string; approved: boolean }> {
+    return request("/api/auth/register-hospital", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+  requestAccess(patientId: string): Promise<RequestAccessResponse> {
+    return request(`/api/patients/${encodeURIComponent(patientId)}/consent-requests`, {
+      method: "POST"
     });
   },
   check(patientId: string, payload: CheckPayload): Promise<CheckResponse> {
@@ -301,6 +323,57 @@ export const api = {
     return request(`/api/admin/medicines/${encodeURIComponent(medicineId)}`, {
       method: "DELETE"
     });
+  },
+  // Phase 4: patient portal (own row only).
+  getPatientMe(): Promise<{ patient: Patient }> {
+    return request("/api/patient/me");
+  },
+  updatePatientProfile(patch: {
+    name?: string;
+    age?: number;
+    sex?: string;
+    summary?: string;
+  }): Promise<{ patient: Patient }> {
+    return request("/api/patient/me", {
+      method: "PATCH",
+      body: JSON.stringify(patch)
+    });
+  },
+  getPatientRequests(): Promise<{ requests: ApprovalRequest[] }> {
+    return request("/api/patient/requests");
+  },
+  decideRequest(
+    requestId: string,
+    decision: "approve" | "reject"
+  ): Promise<DecideRequestResponse> {
+    return request(`/api/patient/requests/${encodeURIComponent(requestId)}/decide`, {
+      method: "POST",
+      body: JSON.stringify({ decision })
+    });
+  },
+  getPatientConsents(): Promise<{ hospitals: Hospital[] }> {
+    return request("/api/patient/consents");
+  },
+  revokePatientConsent(hospitalId: string): Promise<{ granted: boolean }> {
+    return request(`/api/patient/consents/${encodeURIComponent(hospitalId)}`, {
+      method: "DELETE"
+    });
+  },
+  getOwnSummary(reason: string): Promise<SummaryResult> {
+    return request("/api/patient/summary", {
+      method: "POST",
+      body: JSON.stringify({ reason })
+    });
+  },
+  askOwnMemory(question: string): Promise<MemoryResponse> {
+    return request("/api/patient/memory", {
+      method: "POST",
+      body: JSON.stringify({ question })
+    });
+  },
+  // Phase 4: hospital-side request tracking.
+  getHospitalRequests(): Promise<{ requests: ApprovalRequest[] }> {
+    return request("/api/hospital/requests");
   }
 };
 
