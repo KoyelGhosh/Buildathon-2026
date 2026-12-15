@@ -1,49 +1,88 @@
 import "server-only";
-import { getDemoData } from "@/lib/config/load";
 import type { Patient } from "@/lib/config/types";
-import { getStore } from "@/lib/server/demo-store";
+import { dateString, getSql } from "@/lib/server/db";
 
 export type PatientListItem = Patient & { consent: boolean };
 
-export function getPatients(): Patient[] {
-  return getDemoData().patients;
+type PatientRow = {
+  id: string;
+  name: string;
+  age: number;
+  sex: string;
+  summary: string;
+  space: string;
+  created_at: unknown;
+};
+
+type PatientConsentRow = PatientRow & { granted: boolean | null };
+
+function toPatient(row: PatientRow): Patient {
+  return {
+    id: row.id,
+    name: row.name,
+    age: row.age,
+    sex: row.sex,
+    summary: row.summary,
+    space: row.space,
+    createdAt: dateString(row.created_at)
+  };
 }
 
-export function getPatient(id: string): Patient | null {
-  return getDemoData().patients.find((patient) => patient.id === id) ?? null;
+export async function getPatients(): Promise<Patient[]> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, name, age, sex, summary, space, created_at
+    FROM patients
+    ORDER BY id ASC
+  `) as PatientRow[];
+  return rows.map(toPatient);
 }
 
-export function getConsent(patientId: string, hospitalId: string): boolean {
-  return getStore().consents.some(
-    (consent) =>
-      consent.patientId === patientId &&
-      consent.hospitalId === hospitalId &&
-      consent.granted
-  );
+export async function getPatient(id: string): Promise<Patient | null> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, name, age, sex, summary, space, created_at
+    FROM patients
+    WHERE id = ${id}
+  `) as PatientRow[];
+  return rows[0] ? toPatient(rows[0]) : null;
 }
 
-export function setConsent(patientId: string, hospitalId: string, granted: boolean): boolean {
-  const store = getStore();
-  const existing = store.consents.find(
-    (consent) => consent.patientId === patientId && consent.hospitalId === hospitalId
-  );
-  if (existing) {
-    existing.granted = granted;
-  } else {
-    store.consents.push({ patientId, hospitalId, granted });
-  }
-  return granted;
+export async function getConsent(patientId: string, hospitalId: string): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT granted FROM consents
+    WHERE patient_id = ${patientId} AND hospital_id = ${hospitalId}
+  `) as { granted: boolean }[];
+  return rows[0]?.granted ?? false;
 }
 
-export function listPatientsForHospital(hospitalId: string): PatientListItem[] {
-  const store = getStore();
-  return getPatients().map((patient) => ({
-    ...patient,
-    consent: store.consents.some(
-      (consent) =>
-        consent.patientId === patient.id &&
-        consent.hospitalId === hospitalId &&
-        consent.granted
-    )
-  }));
+export async function setConsent(
+  patientId: string,
+  hospitalId: string,
+  granted: boolean
+): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    INSERT INTO consents (patient_id, hospital_id, granted)
+    VALUES (${patientId}, ${hospitalId}, ${granted})
+    ON CONFLICT (patient_id, hospital_id) DO UPDATE SET granted = EXCLUDED.granted
+    RETURNING granted
+  `) as { granted: boolean }[];
+  return rows[0]?.granted ?? granted;
+}
+
+export async function listPatientsForHospital(
+  hospitalId: string
+): Promise<PatientListItem[]> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.created_at,
+           c.granted AS granted
+    FROM patients p
+    LEFT JOIN consents c
+      ON c.patient_id = p.id AND c.hospital_id = ${hospitalId}
+    ORDER BY p.id ASC
+  `) as PatientConsentRow[];
+  return rows.map((row) => ({ ...toPatient(row), consent: row.granted ?? false }));
 }

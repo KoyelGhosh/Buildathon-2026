@@ -18,6 +18,9 @@ export async function requireDoctor(): Promise<DoctorWithHospital> {
   return doctor;
 }
 
-export function hasConsent(doctor: DoctorWithHospital, patientId: string): boolean {
+export async function hasConsent(
+  doctor: DoctorWithHospital,
+  patientId: string
+): Promise<boolean> {
   return getConsent(patientId, doctor.hospitalId);
 }

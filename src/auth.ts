@@ -29,7 +29,7 @@ providers.push(
     credentials: {},
     async authorize() {
       if (!demoAuthEnabled) return null;
-      const doctor = getDoctors()[0];
+      const doctor = (await getDoctors())[0];
       if (!doctor) return null;
       return {
         id: doctor.id,
@@ -70,7 +70,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
-        if (!user.email || !getDoctorByEmail(user.email)) {
+        if (!user.email || !(await getDoctorByEmail(user.email))) {
           return "/login?error=not-provisioned";
         }
       }

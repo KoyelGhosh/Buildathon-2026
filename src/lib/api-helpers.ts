@@ -19,11 +19,11 @@ export async function requireApiDoctor(): Promise<
   return { doctor };
 }
 
-export function requireApiConsent(
+export async function requireApiConsent(
   doctor: DoctorWithHospital,
   patientId: string
-): NextResponse | null {
-  if (!getConsent(patientId, doctor.hospitalId)) {
+): Promise<NextResponse | null> {
+  if (!(await getConsent(patientId, doctor.hospitalId))) {
     return apiError("FORBIDDEN_CONSENT", 403);
   }
   return null;

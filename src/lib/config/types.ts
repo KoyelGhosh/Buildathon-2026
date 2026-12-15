@@ -1,20 +1,82 @@
 import type siteRaw from "@/data/config.json";
-import type demoRaw from "@/data/demo_data_config.json";
 
 /** Static site content/configuration. This stays in JSON after the DB migration. */
 export type AppConfig = typeof siteRaw;
 
-/** Temporary DB-backed demo data. This file is removed once repositories use Neon. */
-export type DemoData = typeof demoRaw;
+/** Clinical/dynamic records. These live in PostgreSQL (Phase 2), not JSON. */
+export type Hospital = {
+  id: string;
+  name: string;
+  code: string;
+};
 
-export type Hospital = DemoData["hospitals"][number];
-export type Doctor = DemoData["doctors"][number];
-export type Patient = DemoData["patients"][number];
-export type Consent = DemoData["consents"][number];
-export type Visit = DemoData["visits"][number];
-export type Medicine = DemoData["medicines"][number];
-export type Allergy = DemoData["allergies"][number];
-export type DiagnosticTest = DemoData["tests"][number];
+export type Doctor = {
+  id: string;
+  name: string;
+  email: string;
+  hospitalId: string;
+  department: string;
+  role: string;
+};
+
+export type Patient = {
+  id: string;
+  name: string;
+  age: number;
+  sex: string;
+  summary: string;
+  space: string;
+  createdAt: string;
+};
+
+export type Consent = {
+  patientId: string;
+  hospitalId: string;
+  granted: boolean;
+};
+
+export type Visit = {
+  id: string;
+  patientId: string;
+  hospitalId: string;
+  doctorId: string;
+  date: string;
+  reason: string;
+  diagnosis: string;
+  createdAt: string;
+};
+
+export type Medicine = {
+  id: string;
+  patientId: string;
+  visitId: string;
+  name: string;
+  dose: string;
+  status: MedicineStatus;
+  prescribedAt: string;
+  hospitalId: string;
+};
+
+export type Allergy = {
+  id: string;
+  patientId: string;
+  name: string;
+  severity: string;
+  recordedAt: string;
+  hospitalId: string;
+};
+
+export type DiagnosticTest = {
+  id: string;
+  patientId: string;
+  visitId: string;
+  name: string;
+  date: string;
+  result: string;
+  hospitalId: string;
+  status: string;
+};
+
 export type MedicineStatus = "active" | "stopped";
 
 export type DoctorWithHospital = Doctor & { hospital: Hospital };

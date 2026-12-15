@@ -1,78 +1,5 @@
 import { z } from "zod";
 
-const hospitalSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  code: z.string().min(1)
-});
-
-const doctorSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  email: z.string().email(),
-  hospitalId: z.string().min(1),
-  department: z.string().min(1),
-  role: z.string().min(1)
-});
-
-const patientSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  age: z.number().int().nonnegative(),
-  sex: z.string().min(1),
-  summary: z.string(),
-  space: z.string().min(1),
-  createdAt: z.string().min(1)
-});
-
-const consentSchema = z.object({
-  patientId: z.string().min(1),
-  hospitalId: z.string().min(1),
-  granted: z.boolean()
-});
-
-const visitSchema = z.object({
-  id: z.string().min(1),
-  patientId: z.string().min(1),
-  hospitalId: z.string().min(1),
-  doctorId: z.string().min(1),
-  date: z.string().min(1),
-  reason: z.string(),
-  diagnosis: z.string(),
-  createdAt: z.string().min(1)
-});
-
-const medicineSchema = z.object({
-  id: z.string().min(1),
-  patientId: z.string().min(1),
-  visitId: z.string().min(1),
-  name: z.string().min(1),
-  dose: z.string(),
-  status: z.enum(["active", "stopped"]),
-  prescribedAt: z.string().min(1),
-  hospitalId: z.string().min(1)
-});
-
-const allergySchema = z.object({
-  id: z.string().min(1),
-  patientId: z.string().min(1),
-  name: z.string().min(1),
-  severity: z.string(),
-  recordedAt: z.string().min(1),
-  hospitalId: z.string().min(1)
-});
-
-const testSchema = z.object({
-  id: z.string().min(1),
-  patientId: z.string().min(1),
-  visitId: z.string().min(1),
-  name: z.string().min(1),
-  date: z.string().min(1),
-  result: z.string(),
-  hospitalId: z.string().min(1),
-  status: z.string().min(1)
-});
-
 export const siteConfigSchema = z.object({
   meta: z.object({
     appName: z.string().min(1),
@@ -136,16 +63,5 @@ export const siteConfigSchema = z.object({
   })
 });
 
-export const demoDataSchema = z.object({
-  hospitals: z.array(hospitalSchema).min(1),
-  doctors: z.array(doctorSchema),
-  patients: z.array(patientSchema),
-  consents: z.array(consentSchema),
-  visits: z.array(visitSchema),
-  medicines: z.array(medicineSchema),
-  allergies: z.array(allergySchema),
-  tests: z.array(testSchema)
-});
-
-/** Backwards-compatible alias for older imports; prefer the split schemas. */
+/** Backwards-compatible alias for older imports; prefer the split schema. */
 export const configSchema = siteConfigSchema;

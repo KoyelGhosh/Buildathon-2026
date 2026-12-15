@@ -97,11 +97,11 @@ export async function verifyAdminCredentials(
   }
 
   attemptsMap().delete(key);
-  const doctor = getDoctors()[0];
+  const doctor = (await getDoctors())[0];
   if (!doctor) return null;
 
-  // Dev-only convenience: sign in as the primary seeded doctor so existing
-  // hospital/consent flows keep working, while marking the session as admin.
+  // Dev-only convenience: sign in as the primary doctor in the database so
+  // existing hospital/consent flows keep working, while marking the session as admin.
   return {
     id: doctor.id,
     name: "Administrator",
