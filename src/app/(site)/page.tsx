@@ -81,8 +81,8 @@ export default async function OverviewPage() {
             <div className="telemetry-row">
               <span style={{ color: "var(--ink-secondary)" }}>{telemetry.subjectLabel}</span>
               <strong>
-                {featured.name} · {featured.age}
-                {featured.sex.charAt(0)}
+                {featured.name} · {featured.age ?? "—"}
+                {featured.sex ? featured.sex.charAt(0) : "—"}
               </strong>
             </div>
             <div className="telemetry-row">

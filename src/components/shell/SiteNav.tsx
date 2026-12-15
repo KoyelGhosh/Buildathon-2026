@@ -7,7 +7,7 @@ import type { AppConfig } from "@/lib/config/types";
 import { Icon } from "@/components/ui/Icon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { visibleNavItems } from "@/lib/nav-items";
+import { visibleNavItems, type NavAudience } from "@/lib/nav-items";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AdminLoginButton } from "@/components/auth/AdminLoginButton";
 
@@ -15,12 +15,17 @@ type NavConfig = AppConfig["navigation"];
 type BrandConfig = AppConfig["brand"];
 type ThemeConfig = AppConfig["theme"];
 
+export type NavSession = {
+  role: NavAudience;
+  name: string;
+  hospitalName: string | null;
+};
+
 export function SiteNav({
   nav,
   brand,
   theme,
-  doctor,
-  isAdmin,
+  session,
   adminLoginEnabled,
   signOutLabel,
   signedOutToast
@@ -28,14 +33,15 @@ export function SiteNav({
   nav: NavConfig;
   brand: BrandConfig;
   theme: ThemeConfig;
-  doctor: { name: string; hospitalName: string } | null;
-  isAdmin: boolean;
+  session: NavSession | null;
   adminLoginEnabled: boolean;
   signOutLabel: string;
   signedOutToast: string;
 }) {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
+  const audience: NavAudience = session?.role ?? "signedOut";
+  const chipLabel = session ? session.hospitalName ?? session.name : nav.signedOutLabel;
 
   useEffect(() => {
     setExpanded(window.localStorage.getItem("carethread_sidebar_expanded") === "true");
@@ -76,7 +82,7 @@ export function SiteNav({
         </div>
 
         <nav id="primaryNavRail" className="nav-rail" aria-label="Primary navigation">
-          {visibleNavItems(nav.items, Boolean(doctor)).map((item) => (
+          {visibleNavItems(nav.items, audience).map((item) => (
             <Link
               key={item.id}
               href={item.href ?? "/"}
@@ -86,7 +92,7 @@ export function SiteNav({
               <span>{item.label}</span>
             </Link>
           ))}
-          {doctor ? (
+          {audience === "hospital" || audience === "admin" ? (
             <Link
               href="/hospital/doctors"
               className={`nav-item ${pathname.startsWith("/hospital/doctors") ? "active" : ""}`}
@@ -95,7 +101,7 @@ export function SiteNav({
               <span>{nav.manageDoctorsLabel}</span>
             </Link>
           ) : null}
-          {isAdmin ? (
+          {audience === "admin" ? (
             <Link
               href="/admin"
               className={`nav-item ${pathname.startsWith("/admin") ? "active" : ""}`}
@@ -109,9 +115,7 @@ export function SiteNav({
         <div className="nav-controls">
           <span className="hospital-chip" title={nav.sessionTitle}>
             <span className="pulse-beacon" />
-            <span id="sessionHospitalLabel">
-              {doctor ? doctor.hospitalName : nav.signedOutLabel}
-            </span>
+            <span id="sessionHospitalLabel">{chipLabel}</span>
           </span>
           <ThemeToggle
             lightLabel={theme.lightLabel}
@@ -119,8 +123,8 @@ export function SiteNav({
             toggleLightAria={theme.toggleLightAria}
             toggleDarkAria={theme.toggleDarkAria}
           />
-          {adminLoginEnabled && !doctor ? <AdminLoginButton copy={nav} /> : null}
-          {doctor ? <SignOutButton label={signOutLabel} toastMessage={signedOutToast} /> : null}
+          {adminLoginEnabled && !session ? <AdminLoginButton copy={nav} /> : null}
+          {session ? <SignOutButton label={signOutLabel} toastMessage={signedOutToast} /> : null}
         </div>
       </header>
     </div>

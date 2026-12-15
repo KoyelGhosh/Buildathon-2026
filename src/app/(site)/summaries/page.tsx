@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { getConfig } from "@/lib/config/load";
-import { requireDoctor } from "@/lib/session";
+import { requireHospital } from "@/lib/session";
 import { listPatientsForHospital } from "@/lib/repositories/patients";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 
 // Standalone summary entry point: pick a patient, then open their summary.
 export default async function SummariesPage() {
-  const doctor = await requireDoctor();
+  const hospitalSession = await requireHospital();
   const config = getConfig();
   const copy = config.pages.summaryHub;
-  const patients = await listPatientsForHospital(doctor.hospitalId);
+  const patients = await listPatientsForHospital(hospitalSession.hospitalId);
 
   return (
     <>

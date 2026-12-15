@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
@@ -19,6 +20,7 @@ type NewVisitCopy = AppConfig["pages"]["newVisit"];
 type CommonCopy = AppConfig["common"];
 
 type FormState = {
+  doctorId: string;
   date: string;
   reason: string;
   diagnosis: string;
@@ -33,14 +35,22 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key) =>
+    key in values ? values[key] : match
+  );
+}
+
 export function VisitForm({
   patient,
+  doctors,
   hospitalName,
   copy,
   common,
   features
 }: {
-  patient: { id: string; name: string; age: number };
+  patient: { id: string; name: string; age: number | null };
+  doctors: { id: string; name: string }[];
   hospitalName: string;
   copy: NewVisitCopy;
   common: CommonCopy;
@@ -48,6 +58,7 @@ export function VisitForm({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>({
+    doctorId: doctors[0]?.id ?? "",
     date: today(),
     reason: "",
     diagnosis: "",
@@ -122,8 +133,21 @@ export function VisitForm({
     form.test
   ]);
 
-  async function runCheck(notify: boolean) {
-    try {
+  if (doctors.length === 0) {
+    return (
+      <Card scroll="zoom-in">
+        <div className="card-body stack">
+          <strong>{copy.noDoctorsTitle}</strong>
+          <p className="card-desc">{copy.noDoctorsBody}</p>
+          <Link href="/hospital/doctors" className="btn btn-primary" style={{ width: "fit-content" }}>
+            {copy.noDoctorsLinkLabel}
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
+  async function runCheck(notify: boolean) {    try {
       const result = await api.check(patient.id, payload());
       setAlerts(result.alerts);
       setFactPreview(result.factPreview);
@@ -139,6 +163,7 @@ export function VisitForm({
   async function submit() {
     const errors: Record<string, string> = {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) errors.date = copy.validation.date;
+    if (!form.doctorId) errors.doctorId = copy.validation.doctor;
     if (!form.reason.trim()) errors.reason = copy.validation.reason;
     if (!form.diagnosis.trim()) errors.diagnosis = copy.validation.diagnosis;
     if (form.medicineName.trim() && !form.medicineDose.trim()) {
@@ -153,6 +178,7 @@ export function VisitForm({
     setSaving(true);
     try {
       await api.createVisit(patient.id, {
+        doctorId: form.doctorId,
         date: form.date,
         reason: form.reason.trim(),
         diagnosis: form.diagnosis.trim(),
@@ -170,9 +196,9 @@ export function VisitForm({
         test: form.test.trim() ? { name: form.test.trim() } : null
       });
       toast.success(
-        showTechNotes ? common.toasts.visitSaved : common.toasts.visitSavedPlain
+        fill(common.toasts.visitSubmitted, { patient: patient.name })
       );
-      router.push(`/patients/${patient.id}/summary`);
+      router.push(`/patients/${patient.id}`);
     } catch (error) {
       if (error instanceof ApiError && error.fields) setFieldErrors(error.fields);
       notifyError(error, common.errors);
@@ -215,6 +241,7 @@ export function VisitForm({
 
   function loadPreset(values: NewVisitCopy["presets"][number]["values"]) {
     setForm({
+      doctorId: form.doctorId,
       date: values.date,
       reason: values.reason,
       diagnosis: values.diagnosis,
@@ -255,6 +282,22 @@ export function VisitForm({
               </div>
             </div>
           ) : null}
+
+          <Field label={copy.doctorLabel} required error={fieldErrors.doctorId}>
+            <select
+              className="select"
+              value={form.doctorId}
+              aria-label={copy.doctorLabel}
+              onChange={(event) => update("doctorId", event.target.value)}
+            >
+              <option value="">{copy.doctorPlaceholder}</option>
+              {doctors.map((doctor) => (
+                <option key={doctor.id} value={doctor.id}>
+                  {doctor.name}
+                </option>
+              ))}
+            </select>
+          </Field>
 
           <div className="grid-2">
             <Field label={copy.fields.date.label} required error={fieldErrors.date}>

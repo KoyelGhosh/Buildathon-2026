@@ -12,7 +12,7 @@ import {
   getPatient,
   listPatientsForHospital
 } from "@/lib/repositories/patients";
-import { requireDoctor } from "@/lib/session";
+import { requireHospital } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { MedicationTable } from "@/components/patients/MedicationTable";
 import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
@@ -34,17 +34,22 @@ export default async function PatientDetailPage({
   const patient = await getPatient(id);
   if (!patient) notFound();
 
-  const doctor = await requireDoctor();
+  const hospitalSession = await requireHospital();
   const config = getConfig();
   const copy = config.pages.patientDetail;
 
-  if (!(await getConsent(patient.id, doctor.hospitalId))) {
+  if (!(await getConsent(patient.id, hospitalSession.hospitalId))) {
     return (
       <ConsentGate
         title={copy.consentGateTitle}
         body={copy.consentGateBody}
         action={copy.consentGateAction}
-        hospitalName={doctor.hospital.name}
+        sentLabel={copy.consentGateSent}
+        toastMessage={config.common.toasts.accessRequested}
+        patientId={patient.id}
+        patientName={patient.name}
+        hospitalName={hospitalSession.hospital.name}
+        errors={config.common.errors}
       />
     );
   }
@@ -53,7 +58,7 @@ export default async function PatientDetailPage({
     getRecordSet(patient.id),
     getHospitalNames(),
     getDoctors(),
-    listPatientsForHospital(doctor.hospitalId)
+    listPatientsForHospital(hospitalSession.hospitalId)
   ]);
   const doctorById = Object.fromEntries(doctors.map((item) => [item.id, item]));
 
@@ -72,8 +77,8 @@ export default async function PatientDetailPage({
         badge={`${copy.badgePrefix}${patient.id}`}
         title={copy.titleTemplate.replace("{name}", patient.name)}
         emphasis={copy.titleEmphasisTemplate
-          .replace("{age}", String(patient.age))
-          .replace("{sex}", patient.sex)}
+          .replace("{age}", String(patient.age ?? "—"))
+          .replace("{sex}", patient.sex ?? "—")}
         subtitle={copy.subtitle}
         actions={
           <>

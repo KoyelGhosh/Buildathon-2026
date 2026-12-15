@@ -1,6 +1,6 @@
-import { requireDoctor } from "@/lib/session";
+import { requireHospital } from "@/lib/session";
 
 export default async function PatientsLayout({ children }: { children: React.ReactNode }) {
-  await requireDoctor();
+  await requireHospital();
   return children;
 }

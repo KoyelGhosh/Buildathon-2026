@@ -1,16 +1,24 @@
 import type { AppConfig } from "@/lib/config/types";
 
+export type NavAudience = "signedOut" | "hospital" | "patient" | "admin";
+
+const AUDIENCE_ITEMS: Record<NavAudience, string[]> = {
+  signedOut: ["overview", "login"],
+  hospital: ["overview", "patients", "newVisit", "summary"],
+  admin: ["overview", "patients", "newVisit", "summary"],
+  patient: ["overview", "patientProfile", "patientRequests", "patientSummary", "patientHospitals"]
+};
+
 /**
- * Nav visibility by auth state: signed-in users never see the Login item;
- * signed-out users only see Overview + Login (everything else needs a session).
- * Kept in a plain module (not a Client Component) so both the client sidebar
- * and the server footer can import it.
+ * Nav visibility by principal: patients only see their own portal, hospitals
+ * see the clinical screens, signed-out users only Overview + Login. Kept in a
+ * plain module (not a Client Component) so both the client sidebar and the
+ * server footer can import it.
  */
 export function visibleNavItems(
   items: AppConfig["navigation"]["items"],
-  signedIn: boolean
+  audience: NavAudience
 ) {
-  return items.filter((item) =>
-    signedIn ? item.id !== "login" : item.id === "overview" || item.id === "login"
-  );
+  const allowed = AUDIENCE_ITEMS[audience];
+  return items.filter((item) => allowed.includes(item.id));
 }

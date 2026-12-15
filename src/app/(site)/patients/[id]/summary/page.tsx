@@ -4,7 +4,7 @@ import { getConfig } from "@/lib/config/load";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getConsent, getPatient } from "@/lib/repositories/patients";
-import { requireDoctor } from "@/lib/session";
+import { requireHospital } from "@/lib/session";
 import { buildSummary } from "@/lib/summary";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { SummaryPanel } from "@/components/summary/SummaryPanel";
@@ -19,17 +19,22 @@ export default async function SummaryPage({
   const patient = await getPatient(id);
   if (!patient) notFound();
 
-  const doctor = await requireDoctor();
+  const hospitalSession = await requireHospital();
   const config = getConfig();
   const copy = config.pages.summary;
 
-  if (!(await getConsent(patient.id, doctor.hospitalId))) {
+  if (!(await getConsent(patient.id, hospitalSession.hospitalId))) {
     return (
       <ConsentGate
         title={copy.consentGateTitle}
         body={copy.consentGateBody}
         action={copy.consentGateAction}
-        hospitalName={doctor.hospital.name}
+        sentLabel={copy.consentGateSent}
+        toastMessage={config.common.toasts.accessRequested}
+        patientId={patient.id}
+        patientName={patient.name}
+        hospitalName={hospitalSession.hospital.name}
+        errors={config.common.errors}
       />
     );
   }
@@ -53,8 +58,8 @@ export default async function SummaryPage({
         title={copy.titlePrefix}
         emphasis={copy.titleEmphasisTemplate
           .replace("{name}", patient.name)
-          .replace("{age}", String(patient.age))}
-        subtitle={`${copy.subtitleBefore}${doctor.hospital.name}${copy.subtitleAfter}`}
+          .replace("{age}", String(patient.age ?? "—"))}
+        subtitle={`${copy.subtitleBefore}${hospitalSession.hospital.name}${copy.subtitleAfter}`}
         actions={
           <>
             <Link href={`/patients/${patient.id}`} className="btn btn-outline">
@@ -63,7 +68,7 @@ export default async function SummaryPage({
             <Link href="/patients" className="btn btn-outline">
               {config.pages.patientDetail.backLabel}
             </Link>
-            <Badge variant="warning">{doctor.hospital.name}</Badge>
+            <Badge variant="warning">{hospitalSession.hospital.name}</Badge>
           </>
         }
       />

@@ -8,7 +8,7 @@ import type { AppConfig, Patient } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
-import { Badge, Card, EmptyState, Switch } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 
 type Row = Patient & { consent: boolean };
 
@@ -21,17 +21,16 @@ function fill(template: string, values: Record<string, string>): string {
 export function PatientsTable({
   patients,
   copy,
-  common,
-  hospitalName
+  common
 }: {
   patients: Row[];
   copy: AppConfig["pages"]["patients"];
   common: AppConfig["common"];
-  hospitalName: string;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState<string | null>(null);
+  const [requested, setRequested] = useState<string[]>([]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -47,16 +46,12 @@ export function PatientsTable({
     router.push(`/patients/${patient.id}`);
   }
 
-  async function toggleConsent(patient: Row) {
+  async function requestAccess(patient: Row) {
     setPending(patient.id);
     try {
-      await api.updateConsent(patient.id, !patient.consent);
-      toast.success(
-        fill(
-          patient.consent ? common.toasts.consentRevoked : common.toasts.consentGranted,
-          { patient: patient.name, hospital: hospitalName }
-        )
-      );
+      await api.requestAccess(patient.id);
+      setRequested((current) => [...current, patient.id]);
+      toast.success(fill(common.toasts.accessRequested, { patient: patient.name }));
       router.refresh();
     } catch (error) {
       notifyError(error, common.errors);
@@ -137,19 +132,26 @@ export function PatientsTable({
                   ) : null}
                   <td>
                     <div className="inline-actions">
-                      <Switch
-                        checked={patient.consent}
-                        disabled={pending === patient.id}
-                        onToggle={() => toggleConsent(patient)}
-                        ariaLabel={fill(copy.consentLabels.toggleAria, {
-                          hospital: hospitalName
-                        })}
-                      />
-                      <Badge variant={patient.consent ? "success" : "default"}>
-                        {patient.consent
-                          ? copy.consentLabels.granted
-                          : copy.consentLabels.revoked}
-                      </Badge>
+                      {patient.consent ? (
+                        <Badge variant="success">{copy.consentLabels.granted}</Badge>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline"
+                            disabled={pending === patient.id || requested.includes(patient.id)}
+                            onClick={() => requestAccess(patient)}
+                            aria-label={fill(copy.consentLabels.requestAria, {
+                              patient: patient.name
+                            })}
+                          >
+                            {requested.includes(patient.id)
+                              ? copy.consentLabels.requestSent
+                              : copy.consentLabels.requestAccess}
+                          </button>
+                          <Badge>{copy.consentLabels.revoked}</Badge>
+                        </>
+                      )}
                     </div>
                   </td>
                   <td>

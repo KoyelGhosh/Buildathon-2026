@@ -1,6 +1,12 @@
 import { getConfig } from "@/lib/config/load";
-import { getSessionDoctor, isSessionAdmin } from "@/lib/session";
-import { SiteNav } from "@/components/shell/SiteNav";
+import {
+  getSessionDoctor,
+  getSessionHospital,
+  getSessionPatient,
+  getSessionRole
+} from "@/lib/session";
+import type { NavSession } from "@/components/shell/SiteNav";
+import type { NavAudience } from "@/lib/nav-items";import { SiteNav } from "@/components/shell/SiteNav";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { Motion } from "@/components/ui/Motion";
 import { adminLoginEnabled } from "@/lib/server/admin-auth";
@@ -8,18 +14,27 @@ import { getHospitals } from "@/lib/repositories/doctors";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
-  const doctor = await getSessionDoctor();
-  const isAdmin = await isSessionAdmin();
-  // Bootstrap admin (no doctor rows yet) has no doctor to display; label the
-  // session with the first hospital name so nav/sign-out still render.
-  const displayDoctor = doctor
-    ? { name: doctor.name, hospitalName: doctor.hospital.name }
-    : isAdmin
-      ? {
-          name: "Administrator",
-          hospitalName: (await getHospitals())[0]?.name ?? config.brand.name
-        }
-      : null;
+  const role = await getSessionRole();
+
+  let session: NavSession | null = null;
+  if (role === "hospital") {
+    const hospital = await getSessionHospital();
+    if (hospital) {
+      session = { role, name: hospital.hospital.name, hospitalName: hospital.hospital.name };
+    }
+  } else if (role === "patient") {
+    const patient = await getSessionPatient();
+    if (patient) session = { role, name: patient.name, hospitalName: null };
+  } else if (role === "admin") {
+    const doctor = await getSessionDoctor();
+    session = {
+      role,
+      name: "Administrator",
+      hospitalName: doctor?.hospital.name ?? (await getHospitals())[0]?.name ?? config.brand.name
+    };
+  }
+
+  const audience: NavAudience = session?.role ?? "signedOut";
 
   return (
     <>
@@ -27,14 +42,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         nav={config.navigation}
         brand={config.brand}
         theme={config.theme}
-        doctor={displayDoctor}
-        isAdmin={isAdmin}
+        session={session}
         adminLoginEnabled={adminLoginEnabled}
         signOutLabel={config.common.signOut}
         signedOutToast={config.common.toasts.signedOut}
       />
       <main className="container">{children}</main>
-      <SiteFooter footer={config.footer} nav={config.navigation} signedIn={Boolean(displayDoctor)} />
+      <SiteFooter footer={config.footer} nav={config.navigation} audience={audience} />
       <Motion />
     </>
   );
