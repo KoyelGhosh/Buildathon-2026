@@ -24,7 +24,7 @@ export const POST = withApi<{ id: string }>(
 
     if (!(await getPatient(parsedId.id))) return apiError("NOT_FOUND", 404);
 
-    const consentError = await requireApiConsent(result.doctor, parsedId.id);
+    const consentError = await requireApiConsent(result.doctor.hospitalId, parsedId.id);
     if (consentError) return consentError;
 
     const body = await readJsonBody(request);

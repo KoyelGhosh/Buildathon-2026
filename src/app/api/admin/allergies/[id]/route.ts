@@ -21,7 +21,7 @@ export const DELETE = withApi<{ id: string }>(
     const allergy = await getAllergyById(parsedId.id);
     if (!allergy) return apiError("NOT_FOUND", 404);
 
-    const consentError = await requireApiConsent(result.doctor, allergy.patientId);
+    const consentError = await requireApiConsent(result.doctor.hospitalId, allergy.patientId);
     if (consentError) return consentError;
 
     const deleted = await deleteAllergy(allergy.id);

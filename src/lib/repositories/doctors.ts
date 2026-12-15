@@ -128,6 +128,56 @@ export async function getHospitalByCode(code: string): Promise<Hospital | null> 
   return rows[0] ? toHospital(rows[0]) : null;
 }
 
+/** Resolve a hospital account (login identity) by its contact email. */
+export async function getHospitalByEmail(email: string): Promise<Hospital | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT id, name, code, approved FROM hospitals WHERE lower(email) = lower($1)`,
+    [email.trim()]
+  )) as HospitalRow[];
+  return rows[0] ? toHospital(rows[0]) : null;
+}
+
+/**
+ * Hospital login lookup: the hospital row plus its scrypt password hash.
+ * Resolved fresh on every credential check; the hash never leaves the server.
+ */
+export async function getHospitalAccountByEmail(
+  email: string
+): Promise<{ hospital: Hospital; passwordHash: string | null } | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT id, name, code, approved, password_hash
+     FROM hospitals WHERE lower(email) = lower($1)`,
+    [email.trim()]
+  )) as (HospitalRow & { password_hash: string | null })[];
+  if (!rows[0]) return null;
+  return {
+    hospital: toHospital(rows[0]),
+    passwordHash: rows[0].password_hash
+  };
+}
+
+/**
+ * Register a hospital account (Phase 4). The row starts unapproved so it lands
+ * in the admin queue; the password is already scrypt-hashed by the caller.
+ */
+export async function createHospitalAccount(input: {
+  name: string;
+  email: string;
+  passwordHash: string;
+}): Promise<Hospital> {
+  const sql = getSql();
+  const id = `HOSP-${randomUUID()}`;
+  const code = `HOSP-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const rows = (await sql`
+    INSERT INTO hospitals (id, name, code, approved, email, password_hash)
+    VALUES (${id}, ${input.name.trim()}, ${code}, FALSE, ${input.email.trim().toLowerCase()}, ${input.passwordHash})
+    RETURNING id, name, code, approved
+  `) as HospitalRow[];
+  return toHospital(rows[0]);
+}
+
 export async function updateHospital(
   id: string,
   patch: { name?: string; code?: string; approved?: boolean }
@@ -241,48 +291,6 @@ export async function deleteDoctor(id: string): Promise<boolean> {
     DELETE FROM doctors WHERE id = ${id} RETURNING id
   `) as { id: string }[];
   return rows.length > 0;
-}
-
-/**
- * Resolve a Google account to a doctor row. Unknown emails create a pending
- * hospital and doctor so the user is signed in but waits for admin approval.
- */
-export async function ensureDoctorForGoogleLogin(input: {
-  email: string;
-  name?: string | null;
-}): Promise<Doctor> {
-  const email = input.email.trim();
-  const existing = await getDoctorByEmail(email);
-  if (existing) return existing;
-
-  const sql = getSql();
-  const domain = email.split("@")[1]?.toLowerCase() || "unknown-hospital";
-  const hospitalId = `HOSP-${randomUUID()}`;
-  const doctorId = `DOC-${randomUUID()}`;
-  const doctorName = (input.name?.trim() || email.split("@")[0] || "Hospital doctor").slice(0, 120);
-
-  try {
-    await sql`
-      INSERT INTO hospitals (id, name, code, approved)
-      VALUES (${hospitalId}, ${domain}, ${hospitalId}, FALSE)
-    `;
-    await sql`
-      INSERT INTO doctors (id, name, email, hospital_id, department, role)
-      VALUES (${doctorId}, ${doctorName}, ${email}, ${hospitalId}, 'Pending approval', 'doctor')
-    `;
-  } catch (error) {
-    const raced = await getDoctorByEmail(email).catch(() => null);
-    if (raced) return raced;
-    await sql`
-      DELETE FROM hospitals WHERE id = ${hospitalId}
-      AND NOT EXISTS (SELECT 1 FROM doctors WHERE hospital_id = ${hospitalId})
-    `.catch(() => undefined);
-    throw error;
-  }
-
-  const created = await getDoctorByEmail(email);
-  if (!created) throw new Error("Could not create pending doctor");
-  return created;
 }
 
 export async function getHospitalName(id: string): Promise<string> {

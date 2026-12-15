@@ -24,7 +24,7 @@ export const PATCH = withApi<{ id: string }>(
     const test = await getTestById(parsedId.id);
     if (!test) return apiError("NOT_FOUND", 404);
 
-    const consentError = await requireApiConsent(result.doctor, test.patientId);
+    const consentError = await requireApiConsent(result.doctor.hospitalId, test.patientId);
     if (consentError) return consentError;
 
     const body = await readJsonBody(request);
@@ -53,7 +53,7 @@ export const DELETE = withApi<{ id: string }>(
     const test = await getTestById(parsedId.id);
     if (!test) return apiError("NOT_FOUND", 404);
 
-    const consentError = await requireApiConsent(result.doctor, test.patientId);
+    const consentError = await requireApiConsent(result.doctor.hospitalId, test.patientId);
     if (consentError) return consentError;
 
     const deleted = await deleteTest(test.id);

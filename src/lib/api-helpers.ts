@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import type { DoctorWithHospital } from "@/lib/config/types";
-import { getSessionDoctor } from "@/lib/session";
+import type { DoctorWithHospital, Patient } from "@/lib/config/types";
+import { getSessionDoctor, getSessionHospital, getSessionPatient, getSessionRole, type HospitalSession } from "@/lib/session";
 import { getConsent } from "@/lib/repositories/patients";
 import { idSchema } from "@/lib/validation";
 
@@ -10,6 +10,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 export type ApiLogContext = {
   requestId: string;
   doctorId?: string;
+  patientId?: string;
   hospitalId?: string;
 };
 
@@ -21,24 +22,57 @@ export function apiError(
   return NextResponse.json({ error: { code, ...(fields ? { fields } : {}) } }, { status });
 }
 
-export async function requireApiDoctor(log?: ApiLogContext): Promise<
-  { doctor: DoctorWithHospital; error?: never } | { doctor?: never; error: NextResponse }
-> {
-  const doctor = await getSessionDoctor();
-  if (!doctor) return { error: apiError("UNAUTHORIZED", 401) };
-  if (log) {
-    log.doctorId = doctor.id;
-    log.hospitalId = doctor.hospitalId;
-  }
-  if (!doctor.hospital.approved) {
-    // Admin sessions act through an impersonated doctor and are exempt from
-    // the approval lockout; everyone else stays pending-gated.
-    const session = await auth();
-    if (session?.user?.role !== "admin") {
-      return { error: apiError("PENDING_APPROVAL", 403) };
+/**
+ * Hospital principal for every clinical endpoint. Patient sessions fail
+ * closed here (403), so no doctor API can ever serve another patient's data.
+ * Admin sessions keep acting through the impersonated doctor's hospital.
+ */
+export async function requireApiHospital(
+  log?: ApiLogContext
+): Promise<{ hospital: HospitalSession; error?: never } | { hospital?: never; error: NextResponse }> {
+  const role = await getSessionRole();
+  if (!role) return { error: apiError("UNAUTHORIZED", 401) };
+  if (role === "patient") return { error: apiError("FORBIDDEN", 403) };
+
+  if (role === "admin") {
+    const doctor = await getSessionDoctor();
+    if (!doctor) return { error: apiError("FORBIDDEN", 403) };
+    if (log) {
+      log.doctorId = doctor.id;
+      log.hospitalId = doctor.hospitalId;
     }
+    return {
+      hospital: {
+        hospitalId: doctor.hospitalId,
+        hospital: doctor.hospital,
+        hospitalEmail: doctor.email,
+        isAdmin: true,
+        doctorId: doctor.id
+      }
+    };
   }
-  return { doctor };
+
+  const hospitalSession = await getSessionHospital();
+  if (!hospitalSession) return { error: apiError("UNAUTHORIZED", 401) };
+  if (log) log.hospitalId = hospitalSession.hospitalId;
+  if (!hospitalSession.hospital.approved) {
+    return { error: apiError("PENDING_APPROVAL", 403) };
+  }
+  return { hospital: hospitalSession };
+}
+
+/** Patient principal; every other role is refused (own row only). */
+export async function requireApiPatient(
+  log?: ApiLogContext
+): Promise<{ patient: Patient; error?: never } | { patient?: never; error: NextResponse }> {
+  const role = await getSessionRole();
+  if (!role) return { error: apiError("UNAUTHORIZED", 401) };
+  if (role !== "patient") return { error: apiError("FORBIDDEN", 403) };
+
+  const patient = await getSessionPatient();
+  if (!patient) return { error: apiError("UNAUTHORIZED", 401) };
+  if (log) log.patientId = patient.id;
+  return { patient };
 }
 
 export async function requireApiAdmin(): Promise<
@@ -73,10 +107,10 @@ export async function requireApiAdminDoctor(
 }
 
 export async function requireApiConsent(
-  doctor: DoctorWithHospital,
+  hospitalId: string,
   patientId: string
 ): Promise<NextResponse | null> {
-  if (!(await getConsent(patientId, doctor.hospitalId))) {
+  if (!(await getConsent(patientId, hospitalId))) {
     return apiError("FORBIDDEN_CONSENT", 403);
   }
   return null;
@@ -207,6 +241,7 @@ export function withApi<P extends Record<string, string>>(route: string, handler
         durationMs: Date.now() - startedAt,
         doctorId: log.doctorId ?? null,
         hospitalId: log.hospitalId ?? null,
+        patientId: log.patientId ?? null,
         errorCode
       })
     );
@@ -214,15 +249,17 @@ export function withApi<P extends Record<string, string>>(route: string, handler
   };
 }
 
-/** Audit-style log for consent changes and history deletion. No clinical text. */
+/** Audit-style log for consent changes, history deletion and approval decisions. */
 export function auditLog(
-  event: "consent_update" | "patient_history_delete",
+  event: "consent_update" | "patient_history_delete" | "approval_decision",
   fields: {
     requestId?: string;
-    doctorId: string;
+    doctorId?: string | null;
     hospitalId: string;
     patientId: string;
     granted?: boolean;
+    requestKind?: string;
+    decision?: "approve" | "reject";
   }
 ): void {
   console.info(
