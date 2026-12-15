@@ -58,7 +58,6 @@ export function SiteNav({
     if (item.href) {
       return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
     }
-    if (item.id === "patientDetail") return /^\/patients\/[^/]+$/.test(pathname);
     if (item.id === "newVisit") return pathname.endsWith("/visit");
     if (item.id === "summary") return pathname.endsWith("/summary");
     return false;

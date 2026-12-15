@@ -45,22 +45,15 @@
         "href": "/patients"
       },
       {
-        "id": "patientDetail",
-        "index": "03",
-        "label": "Patient Profile",
-        "hrefTemplate": "/patients/{id}",
-        "patientScoped": true
-      },
-      {
         "id": "newVisit",
-        "index": "04",
+        "index": "03",
         "label": "New Visit",
         "hrefTemplate": "/patients/{id}/visit",
         "patientScoped": true
       },
       {
         "id": "summary",
-        "index": "05",
+        "index": "04",
         "label": "30s Summary",
         "hrefTemplate": "/patients/{id}/summary",
         "patientScoped": true
@@ -535,6 +528,8 @@
       "consentRequiredNote": "Clinical history is hidden until consent is granted for your hospital."
     },
     "patientDetail": {
+      "backLabel": "Back to Patients",
+      "switchLabel": "Switch patient",
       "badgePrefix": "Patient ID: ",
       "spacePrefix": "Space: ",
       "titleTemplate": "{name}",
@@ -581,6 +576,7 @@
       "visitDoctorLabel": "Doctor"
     },
     "newVisit": {
+      "backToProfileLabel": "Back to patient profile",
       "badge": "Structured Visit Capture",
       "titlePrefix": "Record New Visit : ",
       "titleEmphasisTemplate": "{name} ({age})",
@@ -718,6 +714,7 @@
       "alertsTitle": "Safety alerts",
       "disclaimer": "Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.",
       "profileLinkLabel": "Open patient profile",
+      "backToProfileLabel": "Back to patient profile",
       "spaceLabel": "Isolated space",
       "consentGateTitle": "Consent required",
       "consentGateBody": "{hospital} does not have consent to read this patient's summary.",

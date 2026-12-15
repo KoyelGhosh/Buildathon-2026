@@ -42,6 +42,11 @@ export function PatientsTable({
     );
   }, [patients, query]);
 
+  function openPatient(patient: Row) {
+    selectPatient(patient.id);
+    router.push(`/patients/${patient.id}`);
+  }
+
   async function toggleConsent(patient: Row) {
     setPending(patient.id);
     try {
@@ -98,7 +103,20 @@ export function PatientsTable({
               </tr>
             ) : (
               filtered.map((patient) => (
-                <tr key={patient.id}>
+                <tr
+                  key={patient.id}
+                  style={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    if (
+                      (event.target as HTMLElement).closest(
+                        "a, button, input, [role='switch']"
+                      )
+                    ) {
+                      return;
+                    }
+                    openPatient(patient);
+                  }}
+                >
                   <td>
                     <code>{patient.id}</code>
                   </td>

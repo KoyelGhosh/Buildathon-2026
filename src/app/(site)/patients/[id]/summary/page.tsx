@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
 import { getRecordSet } from "@/lib/repositories/clinical";
@@ -56,7 +57,17 @@ export default async function SummaryPage({
           .replace("{name}", patient.name)
           .replace("{age}", String(patient.age))}
         subtitle={`${copy.subtitleBefore}${doctor.hospital.name}${copy.subtitleAfter}`}
-        actions={<Badge variant="warning">{doctor.hospital.name}</Badge>}
+        actions={
+          <>
+            <Link href={`/patients/${patient.id}`} className="btn btn-outline">
+              {copy.backToProfileLabel}
+            </Link>
+            <Link href="/patients" className="btn btn-outline">
+              {config.pages.patientDetail.backLabel}
+            </Link>
+            <Badge variant="warning">{doctor.hospital.name}</Badge>
+          </>
+        }
       />
       <SummaryPanel
         patient={{

@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
+import { showTechNotes } from "@/lib/env";
 import {
   getDoctors,
   getHospitalNames
 } from "@/lib/repositories/doctors";
 import { getRecordSet } from "@/lib/repositories/clinical";
-import { getConsent, getPatient } from "@/lib/repositories/patients";
+import {
+  getConsent,
+  getPatient,
+  listPatientsForHospital
+} from "@/lib/repositories/patients";
 import { requireDoctor } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { MedicationTable } from "@/components/patients/MedicationTable";
 import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
 import { SelectPatientOnMount } from "@/components/patients/SelectPatientOnMount";
+import { PatientSwitcher } from "@/components/patients/PatientSwitcher";
 import {
   AlertBox,
   Badge,
@@ -44,10 +50,11 @@ export default async function PatientDetailPage({
     );
   }
 
-  const [records, hospitalNames, doctors] = await Promise.all([
+  const [records, hospitalNames, doctors, patients] = await Promise.all([
     getRecordSet(patient.id),
     getHospitalNames(),
-    getDoctors()
+    getDoctors(),
+    listPatientsForHospital(doctor.hospitalId)
   ]);
   const doctorById = Object.fromEntries(doctors.map((item) => [item.id, item]));
 
@@ -72,10 +79,20 @@ export default async function PatientDetailPage({
         subtitle={copy.subtitle}
         actions={
           <>
-            <Badge variant="success">
-              {copy.spacePrefix}
-              {patient.space}
-            </Badge>
+            <Link href="/patients" className="btn btn-outline">
+              {copy.backLabel}
+            </Link>
+            <PatientSwitcher
+              patients={patients.map((item) => ({ id: item.id, name: item.name }))}
+              currentId={patient.id}
+              label={copy.switchLabel}
+            />
+            {showTechNotes ? (
+              <Badge variant="success">
+                {copy.spacePrefix}
+                {patient.space}
+              </Badge>
+            ) : null}
             <Link href={`/patients/${patient.id}/visit`} className="btn btn-primary">
               {copy.newVisitLabel}
             </Link>
