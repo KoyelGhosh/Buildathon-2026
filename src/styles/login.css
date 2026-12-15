@@ -5,3 +5,16 @@
 .doctor-card-highlight.hosp-b {
   border-top-color: var(--signal-warn);
 }
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.15rem;
+}
+.login-brand .brand-logo {
+  border-radius: 14px;
+  box-shadow: 0 4px 12px var(--accent-cobalt-glow);
+}
+.login-brand .brand-name {
+  font-size: 1.25rem;
+}

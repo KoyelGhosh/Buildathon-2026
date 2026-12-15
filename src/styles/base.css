@@ -280,28 +280,17 @@ body:not(.sidebar-expanded) #themeToggle {
   transform: translateY(-1px);
 }
 
+.brand-logo {
+  display: block;
+  flex: none;
+  border-radius: 12px;
+}
+
 .brand-seal {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-cobalt-bright));
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
   box-shadow: 0 4px 12px var(--accent-cobalt-glow);
-  position: relative;
-}
-
-.brand-seal::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .brand-meta {

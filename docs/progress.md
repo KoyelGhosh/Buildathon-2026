@@ -11,6 +11,7 @@
 - Login, overview, patient directory, consent gate, patient profile, visit form and summary.
 - Deterministic allergy and repeat-test alerts, medicine correction, demo memory and "Forget me".
 - Toastify feedback, theme toggle and responsive layout.
+- Installed the CareThread v2 logo and favicon/PWA asset set in `public/`; sidebar brand, login lockup, metadata, manifest, Open Graph and theme colour now use the shared brand assets.
 - Verified with `npm run typecheck`, `npm run lint`, `npm run build` and manual API checks.
 
 ## Next

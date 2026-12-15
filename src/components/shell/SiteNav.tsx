@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "react-toastify";
 import type { AppConfig } from "@/lib/config/types";
 import { Icon } from "@/components/ui/Icon";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 
@@ -73,8 +74,8 @@ export function SiteNav({
           >
             <Icon name="menu" />
           </button>
-          <Link href="/" className="brand-anchor">
-            <span className="brand-seal">{brand.seal}</span>
+          <Link href="/" className="brand-anchor" aria-label={`${brand.name} home`}>
+            <BrandLogo size={40} className="brand-seal" />
             <span className="brand-meta">
               <span className="brand-name">{brand.name}</span>
               <span className="brand-tag">{brand.tagline}</span>

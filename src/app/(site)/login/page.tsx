@@ -4,6 +4,7 @@ import { getConfig } from "@/lib/config/load";
 import { getSessionDoctor } from "@/lib/session";
 import { SignInButton } from "@/components/auth/SignInButton";
 import { DemoSignInButton } from "@/components/auth/DemoSignInButton";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
 
 export default async function LoginPage({
@@ -34,6 +35,13 @@ export default async function LoginPage({
       <div className="auth-wrap" data-scroll="zoom-in">
         <Card className="auth-panel">
           <div className="card-header">
+            <div className="login-brand">
+              <BrandLogo size={56} />
+              <div>
+                <div className="brand-name">{config.brand.name}</div>
+                <div className="brand-tag">{config.brand.tagline}</div>
+              </div>
+            </div>
             <h2 className="card-title">{copy.panelTitle}</h2>
             <p className="card-desc">{copy.panelDescription}</p>
           </div>
