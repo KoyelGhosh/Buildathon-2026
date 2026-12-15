@@ -31,14 +31,9 @@ export const paginationSchema = z
   })
   .strict();
 
-export const consentInputSchema = z
-  .object({
-    granted: z.boolean()
-  })
-  .strict();
-
 export const visitInputSchema = z
   .object({
+    doctorId: id,
     date,
     reason: z.string().trim().min(1).max(200),
     diagnosis: z.string().trim().min(1).max(200),
@@ -62,6 +57,23 @@ export const visitInputSchema = z
       .optional()
   })
   .strict();
+
+export const visitPatchSchema = z
+  .object({
+    date: date.optional(),
+    reason: z.string().trim().min(1).max(200).optional(),
+    diagnosis: z.string().trim().min(1).max(200).optional(),
+    doctorId: id.optional()
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.date !== undefined ||
+      value.reason !== undefined ||
+      value.diagnosis !== undefined ||
+      value.doctorId !== undefined,
+    { message: "Provide at least one field to update.", path: ["form"] }
+  );
 
 export const checkInputSchema = z
   .object({
@@ -97,6 +109,42 @@ export const hospitalApproveSchema = z
     name: z.string().trim().min(2).max(120)
   })
   .strict();
+
+export const hospitalRegisterSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email: z
+      .string()
+      .trim()
+      .min(3)
+      .max(254)
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email."),
+    password: z.string().min(8, "Use at least 8 characters.").max(128)
+  })
+  .strict();
+
+export const approvalDecisionSchema = z
+  .object({
+    decision: z.enum(["approve", "reject"])
+  })
+  .strict();
+
+export const patientProfilePatchSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    age: z.number().int().min(0).max(150).optional(),
+    sex: z.string().trim().min(1).max(40).optional(),
+    summary: z.string().trim().max(500).optional()
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.name !== undefined ||
+      value.age !== undefined ||
+      value.sex !== undefined ||
+      value.summary !== undefined,
+    { message: "Provide at least one field to update.", path: ["form"] }
+  );
 
 export const hospitalPatchSchema = z
   .object({

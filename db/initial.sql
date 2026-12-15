@@ -37,3 +37,5 @@ CREATE INDEX IF NOT EXISTS idx_hospitals_lower_email ON hospitals (lower(email))
 CREATE INDEX IF NOT EXISTS idx_approval_requests_patient_status ON approval_requests (patient_id, status, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_approval_requests_hospital_status ON approval_requests (hospital_id, status, created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_approval_requests_pending_unique ON approval_requests (patient_id, hospital_id, kind) WHERE status = 'pending';

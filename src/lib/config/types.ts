@@ -23,10 +23,14 @@ export type Doctor = {
 export type Patient = {
   id: string;
   name: string;
-  age: number;
-  sex: string;
+  /** Null until the patient completes their own profile (Phase 4). */
+  age: number | null;
+  /** Null until the patient completes their own profile (Phase 4). */
+  sex: string | null;
   summary: string;
   space: string;
+  /** Google sign-in identity for patient accounts; null for seeded rows. */
+  email: string | null;
   createdAt: string;
 };
 
@@ -81,6 +85,24 @@ export type DiagnosticTest = {
 export type MedicineStatus = "active" | "stopped";
 
 export type DoctorWithHospital = Doctor & { hospital: Hospital };
+
+export type ApprovalRequestKind = "access" | "record";
+export type ApprovalRequestStatus = "pending" | "approved" | "rejected";
+
+/** Patient-approved access or record request (Phase 4). */
+export type ApprovalRequest = {
+  id: string;
+  patientId: string;
+  hospitalId: string;
+  doctorId: string | null;
+  kind: ApprovalRequestKind;
+  status: ApprovalRequestStatus;
+  payload: Record<string, unknown>;
+  createdAt: string;
+  decidedAt: string | null;
+  patientName?: string;
+  hospitalName?: string;
+};
 
 export type PatientRecordSet = {
   visits: Visit[];

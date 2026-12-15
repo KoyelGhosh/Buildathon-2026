@@ -111,3 +111,9 @@ CREATE TABLE IF NOT EXISTS approval_requests (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   decided_at TIMESTAMPTZ
 );
+
+-- One pending request per patient + hospital + kind. Duplicate submissions
+-- (including races) fail with a unique violation the API maps to 409.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_approval_requests_pending_unique
+  ON approval_requests (patient_id, hospital_id, kind)
+  WHERE status = 'pending';
