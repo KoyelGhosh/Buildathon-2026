@@ -31,3 +31,9 @@ CREATE INDEX IF NOT EXISTS idx_tests_patient_date ON tests (patient_id, date DES
 CREATE INDEX IF NOT EXISTS idx_tests_visit_id ON tests (visit_id);
 
 CREATE INDEX IF NOT EXISTS idx_tests_hospital_id ON tests (hospital_id);
+
+CREATE INDEX IF NOT EXISTS idx_hospitals_lower_email ON hospitals (lower(email));
+
+CREATE INDEX IF NOT EXISTS idx_approval_requests_patient_status ON approval_requests (patient_id, status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_approval_requests_hospital_status ON approval_requests (hospital_id, status, created_at DESC);

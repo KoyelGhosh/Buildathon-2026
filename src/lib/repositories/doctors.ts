@@ -306,6 +306,17 @@ export async function getDoctors(): Promise<Doctor[]> {
   return rows.map(toDoctor);
 }
 
+export async function getDoctorsByHospital(hospitalId: string): Promise<Doctor[]> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, name, email, hospital_id, department, role
+    FROM doctors
+    WHERE hospital_id = ${hospitalId}
+    ORDER BY name ASC, id ASC
+  `) as DoctorRow[];
+  return rows.map(toDoctor);
+}
+
 export async function getDoctorById(id: string): Promise<Doctor | null> {
   const sql = getSql();
   const rows = (await sql`

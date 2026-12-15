@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:push": "node scripts/db-run.mjs",
     "seed": "node scripts/db-run.mjs seed",
-    "db:verify": "node scripts/db-run.mjs --verify"
+    "db:verify": "node scripts/db-run.mjs --verify",
+    "db:reset": "node scripts/db-run.mjs reset"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

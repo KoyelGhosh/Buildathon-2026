@@ -7,7 +7,6 @@ import { getConsent, getPatient } from "@/lib/repositories/patients";
 import { requireDoctor } from "@/lib/session";
 import { buildSummary } from "@/lib/summary";
 import { ConsentGate } from "@/components/patients/ConsentGate";
-import { SelectPatientOnMount } from "@/components/patients/SelectPatientOnMount";
 import { SummaryPanel } from "@/components/summary/SummaryPanel";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 
@@ -48,7 +47,6 @@ export default async function SummaryPage({
 
   return (
     <>
-      <SelectPatientOnMount patientId={patient.id} />
       <PageHeader
         badge={copy.badge}
         badgeVariant="warning"

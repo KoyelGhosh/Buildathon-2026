@@ -127,6 +127,19 @@ export const doctorCreateSchema = z
   })
   .strict();
 
+export const hospitalDoctorCreateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    email: z
+      .string()
+      .trim()
+      .min(3)
+      .max(254)
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email."),
+    department: z.string().trim().min(1).max(120)
+  })
+  .strict();
+
 export const doctorPatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),

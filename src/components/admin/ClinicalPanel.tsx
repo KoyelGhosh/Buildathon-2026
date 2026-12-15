@@ -252,6 +252,7 @@ export function ClinicalPanel({
   } else if (mode === "allergies") {
     body = (
       <>
+        <div className="card-body">
         <form
           className="visit-form-grid"
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
@@ -283,6 +284,7 @@ export function ClinicalPanel({
             {busy("add-allergy") ? copy.allergies.addingButton : copy.allergies.addButton}
           </button>
         </form>
+        </div>
         {data.allergies.length === 0 ? (
           <EmptyState>
             <strong>{section.emptyTitle}</strong>
@@ -333,6 +335,7 @@ export function ClinicalPanel({
         {data.visits.length === 0 ? (
           <EmptyState>{copy.tests.noVisits}</EmptyState>
         ) : (
+          <div className="card-body">
           <form
             key={patientId}
             className="visit-form-grid"
@@ -383,6 +386,7 @@ export function ClinicalPanel({
               {busy("add-test") ? copy.tests.addingButton : copy.tests.addButton}
             </button>
           </form>
+          </div>
         )}
         {data.tests.length === 0 ? (
           <EmptyState>

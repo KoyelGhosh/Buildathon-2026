@@ -5,6 +5,11 @@
 -- src/data/config.json and is not seeded here.
 -- Safe to re-run: every row uses ON CONFLICT so seeded rows are updated
 -- in place and rows created later by the app are left untouched.
+-- Phase 4 note: seeded hospitals intentionally have no email/password_hash
+-- (they cannot log in; register a fresh hospital in the demo), and seeded
+-- patients have no email. To demo a seeded patient's Google login, set that
+-- patient's email to your Google account email first — the upserts below do
+-- not overwrite the email column, so re-seeding keeps it.
 -- Note: VIS-003 and VIS-004 are reconstructed visits. The former in-memory
 -- demo data referenced them from medicines and tests (MED-003, MED-004,
 -- MED-005, TST-003, TST-004) without defining them, so they are defined

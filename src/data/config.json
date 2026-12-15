@@ -25,6 +25,8 @@
     "sessionTitle": "Authenticated hospital context",
     "adminDashboardLabel": "Admin dashboard",
     "adminDashboardIndex": "05",
+    "manageDoctorsLabel": "Manage doctors",
+    "manageDoctorsIndex": "06",
     "items": [
       {
         "id": "overview",
@@ -48,15 +50,13 @@
         "id": "newVisit",
         "index": "03",
         "label": "New Visit",
-        "hrefTemplate": "/patients/{id}/visit",
-        "patientScoped": true
+        "href": "/visits/new"
       },
       {
         "id": "summary",
         "index": "04",
         "label": "30s Summary",
-        "hrefTemplate": "/patients/{id}/summary",
-        "patientScoped": true
+        "href": "/summaries"
       }
     ],
     "patientSelectLabel": "Select a patient first",
@@ -494,6 +494,12 @@
         }
       }
     },
+    "hospitalDoctors": {
+      "badge": "Hospital directory",
+      "titleBefore": "Manage ",
+      "titleEmphasis": "doctors",
+      "subtitle": "Doctors are names on patient records. Add, edit or remove the doctors who work at your hospital; they are picked when a visit is recorded."
+    },
     "patients": {
       "badge": "Directory & Consent Gate",
       "titleBefore": "Patients & ",
@@ -573,6 +579,15 @@
       "consentGateAction": "Manage consent in the patient directory",
       "visitHospitalLabel": "Hospital",
       "visitDoctorLabel": "Doctor"
+    },
+    "newVisitHub": {
+      "badge": "Structured Visit Capture",
+      "titleBefore": "Record New Visit",
+      "titleEmphasis": " : choose patient",
+      "subtitle": "Pick a patient with consent for your hospital, then complete the visit form.",
+      "patientLabel": "Patient",
+      "emptyTitle": "No consented patients yet",
+      "emptyBody": "Grant consent for a patient in the directory before recording a visit."
     },
     "newVisit": {
       "backToProfileLabel": "Back to patient profile",
@@ -683,6 +698,18 @@
       "consentGateTitle": "Consent required",
       "consentGateBody": "{hospital} does not have consent to add a visit for this patient.",
       "consentGateAction": "Manage consent in the patient directory"
+    },
+    "summaryHub": {
+      "badge": "30-Second Doctor Briefing",
+      "titleBefore": "30-Second Summary",
+      "titleEmphasis": " : choose patient",
+      "subtitle": "Pick a patient to open their 30-second summary. Summaries need consent for your hospital.",
+      "headers": ["Patient ID", "Name", "Consent", "Action"],
+      "consentedLabel": "Consented",
+      "notConsentedLabel": "No consent",
+      "openLabel": "Open summary",
+      "emptyTitle": "No patients found",
+      "emptyBody": "Add a patient from the directory first."
     },
     "summary": {
       "badge": "30-Second Doctor Briefing",

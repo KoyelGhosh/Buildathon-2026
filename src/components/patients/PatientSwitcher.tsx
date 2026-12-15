@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { selectPatient } from "@/lib/client/notify";
 
 export function PatientSwitcher({
   patients,
@@ -21,7 +20,6 @@ export function PatientSwitcher({
       aria-label={label}
       onChange={(event) => {
         const nextId = event.target.value;
-        selectPatient(nextId);
         router.push(`/patients/${nextId}`);
       }}
     >

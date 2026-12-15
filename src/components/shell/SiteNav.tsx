@@ -3,21 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { toast } from "react-toastify";
 import type { AppConfig } from "@/lib/config/types";
 import { Icon } from "@/components/ui/Icon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { visibleNavItems } from "@/lib/nav-items";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AdminLoginButton } from "@/components/auth/AdminLoginButton";
 
 type NavConfig = AppConfig["navigation"];
 type BrandConfig = AppConfig["brand"];
 type ThemeConfig = AppConfig["theme"];
-
-function patientHref(template: string, patientId: string | null): string {
-  return patientId ? template.replace("{id}", patientId) : "/patients";
-}
 
 export function SiteNav({
   nav,
@@ -27,8 +23,7 @@ export function SiteNav({
   isAdmin,
   adminLoginEnabled,
   signOutLabel,
-  signedOutToast,
-  selectPatientMessage
+  signedOutToast
 }: {
   nav: NavConfig;
   brand: BrandConfig;
@@ -38,15 +33,12 @@ export function SiteNav({
   adminLoginEnabled: boolean;
   signOutLabel: string;
   signedOutToast: string;
-  selectPatientMessage: string;
 }) {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
-  const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
 
   useEffect(() => {
     setExpanded(window.localStorage.getItem("carethread_sidebar_expanded") === "true");
-    setSelectedPatient(window.localStorage.getItem("carethread_patient"));
   }, [pathname]);
 
   useEffect(() => {
@@ -55,12 +47,8 @@ export function SiteNav({
   }, [expanded]);
 
   function isActive(item: NavConfig["items"][number]): boolean {
-    if (item.href) {
-      return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-    }
-    if (item.id === "newVisit") return pathname.endsWith("/visit");
-    if (item.id === "summary") return pathname.endsWith("/summary");
-    return false;
+    if (!item.href) return false;
+    return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   }
 
   return (
@@ -88,25 +76,25 @@ export function SiteNav({
         </div>
 
         <nav id="primaryNavRail" className="nav-rail" aria-label="Primary navigation">
-          {nav.items.map((item) => {
-            const scoped = Boolean(item.patientScoped && item.hrefTemplate);
-            const href = scoped
-              ? patientHref(item.hrefTemplate as string, selectedPatient)
-              : item.href ?? "/";
-            return (
-              <Link
-                key={item.id}
-                href={href}
-                className={`nav-item ${isActive(item) ? "active" : ""}`}
-                onClick={() => {
-                  if (scoped && !selectedPatient) toast.info(selectPatientMessage);
-                }}
-              >
-                <span className="nav-idx">{item.index}</span>
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+          {visibleNavItems(nav.items, Boolean(doctor)).map((item) => (
+            <Link
+              key={item.id}
+              href={item.href ?? "/"}
+              className={`nav-item ${isActive(item) ? "active" : ""}`}
+            >
+              <span className="nav-idx">{item.index}</span>
+              <span>{item.label}</span>
+            </Link>
+          ))}
+          {doctor ? (
+            <Link
+              href="/hospital/doctors"
+              className={`nav-item ${pathname.startsWith("/hospital/doctors") ? "active" : ""}`}
+            >
+              <span className="nav-idx">{nav.manageDoctorsIndex}</span>
+              <span>{nav.manageDoctorsLabel}</span>
+            </Link>
+          ) : null}
           {isAdmin ? (
             <Link
               href="/admin"

@@ -5,7 +5,6 @@ import { getPatient } from "@/lib/repositories/patients";
 import { getConsent } from "@/lib/repositories/patients";
 import { requireDoctor } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
-import { SelectPatientOnMount } from "@/components/patients/SelectPatientOnMount";
 import { VisitForm } from "@/components/visits/VisitForm";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 
@@ -35,7 +34,6 @@ export default async function NewVisitPage({
 
   return (
     <>
-      <SelectPatientOnMount patientId={patient.id} />
       <PageHeader
         badge={copy.badge}
         title={copy.titlePrefix}

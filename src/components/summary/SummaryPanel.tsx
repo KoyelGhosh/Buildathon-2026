@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import type { AppConfig, SummaryResult } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
-import { notifyError, selectPatient } from "@/lib/client/notify";
+import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import { AlertBox, Badge, Card, Terminal } from "@/components/ui/primitives";
 
@@ -154,7 +154,6 @@ export function SummaryPanel({
               <Link
                 href={`/patients/${patient.id}`}
                 className="btn btn-sm btn-outline"
-                onClick={() => selectPatient(patient.id)}
               >
                 {copy.profileLinkLabel}
               </Link>

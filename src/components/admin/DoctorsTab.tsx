@@ -18,12 +18,14 @@ export function DoctorsTab({
   doctors,
   hospitals,
   copy,
-  errors
+  errors,
+  hospitalScoped = false
 }: {
   doctors: Doctor[];
   hospitals: Hospital[];
   copy: AppConfig["pages"]["admin"]["doctors"];
   errors: ErrorCopy;
+  hospitalScoped?: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -40,12 +42,18 @@ export function DoctorsTab({
     event.preventDefault();
     setCreating(true);
     try {
-      const doctor = await api.createDoctor({
-        name: name.trim(),
-        email: email.trim(),
-        hospitalId,
-        department: department.trim()
-      });
+      const doctor = hospitalScoped
+        ? await api.createHospitalDoctor({
+            name: name.trim(),
+            email: email.trim(),
+            department: department.trim()
+          })
+        : await api.createDoctor({
+            name: name.trim(),
+            email: email.trim(),
+            hospitalId,
+            department: department.trim()
+          });
       toast.success(fill(copy.createdToast, { name: doctor.name }));
       setName("");
       setEmail("");
@@ -63,13 +71,19 @@ export function DoctorsTab({
     setBusyId(doctor.id);
     const form = new FormData(event.currentTarget);
     try {
-      const updated = await api.updateDoctor(doctor.id, {
-        name: String(form.get("name") ?? ""),
-        email: String(form.get("email") ?? ""),
-        hospitalId: String(form.get("hospitalId") ?? ""),
-        department: String(form.get("department") ?? ""),
-        role: String(form.get("role") ?? "doctor") as "doctor" | "admin"
-      });
+      const updated = hospitalScoped
+        ? await api.updateHospitalDoctor(doctor.id, {
+            name: String(form.get("name") ?? ""),
+            email: String(form.get("email") ?? ""),
+            department: String(form.get("department") ?? "")
+          })
+        : await api.updateDoctor(doctor.id, {
+            name: String(form.get("name") ?? ""),
+            email: String(form.get("email") ?? ""),
+            hospitalId: String(form.get("hospitalId") ?? ""),
+            department: String(form.get("department") ?? ""),
+            role: String(form.get("role") ?? "doctor") as "doctor" | "admin"
+          });
       toast.success(fill(copy.savedToast, { name: updated.name }));
       router.refresh();
     } catch (error) {
@@ -82,7 +96,11 @@ export function DoctorsTab({
   async function remove(doctor: Doctor) {
     setBusyId(doctor.id);
     try {
-      await api.deleteDoctor(doctor.id);
+      if (hospitalScoped) {
+        await api.deleteHospitalDoctor(doctor.id);
+      } else {
+        await api.deleteDoctor(doctor.id);
+      }
       toast.success(fill(copy.deletedToast, { name: doctor.name }));
       setConfirmDeleteId(null);
       router.refresh();
@@ -99,6 +117,7 @@ export function DoctorsTab({
         <div className="card-header">
           <h2 className="card-title">{copy.createTitle}</h2>
         </div>
+        <div className="card-body">
         <form onSubmit={create} className="visit-form-grid">
           <div className="form-group">
             <label className="label" htmlFor="new-doctor-name">{copy.nameLabel}</label>
@@ -124,6 +143,7 @@ export function DoctorsTab({
             {creating ? copy.creatingButton : copy.createButton}
           </button>
         </form>
+        </div>
       </Card>
 
       <Card scroll="zoom-in" className="section-gap">

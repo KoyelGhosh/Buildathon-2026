@@ -15,11 +15,3 @@ export function errorMessage(error: unknown, errors: ErrorCopy): string {
 export function notifyError(error: unknown, errors: ErrorCopy): void {
   toast.error(errorMessage(error, errors));
 }
-
-export function selectPatient(patientId: string): void {
-  try {
-    localStorage.setItem("carethread_patient", patientId);
-  } catch {
-    // Storage can be blocked; routes still work from the directory.
-  }
-}

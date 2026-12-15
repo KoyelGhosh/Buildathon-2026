@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
 import { ApiError, api } from "@/lib/api-client";
-import { notifyError, selectPatient } from "@/lib/client/notify";
+import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import {
   AlertBox,
@@ -172,7 +172,6 @@ export function VisitForm({
       toast.success(
         showTechNotes ? common.toasts.visitSaved : common.toasts.visitSavedPlain
       );
-      selectPatient(patient.id);
       router.push(`/patients/${patient.id}/summary`);
     } catch (error) {
       if (error instanceof ApiError && error.fields) setFieldErrors(error.fields);
@@ -281,8 +280,9 @@ export function VisitForm({
                 </button>
               }
             >
-              <input
+              <textarea
                 className="input"
+                rows={2}
                 value={form.reason}
                 placeholder={copy.fields.reason.placeholder}
                 onChange={(event) => update("reason", event.target.value)}
@@ -304,8 +304,9 @@ export function VisitForm({
               </button>
             }
           >
-            <input
+            <textarea
               className="input"
+              rows={2}
               value={form.diagnosis}
               placeholder={copy.fields.diagnosis.placeholder}
               onChange={(event) => update("diagnosis", event.target.value)}

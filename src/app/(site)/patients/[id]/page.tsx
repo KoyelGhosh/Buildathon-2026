@@ -16,7 +16,6 @@ import { requireDoctor } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { MedicationTable } from "@/components/patients/MedicationTable";
 import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
-import { SelectPatientOnMount } from "@/components/patients/SelectPatientOnMount";
 import { PatientSwitcher } from "@/components/patients/PatientSwitcher";
 import {
   AlertBox,
@@ -69,7 +68,6 @@ export default async function PatientDetailPage({
 
   return (
     <>
-      <SelectPatientOnMount patientId={patient.id} />
       <PageHeader
         badge={`${copy.badgePrefix}${patient.id}`}
         title={copy.titleTemplate.replace("{name}", patient.name)}

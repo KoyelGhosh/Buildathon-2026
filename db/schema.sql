@@ -8,11 +8,18 @@ CREATE TABLE IF NOT EXISTS hospitals (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   code TEXT NOT NULL UNIQUE,
-  approved BOOLEAN NOT NULL DEFAULT TRUE
+  approved BOOLEAN NOT NULL DEFAULT TRUE,
+  email TEXT UNIQUE,
+  password_hash TEXT
 );
 
 -- Phase 4 migration: existing databases get the approval flag (default TRUE).
 ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Phase 4 (patient/hospital accounts): hospital login credential. Nullable:
+-- seeded and pre-Phase-4 hospitals have no login until they register.
+ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS email TEXT UNIQUE;
+ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS password_hash TEXT;
 
 CREATE TABLE IF NOT EXISTS doctors (
   id TEXT PRIMARY KEY,
@@ -26,12 +33,19 @@ CREATE TABLE IF NOT EXISTS doctors (
 CREATE TABLE IF NOT EXISTS patients (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  age INTEGER NOT NULL CHECK (age >= 0),
-  sex TEXT NOT NULL,
+  age INTEGER CHECK (age >= 0),
+  sex TEXT,
   summary TEXT NOT NULL DEFAULT '',
   space TEXT NOT NULL UNIQUE,
+  email TEXT UNIQUE,
   created_at DATE NOT NULL
 );
+
+-- Phase 4 migration: Google-created patients start without age/sex and
+-- complete them on their profile page; email links the Google account.
+ALTER TABLE patients ALTER COLUMN age DROP NOT NULL;
+ALTER TABLE patients ALTER COLUMN sex DROP NOT NULL;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS email TEXT UNIQUE;
 
 CREATE TABLE IF NOT EXISTS consents (
   patient_id TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
@@ -80,4 +94,20 @@ CREATE TABLE IF NOT EXISTS tests (
   result TEXT NOT NULL DEFAULT '',
   hospital_id TEXT NOT NULL REFERENCES hospitals (id),
   status TEXT NOT NULL DEFAULT 'ordered'
+);
+
+-- Phase 4: patient-approved requests. kind=access grants consent on approval,
+-- kind=record stores a proposed visit payload that is executed (via the normal
+-- visit creation path) only when the patient approves it. Nothing in payload
+-- is a clinical record until status becomes approved.
+CREATE TABLE IF NOT EXISTS approval_requests (
+  id TEXT PRIMARY KEY,
+  patient_id TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+  hospital_id TEXT NOT NULL REFERENCES hospitals (id) ON DELETE CASCADE,
+  doctor_id TEXT REFERENCES doctors (id) ON DELETE SET NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('access', 'record')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  decided_at TIMESTAMPTZ
 );

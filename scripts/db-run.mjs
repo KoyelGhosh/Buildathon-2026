@@ -2,6 +2,9 @@
 // Usage:
 //   node scripts/db-run.mjs           schema.sql, initial.sql, seed.sql, then counts
 //   node scripts/db-run.mjs seed      seed.sql only, then counts
+//   node scripts/db-run.mjs reset     DESTRUCTIVE dev reset: reset.sql (drops all
+//                                     tables), then schema.sql, initial.sql,
+//                                     seed.sql, then counts
 //   node scripts/db-run.mjs --verify  counts only
 // The connection string comes from NEON_DATABASE_URL_UNPOOLED (direct
 // connection for setup) in .env.local and is never printed.
@@ -63,6 +66,12 @@ async function printCounts() {
 const args = process.argv.slice(2);
 try {
   if (args.includes("--verify")) {
+    await printCounts();
+  } else if (args.includes("reset")) {
+    await runFile("db/reset.sql");
+    await runFile("db/schema.sql");
+    await runFile("db/initial.sql");
+    await runFile("db/seed.sql");
     await printCounts();
   } else if (args.includes("seed")) {
     await runFile("db/seed.sql");

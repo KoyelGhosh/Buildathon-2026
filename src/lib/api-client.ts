@@ -181,6 +181,30 @@ export const api = {
       method: "DELETE"
     });
   },
+  createHospitalDoctor(input: {
+    name: string;
+    email: string;
+    department: string;
+  }): Promise<Doctor> {
+    return request("/api/hospital/doctors", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+  updateHospitalDoctor(
+    doctorId: string,
+    patch: { name?: string; email?: string; department?: string }
+  ): Promise<Doctor> {
+    return request(`/api/hospital/doctors/${encodeURIComponent(doctorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch)
+    });
+  },
+  deleteHospitalDoctor(doctorId: string): Promise<{ deleted: boolean }> {
+    return request(`/api/hospital/doctors/${encodeURIComponent(doctorId)}`, {
+      method: "DELETE"
+    });
+  },
   createPatient(input: {
     name: string;
     age: number;

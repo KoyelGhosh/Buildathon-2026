@@ -97,6 +97,7 @@ export function PatientsTab({
         <div className="card-header">
           <h2 className="card-title">{copy.createTitle}</h2>
         </div>
+        <div className="card-body">
         <form onSubmit={create} className="visit-form-grid">
           <div className="form-group">
             <label className="label" htmlFor="new-patient-name">{copy.nameLabel}</label>
@@ -116,12 +117,13 @@ export function PatientsTab({
           </div>
           <div className="form-group">
             <label className="label" htmlFor="new-patient-summary">{copy.summaryLabel}</label>
-            <input className="input" id="new-patient-summary" value={summary} onChange={(e) => setSummary(e.target.value)} />
+            <textarea className="input" id="new-patient-summary" rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-primary" disabled={creating}>
             {creating ? copy.creatingButton : copy.createButton}
           </button>
         </form>
+        </div>
       </Card>
 
       <Card scroll="zoom-in" className="section-gap">
@@ -159,7 +161,7 @@ export function PatientsTab({
                           <input className="input" name="name" defaultValue={patient.name} aria-label={copy.nameLabel} disabled={busy} />
                           <input className="input" name="age" type="number" min={0} max={150} defaultValue={patient.age} aria-label={copy.ageLabel} disabled={busy} style={{ width: "5rem" }} />
                           <input className="input" name="sex" defaultValue={patient.sex} aria-label={copy.sexLabel} disabled={busy} style={{ width: "7rem" }} />
-                          <input className="input" name="summary" defaultValue={patient.summary} aria-label={copy.summaryLabel} disabled={busy} />
+                          <textarea className="input" name="summary" rows={2} defaultValue={patient.summary} aria-label={copy.summaryLabel} disabled={busy} />
                           <span style={{ fontSize: "0.875rem", color: "var(--ink-secondary)" }}>{patient.createdAt}</span>
                           <button type="submit" className="btn btn-sm btn-outline" disabled={busy}>
                             {busy && !confirming ? copy.savingButton : copy.saveButton}

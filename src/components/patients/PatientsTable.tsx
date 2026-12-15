@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import type { AppConfig, Patient } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
-import { notifyError, selectPatient } from "@/lib/client/notify";
+import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import { Badge, Card, EmptyState, Switch } from "@/components/ui/primitives";
 
@@ -44,7 +44,6 @@ export function PatientsTable({
   }, [patients, query]);
 
   function openPatient(patient: Row) {
-    selectPatient(patient.id);
     router.push(`/patients/${patient.id}`);
   }
 
@@ -158,14 +157,12 @@ export function PatientsTable({
                       <Link
                         href={`/patients/${patient.id}`}
                         className="btn btn-sm btn-outline"
-                        onClick={() => selectPatient(patient.id)}
                       >
                         {copy.actions.history}
                       </Link>
                       <Link
                         href={`/patients/${patient.id}/summary`}
                         className="btn btn-sm btn-primary"
-                        onClick={() => selectPatient(patient.id)}
                       >
                         {copy.actions.summary}
                       </Link>
