@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   apiError,
   readJsonBody,
-  requireApiDoctor,
+  requireApiHospital,
   withApi,
   zodFields
 } from "@/lib/api-helpers";
@@ -16,15 +16,15 @@ import { hospitalDoctorCreateSchema } from "@/lib/validation";
 // Hospital-scoped doctor directory (doctors are names on records, not logins).
 // The hospital is always the session doctor's hospital.
 export const GET = withApi("/api/hospital/doctors", async (_request, _context, log) => {
-  const result = await requireApiDoctor(log);
+  const result = await requireApiHospital(log);
   if (result.error) return result.error;
   return NextResponse.json({
-    doctors: await getDoctorsByHospital(result.doctor.hospitalId)
+    doctors: await getDoctorsByHospital(result.hospital.hospitalId)
   });
 });
 
 export const POST = withApi("/api/hospital/doctors", async (request, _context, log) => {
-  const result = await requireApiDoctor(log);
+  const result = await requireApiHospital(log);
   if (result.error) return result.error;
 
   const body = await readJsonBody(request);
@@ -41,7 +41,7 @@ export const POST = withApi("/api/hospital/doctors", async (request, _context, l
   const doctor = await createDoctor({
     name: parsed.data.name,
     email: parsed.data.email,
-    hospitalId: result.doctor.hospitalId,
+    hospitalId: result.hospital.hospitalId,
     department: parsed.data.department,
     role: "doctor"
   });

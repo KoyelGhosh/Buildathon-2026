@@ -3,7 +3,7 @@ import {
   apiError,
   parseIdParam,
   readJsonBody,
-  requireApiDoctor,
+  requireApiHospital,
   withApi,
   zodFields
 } from "@/lib/api-helpers";
@@ -24,14 +24,14 @@ async function loadOwnDoctor(id: string, hospitalId: string) {
 export const PATCH = withApi<{ id: string }>(
   "/api/hospital/doctors/[id]",
   async (request, context, log) => {
-    const result = await requireApiDoctor(log);
+    const result = await requireApiHospital(log);
     if (result.error) return result.error;
 
     const raw = await context.params;
     const parsedId = parseIdParam(raw.id);
     if (parsedId.error) return parsedId.error;
 
-    if (!(await loadOwnDoctor(parsedId.id, result.doctor.hospitalId))) {
+    if (!(await loadOwnDoctor(parsedId.id, result.hospital.hospitalId))) {
       return apiError("NOT_FOUND", 404);
     }
 
@@ -64,18 +64,18 @@ export const PATCH = withApi<{ id: string }>(
 export const DELETE = withApi<{ id: string }>(
   "/api/hospital/doctors/[id]",
   async (_request, context, log) => {
-    const result = await requireApiDoctor(log);
+    const result = await requireApiHospital(log);
     if (result.error) return result.error;
 
     const raw = await context.params;
     const parsedId = parseIdParam(raw.id);
     if (parsedId.error) return parsedId.error;
 
-    if (!(await loadOwnDoctor(parsedId.id, result.doctor.hospitalId))) {
+    if (!(await loadOwnDoctor(parsedId.id, result.hospital.hospitalId))) {
       return apiError("NOT_FOUND", 404);
     }
 
-    if (parsedId.id === result.doctor.id) {
+    if (parsedId.id === result.hospital.doctorId) {
       return apiError("CONFLICT", 409, {
         form: "Cannot delete the doctor this session is signed in as."
       });
