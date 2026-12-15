@@ -6,7 +6,6 @@ import type {
   SummaryResult
 } from "@/lib/config/types";
 import { computeAlerts } from "@/lib/alerts";
-import { getHospitalName } from "@/lib/repositories/doctors";
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -24,7 +23,8 @@ function activeMedicines(records: PatientRecordSet): Medicine[] {
 
 export function buildSummary(
   records: PatientRecordSet,
-  reason: string
+  reason: string,
+  hospitalNames: Record<string, string>
 ): SummaryResult {
   const config = getConfig();
   const memory = config.memory.briefing;
@@ -35,14 +35,14 @@ export function buildSummary(
     fill(memory.allergyTemplate, {
       name: allergy.name,
       date: allergy.recordedAt,
-      hospital: getHospitalName(allergy.hospitalId)
+      hospital: hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
     })
   );
 
   const episodeLines = records.visits.slice(0, episodeLimit).map((visit) =>
     fill(memory.episodeTemplate, {
       date: visit.date,
-      hospital: getHospitalName(visit.hospitalId),
+      hospital: hospitalNames[visit.hospitalId] ?? visit.hospitalId,
       reason: visit.reason,
       diagnosis: visit.diagnosis
     })
@@ -60,7 +60,7 @@ export function buildSummary(
     fill(memory.diagnosticTemplate, {
       name: test.name,
       date: test.date,
-      hospital: getHospitalName(test.hospitalId),
+      hospital: hospitalNames[test.hospitalId] ?? test.hospitalId,
       result: test.result
     })
   );
@@ -93,7 +93,7 @@ export function buildSummary(
           (allergy) => allergy.recordedAt <= latestVisit.date
         ),
         priorTests
-      })
+      }, hospitalNames)
     : [];
 
   const words = briefing.reduce((count, line) => count + line.text.split(/\s+/).length, 0);

@@ -1,6 +1,5 @@
 import { getConfig } from "@/lib/config/load";
 import type { Alert, Allergy, DiagnosticTest } from "@/lib/config/types";
-import { getHospitalName } from "@/lib/repositories/doctors";
 
 export type AlertInput = {
   date: string;
@@ -27,7 +26,10 @@ function fill(template: string, values: Record<string, string | number>): string
   );
 }
 
-export function computeAlerts(input: AlertInput): Alert[] {
+export function computeAlerts(
+  input: AlertInput,
+  hospitalNames: Record<string, string>
+): Alert[] {
   const config = getConfig();
   const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
   const alerts: Alert[] = [];
@@ -55,7 +57,7 @@ export function computeAlerts(input: AlertInput): Alert[] {
           medicine: rawName,
           allergy: allergy.name,
           date: allergy.recordedAt,
-          hospital: getHospitalName(allergy.hospitalId)
+          hospital: hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
         })
       });
     }
@@ -81,7 +83,7 @@ export function computeAlerts(input: AlertInput): Alert[] {
         test: prior.name,
         days,
         date: prior.date,
-        hospital: getHospitalName(prior.hospitalId),
+        hospital: hospitalNames[prior.hospitalId] ?? prior.hospitalId,
         result: prior.result || config.alerts.unknownResult
       })
     });

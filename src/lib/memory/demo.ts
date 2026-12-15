@@ -1,6 +1,5 @@
 import { getConfig } from "@/lib/config/load";
 import type { PatientRecordSet } from "@/lib/config/types";
-import { getHospitalName } from "@/lib/repositories/doctors";
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -10,8 +9,10 @@ function fill(template: string, values: Record<string, string | number>): string
 
 export function answerMemory(
   question: string,
-  records: PatientRecordSet
+  records: PatientRecordSet,
+  hospitalNames: Record<string, string>
 ): { answer: string; source: string } {
+  const hospitalName = (id: string) => hospitalNames[id] ?? id;
   const config = getConfig();
   const ask = config.memory.ask;
   const separator = ask.listSeparator;
@@ -22,7 +23,7 @@ export function answerMemory(
 
   const allergies = records.allergies
     .map((allergy) =>
-      `${allergy.name} (${allergy.severity}, ${allergy.recordedAt}, ${getHospitalName(allergy.hospitalId)})`
+      `${allergy.name} (${allergy.severity}, ${allergy.recordedAt}, ${hospitalName(allergy.hospitalId)})`
     )
     .join(separator);
 
@@ -34,14 +35,14 @@ export function answerMemory(
   const tests = records.tests
     .map(
       (test) =>
-        `${test.name} on ${test.date} at ${getHospitalName(test.hospitalId)} (result: ${test.result})`
+        `${test.name} on ${test.date} at ${hospitalName(test.hospitalId)} (result: ${test.result})`
     )
     .join(separator);
 
   const visitLines = records.visits.map((visit) =>
     fill(ask.visitSummaryTemplate, {
       date: visit.date,
-      hospital: getHospitalName(visit.hospitalId),
+      hospital: hospitalName(visit.hospitalId),
       reason: visit.reason,
       diagnosis: visit.diagnosis
     })
