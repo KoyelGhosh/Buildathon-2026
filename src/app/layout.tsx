@@ -42,7 +42,7 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
     title: {
-      default: `${config.meta.appName} — ${config.brand.tagline}`,
+      default: `${config.meta.appName} : ${config.brand.tagline}`,
       template: config.meta.titleTemplate
     },
     description: config.meta.description,
@@ -99,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${sans.variable} ${serif.variable} ${mono.variable}`}
       suppressHydrationWarning
     >

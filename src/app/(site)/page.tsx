@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { getConfig } from "@/lib/config/load";
+import { getConfig, getDemoData } from "@/lib/config/load";
 import { getPatients } from "@/lib/repositories/patients";
 import { AlertBox, Badge, Card } from "@/components/ui/primitives";
 
 export default function OverviewPage() {
   const config = getConfig();
+  const demo = getDemoData();
   const overview = config.pages.overview;
   const patients = getPatients();
   const telemetry = overview.telemetry;
   const featured = patients.find((patient) => patient.id === telemetry.patientId) ?? patients[0];
-  const featuredAllergy = config.allergies.find(
+  const featuredAllergy = demo.allergies.find(
     (allergy) => allergy.patientId === featured?.id
   );
-  const featuredTest = config.tests
+  const featuredTest = demo.tests
     .filter((test) => test.patientId === featured?.id && test.status === "completed")
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 

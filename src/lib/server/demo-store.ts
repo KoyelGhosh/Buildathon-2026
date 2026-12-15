@@ -1,5 +1,5 @@
 import "server-only";
-import { getConfig } from "@/lib/config/load";
+import { getDemoData } from "@/lib/config/load";
 import type { Allergy, Consent, DiagnosticTest, Medicine, Visit } from "@/lib/config/types";
 
 export type DemoStore = {
@@ -13,13 +13,13 @@ export type DemoStore = {
 type GlobalStore = typeof globalThis & { __carethreadDemoStore?: DemoStore };
 
 function seed(): DemoStore {
-  const config = getConfig();
+  const demo = getDemoData();
   return structuredClone({
-    consents: config.consents,
-    visits: config.visits,
-    medicines: config.medicines,
-    allergies: config.allergies,
-    tests: config.tests
+    consents: demo.consents,
+    visits: demo.visits,
+    medicines: demo.medicines,
+    allergies: demo.allergies,
+    tests: demo.tests
   }) as DemoStore;
 }
 

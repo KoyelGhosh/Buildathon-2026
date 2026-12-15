@@ -224,6 +224,7 @@ body.sidebar-expanded .sidebar-top {
    readers), leaving the brand seal and nav numbers centred in the rail. */
 body:not(.sidebar-expanded) .brand-meta,
 body:not(.sidebar-expanded) .nav-item span:last-child,
+body:not(.sidebar-expanded) .admin-nav-btn span,
 body:not(.sidebar-expanded) #sessionHospitalLabel,
 body:not(.sidebar-expanded) #themeLabel {
   position: absolute;
@@ -420,6 +421,12 @@ body:not(.sidebar-expanded) #themeToggle {
   border-color: var(--accent-cobalt);
   color: var(--accent-cobalt);
   transform: translateY(-1px);
+}
+
+.admin-nav-btn {
+  height: 2.15rem;
+  padding: 0 0.65rem;
+  font-size: 0.75rem;
 }
 
 /* On small screens the collapsed rail always stays visible; expanding

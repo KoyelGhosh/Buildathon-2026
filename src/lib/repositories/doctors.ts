@@ -1,13 +1,13 @@
 import "server-only";
-import { getConfig } from "@/lib/config/load";
+import { getDemoData } from "@/lib/config/load";
 import type { Doctor, DoctorWithHospital, Hospital } from "@/lib/config/types";
 
 export function getHospitals(): Hospital[] {
-  return getConfig().hospitals;
+  return getDemoData().hospitals;
 }
 
 export function getHospitalById(id: string): Hospital | null {
-  return getConfig().hospitals.find((hospital) => hospital.id === id) ?? null;
+  return getDemoData().hospitals.find((hospital) => hospital.id === id) ?? null;
 }
 
 export function getHospitalName(id: string): string {
@@ -15,16 +15,16 @@ export function getHospitalName(id: string): string {
 }
 
 export function getDoctors(): Doctor[] {
-  return getConfig().doctors;
+  return getDemoData().doctors;
 }
 
 export function getDoctorById(id: string): Doctor | null {
-  return getConfig().doctors.find((doctor) => doctor.id === id) ?? null;
+  return getDemoData().doctors.find((doctor) => doctor.id === id) ?? null;
 }
 
 export function getDoctorByEmail(email: string): Doctor | null {
   const needle = email.trim().toLowerCase();
-  return getConfig().doctors.find((doctor) => doctor.email.toLowerCase() === needle) ?? null;
+  return getDemoData().doctors.find((doctor) => doctor.email.toLowerCase() === needle) ?? null;
 }
 
 export function withHospital(doctor: Doctor): DoctorWithHospital | null {

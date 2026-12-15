@@ -18,3 +18,11 @@
 .login-brand .brand-name {
   font-size: 1.25rem;
 }
+.admin-login-card {
+  width: min(24rem, 100%);
+}
+.admin-login-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}

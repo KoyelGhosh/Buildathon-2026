@@ -1,16 +1,16 @@
 import "server-only";
-import { getConfig } from "@/lib/config/load";
+import { getDemoData } from "@/lib/config/load";
 import type { Patient } from "@/lib/config/types";
 import { getStore } from "@/lib/server/demo-store";
 
 export type PatientListItem = Patient & { consent: boolean };
 
 export function getPatients(): Patient[] {
-  return getConfig().patients;
+  return getDemoData().patients;
 }
 
 export function getPatient(id: string): Patient | null {
-  return getConfig().patients.find((patient) => patient.id === id) ?? null;
+  return getDemoData().patients.find((patient) => patient.id === id) ?? null;
 }
 
 export function getConsent(patientId: string, hospitalId: string): boolean {

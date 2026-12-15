@@ -73,7 +73,7 @@ const testSchema = z.object({
   status: z.string().min(1)
 });
 
-export const configSchema = z.object({
+export const siteConfigSchema = z.object({
   meta: z.object({
     appName: z.string().min(1),
     titleTemplate: z.string().min(1),
@@ -118,14 +118,6 @@ export const configSchema = z.object({
   }),
   common: z.record(z.string(), z.unknown()),
   pages: z.record(z.string(), z.unknown()),
-  hospitals: z.array(hospitalSchema).min(1),
-  doctors: z.array(doctorSchema),
-  patients: z.array(patientSchema),
-  consents: z.array(consentSchema),
-  visits: z.array(visitSchema),
-  medicines: z.array(medicineSchema),
-  allergies: z.array(allergySchema),
-  tests: z.array(testSchema),
   memory: z.record(z.string(), z.unknown()),
   alerts: z.object({
     repeatTestWindowDays: z.number().int().positive(),
@@ -143,3 +135,17 @@ export const configSchema = z.object({
     demoAuth: z.boolean()
   })
 });
+
+export const demoDataSchema = z.object({
+  hospitals: z.array(hospitalSchema).min(1),
+  doctors: z.array(doctorSchema),
+  patients: z.array(patientSchema),
+  consents: z.array(consentSchema),
+  visits: z.array(visitSchema),
+  medicines: z.array(medicineSchema),
+  allergies: z.array(allergySchema),
+  tests: z.array(testSchema)
+});
+
+/** Backwards-compatible alias for older imports; prefer the split schemas. */
+export const configSchema = siteConfigSchema;

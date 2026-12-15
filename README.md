@@ -8,9 +8,9 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phase 1, the frontend migration, is complete and verified. The app is fully dynamic: page copy and seeded clinical data come from `src/data/demo_data_config.json` through a typed repository layer.
+Phase 1, the frontend migration, is complete and verified. Static site content lives in `src/data/config.json`; seeded clinical demo entities temporarily live in `src/data/demo_data_config.json` behind a typed repository layer.
 
-PostgreSQL/Neon and Geniffy are **not connected yet**. Repositories currently use an in-memory demo store, so changes reset when the dev server restarts. Database, API hardening and Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
+PostgreSQL/Neon and Geniffy are **not connected yet**. Phase 2 database migration is owned by the teammate: she will create/run the Neon SQL and replace the demo store. Until then, repositories use an in-memory demo store, so changes reset when the dev server restarts. Database, API hardening and Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
 
 ## The problem
 
@@ -53,11 +53,11 @@ CareThread records every visit and turns the history into a summary the next doc
 | Framework | Next.js 16 App Router |
 | Language | TypeScript, strict |
 | UI | Plain CSS ported from the reference design, inline SVG icons, no Tailwind |
-| Auth | Auth.js v5 with Google OAuth and a dev-only demo provider |
+| Auth | Auth.js v5 with Google OAuth, a dev-only demo provider, and a dev-only hashed admin sign-in |
 | Validation | Zod 4 |
 | Feedback | react-toastify |
-| Data now | JSON seed + typed in-memory demo store |
-| Data next | Neon PostgreSQL + Drizzle ORM (planned) |
+| Data now | Static JSON config + dynamic demo JSON seed + typed in-memory demo store |
+| Data next | Neon PostgreSQL and Neon-backed repositories (teammate-owned Phase 2) |
 | Memory next | Geniffy (planned) |
 
 ## How it works
@@ -102,6 +102,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 For local development without Google credentials, set `DEMO_AUTH_ENABLED=true` in `.env.local`. The demo provider is ignored in production.
 
+For local development only, a tiny **Admin** button in the nav opens a popup admin sign-in when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` are set in `.env.local`. Keep the real password only in `.env.local`, never commit it, and never enable admin sign-in in production. `ADMIN_PASSWORD` may be a plain dev password or a `scrypt$...` hash. Admin sign-in does not bypass patient consent.
+
 ### Google OAuth
 
 1. Create an OAuth client in Google Cloud Console.
@@ -121,6 +123,9 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 | `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `AUTH_GOOGLE_REDIRECT_URI` | Reference callback URL that must match Google Cloud; Auth.js derives the callback from `AUTH_URL` |
 | `DEMO_AUTH_ENABLED` | Enables the dev-only demo provider when not in production |
+| `ADMIN_LOGIN_ENABLED` | Enables the dev-only admin sign-in when not in production |
+| `ADMIN_USERNAME` | Development admin username; local `.env.local` only |
+| `ADMIN_PASSWORD` | Development admin password or `scrypt$...` hash; `.env.local` only, never production |
 | `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used in Phase 2 |
 | `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string for migrations |
 | `GENIFFY_API_KEY` | Geniffy server-side key, used in Phase 5 |
@@ -142,7 +147,8 @@ There is no automated test suite in this phase, by request. Changes are verified
 ```
 src/app/                   pages, layouts and API route handlers
 src/components/            shell, auth, patients, visits, summary and UI primitives
-src/data/demo_data_config.json   all page copy and seeded clinical data
+src/data/config.json       static site content/configuration
+src/data/demo_data_config.json   temporary dynamic demo entities, deleted after DB wiring
 src/lib/config/            zod schema, types and config loader
 src/lib/repositories/      swappable doctor, patient and clinical data access
 src/lib/server/            in-memory demo store

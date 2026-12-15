@@ -1,14 +1,20 @@
-import type raw from "@/data/demo_data_config.json";
+import type siteRaw from "@/data/config.json";
+import type demoRaw from "@/data/demo_data_config.json";
 
-export type AppConfig = typeof raw;
-export type Hospital = AppConfig["hospitals"][number];
-export type Doctor = AppConfig["doctors"][number];
-export type Patient = AppConfig["patients"][number];
-export type Consent = AppConfig["consents"][number];
-export type Visit = AppConfig["visits"][number];
-export type Medicine = AppConfig["medicines"][number];
-export type Allergy = AppConfig["allergies"][number];
-export type DiagnosticTest = AppConfig["tests"][number];
+/** Static site content/configuration. This stays in JSON after the DB migration. */
+export type AppConfig = typeof siteRaw;
+
+/** Temporary DB-backed demo data. This file is removed once repositories use Neon. */
+export type DemoData = typeof demoRaw;
+
+export type Hospital = DemoData["hospitals"][number];
+export type Doctor = DemoData["doctors"][number];
+export type Patient = DemoData["patients"][number];
+export type Consent = DemoData["consents"][number];
+export type Visit = DemoData["visits"][number];
+export type Medicine = DemoData["medicines"][number];
+export type Allergy = DemoData["allergies"][number];
+export type DiagnosticTest = DemoData["tests"][number];
 export type MedicineStatus = "active" | "stopped";
 
 export type DoctorWithHospital = Doctor & { hospital: Hospital };

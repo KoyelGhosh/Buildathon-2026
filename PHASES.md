@@ -3,7 +3,7 @@
 ## Phase 1: Frontend migration (DONE, verified 15 Dec 2026)
 - Next.js 16 App Router, TypeScript strict.
 - Reference design ported to modular CSS in `src/styles/`.
-- All page copy and demo data in `src/data/demo_data_config.json`.
+- Page copy in `src/data/config.json`; seeded demo entities temporarily in `src/data/demo_data_config.json`.
 - Typed repository layer backed by an in-memory demo store.
 - API route handlers, zod validation and a typed API client.
 - Google OAuth via Auth.js plus a development-only demo sign-in.
@@ -11,11 +11,15 @@
 - Toastify feedback, theme toggle and responsive layout.
 - Verified with `npm run typecheck`, `npm run lint`, `npm run build` and manual checks of sign-in, consent, check, summary, memory, medicine correction and visit creation.
 
-## Phase 2: Database setup
-- Create a Neon database and set `NEON_DATABASE_URL` / `NEON_DATABASE_URL_UNPOOLED`.
-- Add Drizzle schema for hospitals, doctors, patients, consents, visits, medicines, allergies and tests.
-- Add migrations and a seed script from `src/data/demo_data_config.json`.
+## Phase 2: Database setup (in progress)
+Done so far:
+- Split static site content into `src/data/config.json`; `src/data/demo_data_config.json` now holds only temporary dynamic demo entities for the migration owner.
+- Added a development-only admin sign-in (tiny nav button + popup) gated by `ADMIN_LOGIN_ENABLED`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD`; it is disabled in production.
+Next (teammate-owned):
+- Create and run the Neon SQL schema/index/seed files, then verify row counts.
+- Use `NEON_DATABASE_URL` / `NEON_DATABASE_URL_UNPOOLED` from `.env.local` (never commit real values).
 - Replace the in-memory store with Neon-backed repositories.
+- Delete `src/data/demo_data_config.json` only after repositories no longer read it.
 
 ## Phase 3: API hardening
 - Harden every route handler against the database.

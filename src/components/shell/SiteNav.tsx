@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { AdminLoginButton } from "@/components/auth/AdminLoginButton";
 
 type NavConfig = AppConfig["navigation"];
 type BrandConfig = AppConfig["brand"];
@@ -23,6 +24,7 @@ export function SiteNav({
   brand,
   theme,
   doctor,
+  adminLoginEnabled,
   signOutLabel,
   signedOutToast,
   selectPatientMessage
@@ -31,6 +33,7 @@ export function SiteNav({
   brand: BrandConfig;
   theme: ThemeConfig;
   doctor: { name: string; hospitalName: string } | null;
+  adminLoginEnabled: boolean;
   signOutLabel: string;
   signedOutToast: string;
   selectPatientMessage: string;
@@ -118,6 +121,7 @@ export function SiteNav({
             toggleLightAria={theme.toggleLightAria}
             toggleDarkAria={theme.toggleDarkAria}
           />
+          {adminLoginEnabled && !doctor ? <AdminLoginButton copy={nav} /> : null}
           {doctor ? <SignOutButton label={signOutLabel} toastMessage={signedOutToast} /> : null}
         </div>
       </header>

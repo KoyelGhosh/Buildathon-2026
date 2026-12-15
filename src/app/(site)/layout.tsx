@@ -3,6 +3,7 @@ import { getSessionDoctor } from "@/lib/session";
 import { SiteNav } from "@/components/shell/SiteNav";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { Motion } from "@/components/ui/Motion";
+import { adminLoginEnabled } from "@/lib/server/admin-auth";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             ? { name: doctor.name, hospitalName: doctor.hospital.name }
             : null
         }
+        adminLoginEnabled={adminLoginEnabled}
         signOutLabel={config.common.signOut}
         signedOutToast={config.common.toasts.signedOut}
         selectPatientMessage={config.common.toasts.selectPatient}
