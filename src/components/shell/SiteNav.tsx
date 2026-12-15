@@ -24,6 +24,7 @@ export function SiteNav({
   brand,
   theme,
   doctor,
+  isAdmin,
   adminLoginEnabled,
   signOutLabel,
   signedOutToast,
@@ -33,6 +34,7 @@ export function SiteNav({
   brand: BrandConfig;
   theme: ThemeConfig;
   doctor: { name: string; hospitalName: string } | null;
+  isAdmin: boolean;
   adminLoginEnabled: boolean;
   signOutLabel: string;
   signedOutToast: string;
@@ -106,6 +108,15 @@ export function SiteNav({
               </Link>
             );
           })}
+          {isAdmin ? (
+            <Link
+              href="/admin"
+              className={`nav-item ${pathname.startsWith("/admin") ? "active" : ""}`}
+            >
+              <span className="nav-idx">{nav.adminDashboardIndex}</span>
+              <span>{nav.adminDashboardLabel}</span>
+            </Link>
+          ) : null}
         </nav>
 
         <div className="nav-controls">

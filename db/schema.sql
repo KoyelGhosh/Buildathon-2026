@@ -7,8 +7,12 @@
 CREATE TABLE IF NOT EXISTS hospitals (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  code TEXT NOT NULL UNIQUE
+  code TEXT NOT NULL UNIQUE,
+  approved BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+-- Phase 4 migration: existing databases get the approval flag (default TRUE).
+ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE IF NOT EXISTS doctors (
   id TEXT PRIMARY KEY,

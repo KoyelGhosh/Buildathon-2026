@@ -70,8 +70,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
-        if (!user.email || !(await getDoctorByEmail(user.email))) {
-          return "/login?error=not-provisioned";
+        if (!user.email) return "/login?error=not-provisioned";
+        try {
+          await ensureDoctorForGoogleLogin({ email: user.email, name: user.name });
+        } catch {
+          return "/login?error=default";
         }
       }
       return true;

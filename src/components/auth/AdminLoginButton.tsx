@@ -66,7 +66,7 @@ export function AdminLoginButton({ copy }: { copy: AdminCopy }) {
                       return;
                     }
                     setOpen(false);
-                    router.push("/patients");
+                    router.push("/admin");
                     router.refresh();
                   }}
                 >

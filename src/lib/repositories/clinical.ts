@@ -325,3 +325,134 @@ export async function deletePatientHistory(patientId: string): Promise<void> {
     sql`DELETE FROM visits WHERE patient_id = ${patientId}`
   ]);
 }
+
+export async function getVisitById(id: string): Promise<Visit | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${VISIT_COLUMNS} FROM visits WHERE id = $1`,
+    [id]
+  )) as VisitRow[];
+  return rows[0] ? toVisit(rows[0]) : null;
+}
+
+export async function getAllergyById(id: string): Promise<Allergy | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${ALLERGY_COLUMNS} FROM allergies WHERE id = $1`,
+    [id]
+  )) as AllergyRow[];
+  return rows[0] ? toAllergy(rows[0]) : null;
+}
+
+export async function getTestById(id: string): Promise<DiagnosticTest | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${TEST_COLUMNS} FROM tests WHERE id = $1`,
+    [id]
+  )) as TestRow[];
+  return rows[0] ? toTest(rows[0]) : null;
+}
+
+export async function countVisitsByDoctor(doctorId: string): Promise<number> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT COUNT(*)::int AS total FROM visits WHERE doctor_id = ${doctorId}
+  `) as { total: number }[];
+  return Number(rows[0]?.total ?? 0);
+}
+
+/** Deletes the visit; its medicines and tests cascade away (FK ON DELETE CASCADE). */
+export async function deleteVisit(id: string): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    DELETE FROM visits WHERE id = ${id} RETURNING id
+  `) as { id: string }[];
+  return rows.length > 0;
+}
+
+export async function deleteMedicine(id: string): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    DELETE FROM medicines WHERE id = ${id} RETURNING id
+  `) as { id: string }[];
+  return rows.length > 0;
+}
+
+export async function addAllergy(input: {
+  patientId: string;
+  hospitalId: string;
+  name: string;
+  severity: string;
+  recordedAt: string;
+}): Promise<Allergy> {
+  const sql = getSql();
+  const rows = (await sql`
+    INSERT INTO allergies (id, patient_id, name, severity, recorded_at, hospital_id)
+    VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${input.name.trim()}, ${input.severity.trim()}, ${input.recordedAt}, ${input.hospitalId})
+    RETURNING ${sql.unsafe(ALLERGY_COLUMNS)}
+  `) as AllergyRow[];
+  return toAllergy(rows[0]);
+}
+
+export async function deleteAllergy(id: string): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    DELETE FROM allergies WHERE id = ${id} RETURNING id
+  `) as { id: string }[];
+  return rows.length > 0;
+}
+
+export async function addTest(input: {
+  patientId: string;
+  hospitalId: string;
+  visitId: string;
+  name: string;
+  date: string;
+  result: string;
+  status: string;
+}): Promise<DiagnosticTest> {
+  const sql = getSql();
+  const rows = (await sql`
+    INSERT INTO tests (id, patient_id, visit_id, name, date, result, hospital_id, status)
+    VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${input.visitId}, ${input.name.trim()}, ${input.date}, ${input.result.trim()}, ${input.hospitalId}, ${input.status})
+    RETURNING ${sql.unsafe(TEST_COLUMNS)}
+  `) as TestRow[];
+  return toTest(rows[0]);
+}
+
+export async function updateTest(
+  id: string,
+  patch: { name?: string; date?: string; result?: string; status?: string }
+): Promise<DiagnosticTest | null> {
+  const sql = getSql();
+  const sets: string[] = [];
+  const values: unknown[] = [];
+  const fields: [string | undefined, string][] = [
+    [patch.name, "name"],
+    [patch.date, "date"],
+    [patch.result, "result"],
+    [patch.status, "status"]
+  ];
+  for (const [value, column] of fields) {
+    if (value !== undefined) {
+      values.push(column === "date" || column === "status" ? value : value.trim());
+      sets.push(`${column} = $${values.length}`);
+    }
+  }
+  if (sets.length === 0) return getTestById(id);
+  values.push(id);
+  const rows = (await sql.query(
+    `UPDATE tests SET ${sets.join(", ")} WHERE id = $${values.length}
+     RETURNING ${TEST_COLUMNS}`,
+    values
+  )) as TestRow[];
+  return rows[0] ? toTest(rows[0]) : null;
+}
+
+export async function deleteTest(id: string): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    DELETE FROM tests WHERE id = ${id} RETURNING id
+  `) as { id: string }[];
+  return rows.length > 0;
+}

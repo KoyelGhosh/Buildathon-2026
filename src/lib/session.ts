@@ -12,9 +12,17 @@ export async function getSessionDoctor(): Promise<DoctorWithHospital | null> {
   return getDoctorWithHospitalByEmail(email);
 }
 
+export async function isSessionAdmin(): Promise<boolean> {
+  const session = await auth();
+  return session?.user?.role === "admin";
+}
+
 export async function requireDoctor(): Promise<DoctorWithHospital> {
   const doctor = await getSessionDoctor();
   if (!doctor) redirect("/login");
+  // Admin sessions act through an impersonated doctor; never lock them out
+  // behind the approval gate for that doctor's hospital.
+  if (!doctor.hospital.approved && !(await isSessionAdmin())) redirect("/pending");
   return doctor;
 }
 

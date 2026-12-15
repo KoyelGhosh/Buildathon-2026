@@ -8,6 +8,7 @@ export type Hospital = {
   id: string;
   name: string;
   code: string;
+  approved: boolean;
 };
 
 export type Doctor = {
