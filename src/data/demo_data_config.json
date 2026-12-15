@@ -222,7 +222,7 @@
       "notProvisionedTitle": "Account not provisioned",
       "notProvisionedBody": "This Google account is not linked to a hospital doctor profile. Ask an administrator to add your email to the doctor directory.",
       "oauthMissingTitle": "Google OAuth is not configured",
-      "oauthMissingBody": "Add AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET to .env.local, then restart the app.",
+      "oauthMissingBody": "Add AUTH_GOOGLE_CLIENT_ID, AUTH_GOOGLE_CLIENT_SECRET and AUTH_SECRET to .env.local, then restart the app.",
       "demoTitle": "Development sign-in",
       "demoDescription": "Google OAuth is not configured. This button signs in as the first seeded doctor and is disabled in production.",
       "demoButton": "Sign in with demo doctor",
@@ -230,7 +230,7 @@
       "setupSteps": [
         "Create a Google OAuth client in Google Cloud Console.",
         "Add the authorized redirect URI /api/auth/callback/google.",
-        "Set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET in .env.local.",
+        "Set AUTH_GOOGLE_CLIENT_ID, AUTH_GOOGLE_CLIENT_SECRET and AUTH_SECRET in .env.local.",
         "Link the Google email to a doctor record."
       ],
       "errorMessages": {

@@ -4,7 +4,7 @@ import Google from "next-auth/providers/google";
 import { getDoctorByEmail, getDoctors } from "@/lib/repositories/doctors";
 
 export const googleAuthConfigured = Boolean(
-  process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
+  process.env.AUTH_GOOGLE_CLIENT_ID && process.env.AUTH_GOOGLE_CLIENT_SECRET
 );
 
 export const demoAuthEnabled =
@@ -15,8 +15,8 @@ const providers = [];
 if (googleAuthConfigured) {
   providers.push(
     Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET
+      clientId: process.env.AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: process.env.AUTH_GOOGLE_CLIENT_SECRET
     })
   );
 }

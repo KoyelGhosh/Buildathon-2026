@@ -62,8 +62,9 @@ src/auth.ts                Auth.js configuration
 ```
 AUTH_URL=
 AUTH_SECRET=
-AUTH_GOOGLE_ID=
-AUTH_GOOGLE_SECRET=
+AUTH_GOOGLE_CLIENT_ID=
+AUTH_GOOGLE_CLIENT_SECRET=
+AUTH_GOOGLE_REDIRECT_URI=
 DEMO_AUTH_ENABLED=true
 NEON_DATABASE_URL=
 NEON_DATABASE_URL_UNPOOLED=
@@ -71,6 +72,8 @@ GENIFFY_API_KEY=
 ```
 
 Only `AUTH_*` and `DEMO_AUTH_ENABLED` are used in Phase 1. Neon and Geniffy variables are reserved for later phases.
+
+`AUTH_URL` is the public origin: `http://localhost:3000` locally and `https://your-domain.com` in production. It must match the Google Cloud authorized redirect URI. `AUTH_GOOGLE_REDIRECT_URI` is kept as a reference value; Auth.js derives the actual callback from `AUTH_URL`.
 
 ## Known limits
 

@@ -105,8 +105,8 @@ For local development without Google credentials, set `DEMO_AUTH_ENABLED=true` i
 ### Google OAuth
 
 1. Create an OAuth client in Google Cloud Console.
-2. Add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI.
-3. Set `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
+2. Add `http://localhost:3000/api/auth/callback/google` locally, and `https://your-domain.com/api/auth/callback/google` in production, as authorized redirect URIs.
+3. Set `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
 4. Add the Google account email to a doctor in `src/data/demo_data_config.json`.
 
 Unknown Google emails are refused and redirected to `/login?error=not-provisioned`. The session stores identity only; the doctor and hospital are re-resolved from data on every request.
@@ -115,10 +115,11 @@ Unknown Google emails are refused and redirected to `/login?error=not-provisione
 
 | Variable | Description |
 |---|---|
-| `AUTH_URL` | Public app URL, for example `http://localhost:3000` |
+| `AUTH_URL` | Public app URL, for example `http://localhost:3000` locally or `https://your-domain.com` in production |
 | `AUTH_SECRET` | Signs Auth.js sessions; required outside local development |
-| `AUTH_GOOGLE_ID` | Google OAuth client ID |
-| `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
+| `AUTH_GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `AUTH_GOOGLE_REDIRECT_URI` | Reference callback URL that must match Google Cloud; Auth.js derives the callback from `AUTH_URL` |
 | `DEMO_AUTH_ENABLED` | Enables the dev-only demo provider when not in production |
 | `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used in Phase 2 |
 | `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string for migrations |

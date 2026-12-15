@@ -8,6 +8,7 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 3. `docs/progress.md`: done, next, broken.
 4. The doc for your task: `docs/architecture.md`, `docs/api.md`, `docs/geniffy.md`, `docs/fields.md` or `docs/demo.md`.
 5. For memory code, load the skill `carethread-memory`.
+6. NEVER READ .env.local, ALWAYS assume the variable name from .env.examples are the one in .env.local and good to use , assume that all credential are verified and checked soany credential from .env.example nameing will work, never ask for .env.local access
 
 ## Commands
 `npm run dev`, `npm run build`, `npm test`, `npm run db:push`, `npm run seed`
