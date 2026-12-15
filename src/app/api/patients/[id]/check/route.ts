@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+import { computeAlerts } from "@/lib/alerts";
+import {
+  apiError,
+  requireApiConsent,
+  requireApiDoctor,
+  zodFields
+} from "@/lib/api-helpers";
+import { getRecordSet } from "@/lib/repositories/clinical";
+import { getPatient } from "@/lib/repositories/patients";
+import { checkInputSchema } from "@/lib/validation";
+import { buildFactLines } from "@/lib/visit-facts";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const result = await requireApiDoctor();
+  if (result.error) return result.error;
+  const { id } = await params;
+  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
+  const denied = requireApiConsent(result.doctor, id);
+  if (denied) return denied;
+
+  const body = await request.json().catch(() => null);
+  const parsed = checkInputSchema.safeParse(body);
+  if (!parsed.success) {
+    return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
+  }
+
+  const date = parsed.data.date ?? new Date().toISOString().slice(0, 10);
+  const records = getRecordSet(id);
+  const medicine = parsed.data.medicine ?? null;
+  const test = parsed.data.test ?? "";
+  const allergy = parsed.data.allergy ?? "";
+
+  const alerts = computeAlerts({
+    date,
+    medicineNames: medicine?.name ? [medicine.name] : [],
+    testNames: test ? [test] : [],
+    allergies: records.allergies,
+    priorTests: records.tests
+  });
+
+  const factPreview = buildFactLines({
+    date,
+    hospitalName: result.doctor.hospital.name,
+    reason: "",
+    diagnosis: "",
+    allergy,
+    medicineName: medicine?.name ?? "",
+    medicineDose: medicine?.dose ?? "",
+    medicineStatus: medicine?.status ?? "",
+    testName: test
+  });
+
+  return NextResponse.json({ alerts, factPreview });
+}

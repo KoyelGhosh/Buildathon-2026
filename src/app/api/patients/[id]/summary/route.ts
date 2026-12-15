@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import {
+  apiError,
+  requireApiConsent,
+  requireApiDoctor,
+  zodFields
+} from "@/lib/api-helpers";
+import { getRecordSet } from "@/lib/repositories/clinical";
+import { getPatient } from "@/lib/repositories/patients";
+import { buildSummary } from "@/lib/summary";
+import { summaryInputSchema } from "@/lib/validation";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const result = await requireApiDoctor();
+  if (result.error) return result.error;
+  const { id } = await params;
+  if (!getPatient(id)) return apiError("NOT_FOUND", 404);
+  const denied = requireApiConsent(result.doctor, id);
+  if (denied) return denied;
+
+  const body = await request.json().catch(() => null);
+  const parsed = summaryInputSchema.safeParse(body);
+  if (!parsed.success) {
+    return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
+  }
+
+  return NextResponse.json(buildSummary(getRecordSet(id), parsed.data.reason));
+}
