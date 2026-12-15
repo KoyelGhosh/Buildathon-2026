@@ -1,10 +1,10 @@
 # Fields
 
-## Patient (seeded, fictional)
+## Patient account
 
-name, age, sex, summary, memory space and consented hospitals. Example: Rina Das (made up), 52.
+Created by Google sign-in (or seeded as fictional demo data). Editable on `/patient`: name, age (nullable until set), sex (nullable until set), summary. Email is the read-only Google identity.
 
-## Hospital registration (Phase 4, planned — see `PHASES.md`)
+## Hospital registration
 
 | Field | Type | Required |
 |---|---|---|
@@ -14,16 +14,27 @@ name, age, sex, summary, memory space and consented hospitals. Example: Rina Das
 
 The hospital stays pending (`approved=false`) until an admin approves it in `/admin`. Doctors are not part of registration: they are directory names added by the hospital later.
 
-## Patient profile (Phase 4, planned)
+## Approval request
 
-Google sign-in auto-creates the patient with name + email only; the patient completes the rest on their profile page. Editable: name, age (nullable until set), sex (nullable until set), summary. Email is read-only. Seeded patients keep their seeded values.
+| Field | Type | Notes |
+|---|---|---|
+| patient | FK | the signed-in patient decides it |
+| hospital | FK | the hospital that asked |
+| doctor | FK, nullable | attribution (access requests use the session doctor only for admin sessions) |
+| kind | `access` or `record` | access grants consent; record executes a stored visit |
+| status | `pending`, `approved` or `rejected` | one pending request per patient + hospital + kind |
+| payload | JSONB | for `record`, the validated visit form payload; empty for `access` |
+| createdAt / decidedAt | timestamps | decision time set by the patient's approve/reject |
+
+Approving `access` writes `consents`; approving `record` runs the normal visit creation path (visit + medicine + allergies + test) and grants consent if missing. Rejecting writes nothing.
 
 ## Visit form
 
-The hospital comes from the signed-in hospital account. Phase 4 adds a **doctor** select (directory doctors of that hospital, quick-add allowed) — the chosen doctor is attribution on the visit, not a login — and submission creates a patient-approval request instead of saving directly (see `PHASES.md` ## Phase 4).
+The hospital comes from the signed-in hospital account. A **doctor** select lists that hospital's directory doctors; the chosen doctor is attribution on the visit, not a login. Submission creates a patient-approval request instead of saving directly.
 
 | Field | Type | Required |
 |---|---|---|
+| doctor | directory doctor of the signed-in hospital | yes |
 | date | date, defaults to today, editable | yes |
 | reason | short text | yes |
 | diagnosis | short text | yes |
@@ -31,7 +42,7 @@ The hospital comes from the signed-in hospital account. Phase 4 adds a **doctor*
 | allergies | comma-separated text, stored as a list | no |
 | test | one test name | no |
 
-The API also accepts an optional test `result`, but the Phase 1 form only captures the test name.
+The API also accepts an optional test `result`, but the form only captures the test name.
 
 ## Demo data
 

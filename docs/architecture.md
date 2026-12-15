@@ -6,10 +6,10 @@
 Browser
   │
   ▼
-App Router page ──► Auth.js session ──► doctor/hospital lookup
+App Router page ──► Auth.js session ──► patient/hospital principal lookup
   │                                      │
   │                                      ▼
-  │                                  consent check
+  │                                  consent check (hospital routes)
   ▼                                      │
 Server component ──► repository layer ◄──┘
                           │
@@ -18,27 +18,27 @@ Server component ──► repository layer ◄──┘
                   (db/*.sql schema + seed, persists)
 ```
 
-API mutations follow the same path: route handler, session check, consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
+API mutations follow the same path: route handler, principal check (`requireApiHospital` / `requireApiPatient`), consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
 
-Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 5 will replace the deterministic demo memory with Geniffy.
+Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 4 added patient and hospital accounts plus the patient-approved request workflow. Phase 5 will replace the deterministic demo memory with Geniffy.
 
 ## Folders
 
 ```
 src/app/                   pages, layouts and app/api route handlers
-src/components/            shell, auth, patients, visits, summary and UI primitives
+src/components/            shell, auth, patients, patient (portal), visits, summary and UI primitives
 src/data/                  config.json: static site content (permanent control file)
 db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
 scripts/db-run.mjs         runs db/*.sql against Neon (npm run db:push / seed / db:verify)
 src/lib/config/            zod schema, types and validated config loader
-src/lib/repositories/      doctors, patients and clinical data access (async, Neon-backed)
-src/lib/server/            Neon client (db.ts, pooled URL) and dev admin auth
+src/lib/repositories/      hospitals/doctors, patients, clinical data and approvals (async, Neon-backed)
+src/lib/server/            Neon client (db.ts, pooled URL), dev admin auth and scrypt password hashing
 src/lib/memory/            deterministic demo memory
 src/lib/alerts.ts          allergy and repeat-test rules
 src/lib/summary.ts         builds the summary from records
 src/lib/validation.ts      zod request schemas
-src/lib/session.ts         session-to-doctor resolution
-src/lib/api-helpers.ts     auth, consent and error helpers
+src/lib/session.ts         session-to-principal resolution (patient / hospital / admin)
+src/lib/api-helpers.ts     principal, consent and error helpers
 src/lib/api-client.ts      typed browser fetch wrapper
 src/styles/                ported design system and page CSS
 src/auth.ts                Auth.js configuration
@@ -46,16 +46,18 @@ src/auth.ts                Auth.js configuration
 
 ## Auth and consent
 
-- Current (pre-Phase-4): Auth.js uses Google OAuth as the only doctor sign-in. Unknown Google accounts are auto-provisioned as unapproved doctors (pending admin approval); Google sign-in without an email redirects to `/login?error=not-provisioned`.
-- Phase 4 (planned, see `PHASES.md` ## Phase 4): Google sign-in becomes patient-only (resolve-or-create patient by email; `ensureDoctorForGoogleLogin` deleted). Hospitals register by form and log in with email + password (Credentials provider, scrypt via `src/lib/server/password-hash.ts`, JWT session); unapproved hospitals land on `/pending`. Doctors are directory names only — every session principal is a patient, a hospital, or admin.
-- A separate development-only admin credentials provider is enabled only outside production when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME` is set, and `ADMIN_PASSWORD` is set. The nav shows a tiny Admin button with a popup form; it signs in as the primary doctor row with an admin role marker and does not bypass hospital consent. Unchanged in Phase 4.
-- The session stores identity only. The patient/hospital is re-resolved from the data layer on every request, so database changes apply without re-login.
-- Patient history reads and writes require consent for the signed-in hospital. A missing consent returns `403 FORBIDDEN_CONSENT`. Until Phase 4, the doctor toggles their own hospital's consent on the patient's behalf; Phase 4 makes consent patient-granted via `approval_requests` (access approvals write `consents`; record approvals execute the stored visit payload). Only a visit's creator hospital may edit/delete it.
+- Auth.js has two account providers plus the dev-only admin provider. Google is the patient sign-in: the account email resolves to a `patients` row, and an unknown email creates a patient with name + email only (age/sex stay null until the patient fills in `/patient`). Google no longer provisions doctors.
+- Hospitals register at `/register` (name, contact email, password) and sign in with the `hospital` Credentials provider (email + password, scrypt hash stored in `hospitals.password_hash`). New accounts start unapproved; `/pending` is shown and every hospital API returns `403 PENDING_APPROVAL` until an admin approves them from the unchanged admin dashboard.
+- Doctors are directory rows only, never logins. A visit names an attending doctor from the hospital's own directory for attribution. The session principal is always `patient`, `hospital` or `admin`.
+- A separate development-only admin credentials provider is enabled only outside production when `ADMIN_LOGIN_ENABLED=true`, `ADMIN_USERNAME` is set, and `ADMIN_PASSWORD` is set. The nav shows a tiny Admin button with a popup form; it signs in as the primary doctor row with an admin role marker and does not bypass hospital consent.
+- The session stores identity only. The patient/hospital is re-resolved from the data layer on every request, so database changes apply without re-login. Patient sessions fail closed on every hospital API (`403 FORBIDDEN`); patient pages and APIs ignore any client-supplied patient id and use the session email.
+- Patient history reads and writes require consent for the signed-in hospital. A missing consent returns `403 FORBIDDEN_CONSENT`. Consent is patient-granted through `approval_requests`: a hospital asks for access (or submits a visit), the patient approves in `/patient/requests`, and only then is `consents` written (access) or the stored visit payload executed through the normal visit creation path (record). Rejecting writes nothing. Patients can revoke consent at any time from `/patient/hospitals`.
+- Only a visit's creator hospital may edit or delete it and its medicines (`403 FORBIDDEN` otherwise), even when another hospital has consent.
 
 ## Data
 
 - `src/data/config.json` is the permanent source for static site content and configuration: meta, brand, theme, navigation, footer, common/page copy, memory templates, alert rules, and features.
-- Clinical/dynamic records live in Neon PostgreSQL: hospitals, doctors, patients, consents, visits, medicines, allergies, tests, and (Phase 4) approval_requests (`db/schema.sql`). Fictional demo rows are seeded by `db/seed.sql` (idempotent `ON CONFLICT` inserts; `npm run seed` restores them). The former `demo_data_config.json` and in-memory demo store were deleted in Phase 2; there is no JSON fallback for clinical data.
+- Clinical/dynamic records live in Neon PostgreSQL: hospitals, doctors, patients, consents, visits, medicines, allergies, tests, and approval_requests (`db/schema.sql`). Fictional demo rows are seeded by `db/seed.sql` (idempotent `ON CONFLICT` inserts; `npm run seed` restores them). The former `demo_data_config.json` and in-memory demo store were deleted in Phase 2; there is no JSON fallback for clinical data. Seeded hospitals and patients intentionally have no login credentials; register a fresh hospital to use the Phase 4 hospital flow, and sign in with Google to create a patient.
 - `src/lib/config/load.ts` validates the site JSON with zod and is server-only. `getConfig()` returns static content only.
 - Client components receive copy as props; they do not import the JSON directly.
 - `src/lib/server/db.ts` is the server-only Neon client (pooled `NEON_DATABASE_URL`) plus DATE/TIMESTAMPTZ-to-string mapping. Repository functions are async and keep their Phase 1 names/signatures; consent is checked in `src/lib/session.ts` / `src/lib/api-helpers.ts` before any patient read or write. Alerts and summaries stay pure functions of the records plus a hospital-name map fetched once by the caller.

@@ -35,7 +35,7 @@ hospitals (+ Phase 4 login email/password_hash), doctors (directory only, no log
 | 17 Dec | Both alerts, "What do you remember?" |
 | 18 Dec | Voice dictation (half day), deploy, README, video |
 | 19 Dec | Submit. No new features |
-| Phase 4 | Patient + hospital accounts, patient-approved records — full spec in `PHASES.md` ## Phase 4 (docs + DB schema written; code next) |
+| Phase 4 | Patient + hospital accounts, patient-approved records — done; full spec in `PHASES.md` ## Phase 4 |
 
 ## Order if time runs out
 1. Core: save, return, retrieve, continue

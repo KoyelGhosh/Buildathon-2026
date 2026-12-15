@@ -1,20 +1,24 @@
 # 3-minute demo
 
-The seed already contains both hospital visits for Rina Das (`PAT-101`). Restart the dev server before a take to reset the in-memory store.
+The seed already contains both hospital visits for Rina Das (`PAT-101`). Records persist in Neon PostgreSQL; run `npm run seed` to restore the seeded rows before a take (app-created rows are not deleted).
 
 | Time | Step | Show |
 |---|---|---|
 | 0:00 | Problem | paper files get lost between hospitals |
-| 0:20 | Sign in | Register a hospital (email+password), admin approves it in `/admin`, hospital logs in; patient signs in with Google (Phase 4 flow — until it lands, Google doctor sign-in as before) |
-| 0:30 | Directory | Rina Das and her consent state |
-| 0:45 | Record | open the profile: Hospital A allergy and CBC, Hospital B follow-up |
-| 1:15 | Retrieve | summary shows both hospitals and the 30-second briefing |
-| 1:50 | Continue | start a visit, prescribe amoxicillin and order CBC; both alerts fire |
-| 2:20 | Correct | stop a medicine or change a dose, then ask "What do you remember?" |
-| 2:40 | Forget | delete the history; the record is no longer readable |
+| 0:20 | Sign in | Patient signs in with Google (a patient record is created on first sign-in); hospital registers at `/register` with email + password |
+| 0:35 | Approve | Admin approves the new hospital in `/admin`; unapproved hospitals otherwise stay on `/pending` |
+| 0:50 | Ask | Hospital requests access to Rina Das from her directory row |
+| 1:05 | Consent | Patient opens `/patient/requests`, approves access, then `/patient/hospitals` shows the hospital with a revoke action |
+| 1:20 | Record | open Rina's profile as the hospital: Hospital A allergy and CBC, Hospital B follow-up |
+| 1:45 | Retrieve | summary shows both hospitals and the 30-second briefing |
+| 2:05 | Continue | start a visit, choose an attending doctor, prescribe amoxicillin and order CBC; both alerts fire |
+| 2:20 | Approve | submitting only creates a pending record request — switch to the patient, approve it, then refresh the hospital view: the visit and alerts are there |
+| 2:40 | Correct | stop a medicine or change a dose, then ask "What do you remember?" |
+| 2:50 | Ownership | sign in as a second consented hospital and try to edit the visit: refused, creator hospital only |
+| 3:00 | Forget | delete the history; the record is no longer readable |
 
-Phase 4 flow (once implemented, see `PHASES.md`): register a brand-new hospital with email + password, approve it in the admin dashboard, log in as that hospital, request access to Rina Das, then — signed in as the patient with Google — approve the access request in the profile inbox. Submit a visit as the hospital (nothing is saved yet), switch back to the patient, approve the record request, and only then show the summary with the new visit and its alerts. Try editing that visit from a second hospital account: it is refused (creator hospital only).
+Full Phase 4 round trip: register a brand-new hospital, approve it in `/admin`, log in, request access to Rina Das, approve it as the patient, submit a visit (nothing is stored yet), approve the record request, and only then show the new visit in the summary. Revoke consent from `/patient/hospitals` to show the hospital immediately loses read access.
 
-Until Phase 4 lands: sign in with Google using a seeded doctor email from `db/seed.sql` (Demo Hospital A: `ananya.sen@hospital-a.demo.in`; Hospital B: `rajesh.roy@hospital-b.demo.in`) — the Google account email must match the doctor row. For local takes without Google, the dev-only admin sign-in also signs in as the first doctor (Demo Hospital A).
+Seeded hospitals and patients intentionally have no credentials. For local takes without Google, the dev-only admin sign-in signs in as the first seeded doctor (Demo Hospital A) and keeps the admin dashboard available.
 
-Say that the data is fictional. Records persist in Neon PostgreSQL; memory answers are still the deterministic demo layer until Phase 5 (Geniffy), and only patient-approved records will be remembered there.
+Say that the data is fictional. Memory answers are still the deterministic demo layer until Phase 5 (Geniffy).

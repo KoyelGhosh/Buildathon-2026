@@ -30,7 +30,8 @@ CareThread records every visit and turns the history into a summary the next doc
 
 ## What works now
 
-- [x] Google OAuth via Auth.js (plus a dev-only admin sign-in for local dashboard access)
+- [x] Google OAuth via Auth.js for patients, hospital email/password accounts, plus a dev-only admin sign-in for local dashboard access
+- [x] Patient-approved access and visit requests; consent can be revoked at any time
 - [x] Patient directory with recorded consent per hospital
 - [x] Consent gate: history is hidden until the hospital has consent
 - [x] Patient profile with visits, medicines, allergies and tests
@@ -53,7 +54,7 @@ CareThread records every visit and turns the history into a summary the next doc
 | Framework | Next.js 16 App Router |
 | Language | TypeScript, strict |
 | UI | Plain CSS ported from the reference design, inline SVG icons, no Tailwind |
-| Auth | Auth.js v5 with Google OAuth, and a dev-only hashed admin sign-in |
+| Auth | Auth.js v5: Google for patients, email + password (scrypt) for hospitals, and a dev-only hashed admin sign-in |
 | Validation | Zod 4 |
 | Feedback | react-toastify |
 | Data now | Static JSON config + Neon PostgreSQL (seeded fictional demo data) via `@neondatabase/serverless` |
@@ -79,22 +80,21 @@ The repository and memory layers are intentionally swappable. Phase 2 replaced t
 
 ## Demo flow
 
-1. Sign in with Google using a provisioned doctor email (see Google OAuth setup below).
-2. Select **Rina Das** (`PAT-101`) from the patient directory.
-3. See the seeded history recorded at Demo Hospital A and Demo Hospital B.
-4. Start a visit, prescribe amoxicillin and order CBC: the allergy and repeat-test alerts fire before saving.
-5. Open the summary to see the 30-second briefing.
-6. Ask "What do you remember?", stop a medicine, or use "Forget me".
+1. Sign in as a hospital (register at `/register` first, or use the dev-only admin sign-in) and select **Rina Das** (`PAT-101`) from the patient directory after requesting/being granted access.
+2. See the seeded history recorded at Demo Hospital A and Demo Hospital B.
+3. Start a visit, pick an attending doctor, prescribe amoxicillin and order CBC: the allergy and repeat-test alerts fire before submitting.
+4. The patient approves the pending visit in `/patient/requests`; then open the summary to see the 30-second briefing.
+5. Ask "What do you remember?", stop a medicine, or use "Forget me".
 
 Records persist in Neon across restarts. Run `npm run seed` to restore the seeded demo rows after testing "Forget me" (app-created visits are not deleted by seeding).
 
-### Phase 4 demo flow (planned — see `PHASES.md` ## Phase 4)
+### Patient and hospital accounts
 
-1. Hospital registers at `/register/hospital` (email + password) and waits pending; admin approves it in `/admin`.
+1. Hospital registers at `/register` (email + password) and waits pending; admin approves it in `/admin`.
 2. Hospital logs in with email + password, opens a patient, and sends an access request.
-3. Patient signs in with Google, sees the request in their profile inbox, and approves — consent is granted.
+3. Patient signs in with Google (a patient record is created on first sign-in), sees the request in `/patient/requests`, and approves — consent is granted and listed in `/patient/hospitals`.
 4. Hospital submits a visit; nothing is saved yet. The patient approves the record request in their inbox.
-5. Only then is the visit (with medicine/test/allergies) added; summary and alerts include it, and only the creating hospital can edit it.
+5. Only then is the visit (with medicine/test/allergies) added; summary and alerts include it, and only the creating hospital can edit or delete it. Revoking consent in `/patient/hospitals` immediately re-locks the record.
 
 ## Getting started
 
@@ -120,9 +120,8 @@ For local development only, a tiny **Admin** button in the nav opens a popup adm
 1. Create an OAuth client in Google Cloud Console.
 2. Add `http://localhost:3000/api/auth/callback/google` locally, and `https://your-domain.com/api/auth/callback/google` in production, as authorized redirect URIs.
 3. Set `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` and a strong `AUTH_SECRET` in `.env.local`.
-4. Add the Google account email to a doctor row in the `doctors` table (see `db/seed.sql`; re-run `npm run seed` after editing it, or insert the row directly).
 
-Until Phase 4 lands, unknown Google emails are auto-provisioned as pending doctors. Phase 4 (see `PHASES.md`) changes this: Google sign-in becomes patient-only (unknown emails auto-create a patient profile), and hospitals register with a form and log in with email + password. The session stores identity only; the doctor/hospital/patient is re-resolved from data on every request.
+Google sign-in is patient-only: the account email resolves to a `patients` row and an unknown email creates a patient profile with name + email (age/sex are completed later on `/patient`). No doctor row or admin action is needed. Hospitals use email + password registration at `/register`, not Google. The session stores identity only; the patient/hospital is re-resolved from data on every request.
 
 ### Environment variables
 
@@ -196,7 +195,7 @@ Briefings are shown as notes and never decide an alert.
 
 - Every seeded patient, doctor and hospital is fictional.
 - Keys stay server-side in `.env.local` and are never committed or printed.
-- The doctor's identity and hospital come from the session, but are re-resolved from data before each read or write.
+- The patient/hospital identity comes from the session, but is re-resolved from data before each read or write; patient routes never accept another patient's id.
 - Consent is checked before any patient history is read or written. A missing consent returns `403 FORBIDDEN_CONSENT`.
 - Clinical records persist in PostgreSQL across restarts; seeded demo rows can be restored with `npm run seed`. No clinical text is logged.
 - Google OAuth sends sign-in identity to Google. Geniffy, when connected, will process memory text with third-party models.
