@@ -1,0 +1,86 @@
+/* Page-specific styles for index.html (Editorial Hero, Parallax Ribbon & Metrics) */
+.hero-stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  padding: 2.35rem 2.25rem;
+  box-shadow: var(--shadow-ambient);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero-orb {
+  position: absolute;
+  right: -4rem;
+  top: -5rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-cobalt-glow) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.hero-headline {
+  font-size: clamp(2rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin: 0.65rem 0 0.85rem;
+}
+
+.hero-telemetry {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  position: relative;
+  z-index: 2;
+}
+
+.telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--hairline-strong);
+}
+
+.telemetry-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.metric-val {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.step-card {
+  background: var(--bg-elevated);
+}
+
+@media (max-width: 900px) {
+  .hero-stage {
+    grid-template-columns: 1fr;
+    padding: 1.65rem 1.4rem;
+  }
+}

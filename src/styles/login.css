@@ -1,0 +1,7 @@
+/* Page-specific styles for pages/login.html (Hospital Doctor Session Gate) */
+.doctor-card-highlight {
+  border-top: 3px solid var(--accent-cobalt);
+}
+.doctor-card-highlight.hosp-b {
+  border-top-color: var(--signal-warn);
+}

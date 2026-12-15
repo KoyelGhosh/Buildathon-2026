@@ -1,0 +1,32 @@
+/* Page-specific styles for pages/patients.html (Patient Directory & Consent Switches) */
+td:nth-child(3) {
+  white-space: nowrap;
+}
+.switch-btn {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.switch-btn[aria-checked="true"] {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.13rem;
+  height: 1.13rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.switch-btn[aria-checked="true"] .switch-thumb {
+  transform: translateX(1.25rem);
+}
