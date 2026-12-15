@@ -21,6 +21,7 @@
 - Phase 2 verified end to end against the running app: login, patient list/detail, consent on/off (403 without consent), visit creation, medicine correction, summary, allergy + repeat-test check alerts, memory answer, persistence across a dev-server restart, and "Forget me"; demo data re-seeded afterwards.
 
 ## Next
+- Phase 2 (teammate-owned): create `db/schema.sql`, `db/initial.sql`, and `db/seed.sql`, run them in that order in Neon SQL Editor, verify seeded row counts, wire all repositories to Neon, keep `src/data/config.json` for static app content, then remove `src/data/demo_data_config.json` and the in-memory demo store.
 - Phase 3: harden API routes and add consent-enforcement integration checks.
 - Phase 4: verify production Google OAuth and role-based access.
 - Phase 5: implement `src/lib/memory.ts` with Geniffy.
