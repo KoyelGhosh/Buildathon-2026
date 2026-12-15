@@ -1,21 +1,23 @@
 import { NextResponse } from "next/server";
-import { apiError, requireApiDoctor } from "@/lib/api-helpers";
+import { apiError, parseIdParam, requireApiDoctor, withApi } from "@/lib/api-helpers";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getConsent, getPatient } from "@/lib/repositories/patients";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const result = await requireApiDoctor();
+export const GET = withApi<{ id: string }>("/api/patients/[id]", async (_request, context, log) => {
+  const result = await requireApiDoctor(log);
   if (result.error) return result.error;
-  const { id } = await params;
-  const patient = await getPatient(id);
+
+  const raw = await context.params;
+  const parsedId = parseIdParam(raw.id);
+  if (parsedId.error) return parsedId.error;
+
+  const patient = await getPatient(parsedId.id);
   if (!patient) return apiError("NOT_FOUND", 404);
-  const consent = await getConsent(id, result.doctor.hospitalId);
+
+  const consent = await getConsent(parsedId.id, result.doctor.hospitalId);
   return NextResponse.json({
     patient,
     consent,
-    records: consent ? await getRecordSet(id) : null
+    records: consent ? await getRecordSet(parsedId.id) : null
   });
-}
+});

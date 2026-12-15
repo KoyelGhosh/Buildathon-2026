@@ -1,21 +1,47 @@
 import { NextResponse } from "next/server";
-import { apiError, requireApiDoctor, zodFields } from "@/lib/api-helpers";
+import {
+  apiError,
+  auditLog,
+  parseIdParam,
+  readJsonBody,
+  requireApiDoctor,
+  withApi,
+  zodFields
+} from "@/lib/api-helpers";
 import { getPatient, setConsent } from "@/lib/repositories/patients";
 import { consentInputSchema } from "@/lib/validation";
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const result = await requireApiDoctor();
-  if (result.error) return result.error;
-  const { id } = await params;
-  if (!(await getPatient(id))) return apiError("NOT_FOUND", 404);
-  const body = await request.json().catch(() => null);
-  const parsed = consentInputSchema.safeParse(body);
-  if (!parsed.success) {
-    return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
+export const PUT = withApi<{ id: string }>(
+  "/api/patients/[id]/consent",
+  async (request, context, log) => {
+    const result = await requireApiDoctor(log);
+    if (result.error) return result.error;
+
+    const raw = await context.params;
+    const parsedId = parseIdParam(raw.id);
+    if (parsedId.error) return parsedId.error;
+
+    if (!(await getPatient(parsedId.id))) return apiError("NOT_FOUND", 404);
+
+    const body = await readJsonBody(request);
+    if (body.error) return body.error;
+    const parsed = consentInputSchema.safeParse(body.data);
+    if (!parsed.success) {
+      return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
+    }
+
+    const granted = await setConsent(
+      parsedId.id,
+      result.doctor.hospitalId,
+      parsed.data.granted
+    );
+    auditLog("consent_update", {
+      requestId: log.requestId,
+      doctorId: result.doctor.id,
+      hospitalId: result.doctor.hospitalId,
+      patientId: parsedId.id,
+      granted
+    });
+    return NextResponse.json({ granted });
   }
-  const granted = await setConsent(id, result.doctor.hospitalId, parsed.data.granted);
-  return NextResponse.json({ granted });
-}
+);

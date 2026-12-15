@@ -122,10 +122,34 @@ export async function getVisits(patientId: string): Promise<Visit[]> {
   const rows = (await sql.query(
     `SELECT ${VISIT_COLUMNS} FROM visits
      WHERE patient_id = $1
-     ORDER BY date DESC, created_at DESC`,
+     ORDER BY date DESC, created_at DESC, id DESC`,
     [patientId]
   )) as VisitRow[];
   return rows.map(toVisit);
+}
+
+export async function getVisitsPage(
+  patientId: string,
+  limit: number,
+  offset: number
+): Promise<{ visits: Visit[]; total: number }> {
+  const sql = getSql();
+  const [rows, countRows] = (await Promise.all([
+    sql.query(
+      `SELECT ${VISIT_COLUMNS} FROM visits
+       WHERE patient_id = $1
+       ORDER BY date DESC, created_at DESC, id DESC
+       LIMIT $2 OFFSET $3`,
+      [patientId, limit, offset]
+    ),
+    sql.query(`SELECT COUNT(*)::int AS total FROM visits WHERE patient_id = $1`, [
+      patientId
+    ])
+  ])) as [VisitRow[], { total: number }[]];
+  return {
+    visits: rows.map(toVisit),
+    total: Number(countRows[0]?.total ?? 0)
+  };
 }
 
 export async function getLatestVisit(patientId: string): Promise<Visit | null> {

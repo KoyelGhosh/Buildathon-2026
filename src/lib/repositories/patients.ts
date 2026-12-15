@@ -86,3 +86,28 @@ export async function listPatientsForHospital(
   `) as PatientConsentRow[];
   return rows.map((row) => ({ ...toPatient(row), consent: row.granted ?? false }));
 }
+
+export async function listPatientsForHospitalPage(
+  hospitalId: string,
+  limit: number,
+  offset: number
+): Promise<{ patients: PatientListItem[]; total: number }> {
+  const sql = getSql();
+  const [rows, countRows] = (await Promise.all([
+    sql.query(
+      `SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.created_at,
+              c.granted AS granted
+       FROM patients p
+       LEFT JOIN consents c
+         ON c.patient_id = p.id AND c.hospital_id = $1
+       ORDER BY p.id ASC
+       LIMIT $2 OFFSET $3`,
+      [hospitalId, limit, offset]
+    ),
+    sql`SELECT COUNT(*)::int AS total FROM patients`
+  ])) as [PatientConsentRow[], { total: number }[]];
+  return {
+    patients: rows.map((row) => ({ ...toPatient(row), consent: row.granted ?? false })),
+    total: Number(countRows[0]?.total ?? 0)
+  };
+}

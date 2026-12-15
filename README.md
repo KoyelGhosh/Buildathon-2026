@@ -8,9 +8,9 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phase 1, the frontend migration, and Phase 2, the database setup, are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`).
+Phase 1, the frontend migration, Phase 2, the database setup, and Phase 3, API hardening, are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
 
-Geniffy is **not connected yet**. API hardening, production auth and the Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
+Geniffy is **not connected yet**. Production auth and the Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
 
 ## The problem
 
