@@ -1,0 +1,236 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getConfig } from "@/lib/config/load";
+import {
+  getDoctorById,
+  getHospitals
+} from "@/lib/repositories/doctors";
+import { getRecordSet } from "@/lib/repositories/clinical";
+import { getConsent, getPatient } from "@/lib/repositories/patients";
+import { requireDoctor } from "@/lib/session";
+import { ConsentGate } from "@/components/patients/ConsentGate";
+import { MedicationTable } from "@/components/patients/MedicationTable";
+import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
+import { SelectPatientOnMount } from "@/components/patients/SelectPatientOnMount";
+import {
+  AlertBox,
+  Badge,
+  Card,
+  EmptyState,
+  PageHeader
+} from "@/components/ui/primitives";
+
+export default async function PatientDetailPage({
+  params
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const patient = getPatient(id);
+  if (!patient) notFound();
+
+  const doctor = await requireDoctor();
+  const config = getConfig();
+  const copy = config.pages.patientDetail;
+
+  if (!getConsent(patient.id, doctor.hospitalId)) {
+    return (
+      <ConsentGate
+        title={copy.consentGateTitle}
+        body={copy.consentGateBody}
+        action={copy.consentGateAction}
+        hospitalName={doctor.hospital.name}
+      />
+    );
+  }
+
+  const records = getRecordSet(patient.id);
+  const hospitalNames = Object.fromEntries(
+    getHospitals().map((hospital) => [hospital.id, hospital.name])
+  );
+
+  const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
+  function groupMembers(name: string): string {
+    const key = Object.keys(drugGroups).find((group) => {
+      const members = drugGroups[group].map((item) => item.toLowerCase());
+      return group.toLowerCase() === name.toLowerCase() || members.includes(name.toLowerCase());
+    });
+    return key ? drugGroups[key].join(", ") : name;
+  }
+
+  return (
+    <>
+      <SelectPatientOnMount patientId={patient.id} />
+      <PageHeader
+        badge={`${copy.badgePrefix}${patient.id}`}
+        title={copy.titleTemplate.replace("{name}", patient.name)}
+        emphasis={copy.titleEmphasisTemplate
+          .replace("{age}", String(patient.age))
+          .replace("{sex}", patient.sex)}
+        subtitle={copy.subtitle}
+        actions={
+          <>
+            <Badge variant="success">
+              {copy.spacePrefix}
+              {patient.space}
+            </Badge>
+            <Link href={`/patients/${patient.id}/visit`} className="btn btn-primary">
+              {copy.newVisitLabel}
+            </Link>
+            <Link href={`/patients/${patient.id}/summary`} className="btn btn-outline">
+              {copy.summaryLabel}
+            </Link>
+          </>
+        }
+      />
+
+      <div className="grid-sidebar" data-scroll="zoom-in">
+        <div className="stack">
+          <Card hover>
+            <div className="card-header">
+              <div className="card-header-row">
+                <h2 className="card-title">{copy.visitsTitle}</h2>
+                <Badge>
+                  {copy.visitsCountTemplate.replace("{count}", String(records.visits.length))}
+                </Badge>
+              </div>
+            </div>
+            <div className="card-body">
+              {records.visits.length === 0 ? (
+                <EmptyState>{copy.noVisits}</EmptyState>
+              ) : (
+                records.visits.map((visit) => {
+                  const visitDoctor = getDoctorById(visit.doctorId);
+                  const visitMedicines = records.medicines.filter(
+                    (medicine) => medicine.visitId === visit.id
+                  );
+                  const visitTests = records.tests.filter((test) => test.visitId === visit.id);
+                  const visitAllergies = records.allergies.filter(
+                    (allergy) =>
+                      allergy.recordedAt === visit.date &&
+                      allergy.hospitalId === visit.hospitalId
+                  );
+                  return (
+                    <div className="card visit-entry" key={visit.id}>
+                      <div className="card-header">
+                        <div className="card-header-row">
+                          <strong>
+                            {visit.date} · {hospitalNames[visit.hospitalId] ?? visit.hospitalId}
+                          </strong>
+                          <Badge variant="primary">
+                            {visitDoctor?.name ?? visit.doctorId}
+                          </Badge>
+                        </div>
+                        <p className="card-desc">
+                          {copy.visitReasonLabel}: <strong>{visit.reason}</strong> ·{" "}
+                          {copy.visitDiagnosisLabel}: <strong>{visit.diagnosis}</strong>
+                        </p>
+                      </div>
+                      <div className="card-body" style={{ paddingTop: "0.25rem" }}>
+                        <div className="visit-badges">
+                          {visitAllergies.map((allergy) => (
+                            <Badge key={allergy.id} variant="danger">
+                              {copy.allergiesTitle}: {allergy.name}
+                            </Badge>
+                          ))}
+                          {visitTests.map((test) => (
+                            <Badge
+                              key={test.id}
+                              variant={test.status === "completed" ? "success" : "warning"}
+                            >
+                              {test.name} ({test.result})
+                            </Badge>
+                          ))}
+                          {visitMedicines.map((medicine) => (
+                            <Badge key={medicine.id}>
+                              {medicine.name} {medicine.dose}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </Card>
+
+          <Card hover>
+            <div className="card-header">
+              <h2 className="card-title">{copy.medicationsTitle}</h2>
+              <p className="card-desc">{copy.medicationsDescription}</p>
+            </div>
+            <MedicationTable
+              medicines={records.medicines}
+              copy={copy}
+              common={config.common}
+              hospitalNames={hospitalNames}
+            />
+          </Card>
+        </div>
+
+        <div className="stack">
+          <Card hover>
+            <div className="card-header">
+              <h3 className="card-title">{copy.allergiesTitle}</h3>
+            </div>
+            <div className="card-body">
+              {records.allergies.length === 0 ? (
+                <EmptyState>{copy.noAllergies}</EmptyState>
+              ) : (
+                records.allergies.map((allergy) => (
+                  <AlertBox key={allergy.id} variant="danger">
+                    <strong>
+                      {copy.allergySeverityTemplate
+                        .replace("{name}", allergy.name)
+                        .replace("{severity}", allergy.severity)}
+                    </strong>
+                    <div style={{ fontSize: "0.875rem", marginTop: 2 }}>
+                      {copy.allergyRecordedTemplate
+                        .replace("{date}", allergy.recordedAt)
+                        .replace(
+                          "{hospital}",
+                          hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
+                        )
+                        .replace("{group}", groupMembers(allergy.name))}
+                    </div>
+                  </AlertBox>
+                ))
+              )}
+            </div>
+          </Card>
+
+          <Card hover>
+            <div className="card-header">
+              <h3 className="card-title">{copy.testsTitle}</h3>
+            </div>
+            <div className="card-body">
+              {records.tests.length === 0 ? (
+                <EmptyState>{copy.noTests}</EmptyState>
+              ) : (
+                records.tests.map((test) => (
+                  <AlertBox key={test.id} variant="warning">
+                    <strong>{test.name}</strong>
+                    <div style={{ fontSize: "0.875rem", marginTop: 2 }}>
+                      {copy.testResultTemplate
+                        .replace("{date}", test.date)
+                        .replace("{hospital}", hospitalNames[test.hospitalId] ?? test.hospitalId)
+                        .replace("{result}", test.result)}
+                    </div>
+                  </AlertBox>
+                ))
+              )}
+            </div>
+          </Card>
+
+          <ForgetPatientButton
+            patientId={patient.id}
+            patientName={patient.name}
+            copy={copy}
+            common={config.common}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
