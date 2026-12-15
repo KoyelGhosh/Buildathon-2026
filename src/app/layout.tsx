@@ -3,6 +3,7 @@ import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/g
 import "@/app/globals.css";
 import { getConfig } from "@/lib/config/load";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ThemeInitScript } from "@/components/theme/ThemeInitScript";
 import { AppToastContainer } from "@/components/feedback/AppToastContainer";
 
 const BRAND_COLOR = "#0E8F63";
@@ -103,10 +104,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${sans.variable} ${serif.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className={sans.className}>
+        <ThemeInitScript html={themeScript} />
         <ThemeProvider
           defaultMode={config.theme.defaultMode as "light" | "dark"}
           storageKey={config.theme.storageKey}
