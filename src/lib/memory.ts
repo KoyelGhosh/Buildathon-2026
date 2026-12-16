@@ -1,5 +1,5 @@
 import "server-only";
-import { Geniffy, GeniffyError } from "geniffy";
+import { Geniffy, GeniffyError, NotFoundError } from "geniffy";
 import { getConfig } from "@/lib/config/load";
 import type {
   Allergy,
@@ -156,6 +156,40 @@ export async function rememberVisit(input: RememberVisitInput): Promise<Remember
     return { status: "saved", sourceId: source.id };
   } catch (error) {
     logMemoryError("remember", input.patientId, error);
+    return { status: "unavailable" };
+  }
+}
+
+/** Delete a visit's source after Postgres removed the visit. Missing source counts as deleted. */
+export async function forgetVisit(
+  patientId: string,
+  visitId: string
+): Promise<{ status: "deleted" | "demo" | "unavailable" }> {
+  if (memoryMode() === "demo") return { status: "demo" };
+  try {
+    await client()
+      .space(spaceForPatient(patientId))
+      .sources.delete({ externalId: visitExternalId(visitId) });
+    return { status: "deleted" };
+  } catch (error) {
+    if (error instanceof NotFoundError) return { status: "deleted" };
+    logMemoryError("forget_visit", patientId, error);
+    return { status: "unavailable" };
+  }
+}
+
+/** Erase a patient's whole memory space (the "Forget me" path). */
+export async function forgetPatientMemory(
+  patientId: string
+): Promise<{ status: "erased" | "unavailable" }> {
+  if (memoryMode() === "demo") return { status: "erased" };
+  const space = spaceForPatient(patientId);
+  try {
+    await client().forgetSpace(space);
+    namedSpaces.delete(space);
+    return { status: "erased" };
+  } catch (error) {
+    logMemoryError("forget_space", patientId, error);
     return { status: "unavailable" };
   }
 }

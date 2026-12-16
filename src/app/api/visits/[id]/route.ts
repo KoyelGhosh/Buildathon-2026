@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getConfig } from "@/lib/config/load";
 import {
   apiError,
   parseIdParam,
@@ -8,6 +9,8 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
+import { forgetVisit } from "@/lib/memory";
+import { syncVisitMemory } from "@/lib/memory-sync";
 import {
   deleteVisit,
   getVisitById,
@@ -63,9 +66,17 @@ export const PATCH = withApi<{ id: string }>("/api/visits/[id]", async (request,
     }
   }
 
+  const config = getConfig();
   const visit = await updateVisit(parsedId.id, parsed.data);
   if (!visit) return apiError("NOT_FOUND", 404);
-  return NextResponse.json(visit);
+  const synced = await syncVisitMemory(visit.patientId, visit.id);
+  const memoryStatus =
+    synced.status === "saved"
+      ? config.common.status.memoryUpdated
+      : synced.status === "unavailable"
+        ? config.common.status.memoryUnavailable
+        : config.common.status.demoMemory;
+  return NextResponse.json({ ...visit, memoryStatus });
 });
 
 export const DELETE = withApi<{ id: string }>("/api/visits/[id]", async (_request, context, log) => {
@@ -82,7 +93,15 @@ export const DELETE = withApi<{ id: string }>("/api/visits/[id]", async (_reques
   const denied = await requireApiConsent(result.hospital.hospitalId, loaded.visit.patientId);
   if (denied) return denied;
 
+  const config = getConfig();
   const deleted = await deleteVisit(parsedId.id);
   if (!deleted) return apiError("NOT_FOUND", 404);
-  return NextResponse.json({ deleted: true });
+  const forgotten = await forgetVisit(loaded.visit.patientId, parsedId.id);
+  const memoryStatus =
+    forgotten.status === "deleted"
+      ? config.common.status.memoryUpdated
+      : forgotten.status === "unavailable"
+        ? config.common.status.memoryUnavailable
+        : config.common.status.demoMemory;
+  return NextResponse.json({ deleted: true, memoryStatus });
 });

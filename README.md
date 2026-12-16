@@ -8,9 +8,9 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phase 1, the frontend migration, Phase 2, the database setup, and Phase 3, API hardening, are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
+Phases 1-4 (frontend migration, database setup, API hardening, patient/hospital accounts and patient-approved records) are complete and verified. Phase 5 connects Geniffy as the memory layer, with the deterministic demo memory as fallback. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
 
-Geniffy is **not connected yet**. Production auth and the Geniffy phases are tracked in [`PHASES.md`](PHASES.md).
+Geniffy saves each patient-approved visit in that patient's own space, supplies the "From memory" notes in the 30-second summary, answers "What do you remember?" with citations, and is corrected/erased alongside the PostgreSQL record (see [`docs/geniffy.md`](docs/geniffy.md)). Next phases are tracked in [`PHASES.md`](PHASES.md).
 
 ## The problem
 
@@ -40,11 +40,10 @@ CareThread records every visit and turns the history into a summary the next doc
 - [x] 30-second visit summary tailored to the reason for the visit
 - [x] Deterministic alerts for drug-group allergy clashes and repeat tests within 30 days
 - [x] Correction of stopped medicines and changed doses
-- [x] "What do you remember?" answers from the demo memory layer
-- [x] "Forget me" deletes the patient's history from PostgreSQL
+- [x] Geniffy memory layer: approved visits saved per-patient, "From memory" summary notes, "What do you remember?" with citations
+- [x] "Forget me" deletes the patient's history from PostgreSQL and erases the Geniffy space
 - [x] Toastify feedback, light/dark theme and responsive layout
 - [x] Real PostgreSQL persistence and migrations (`db/*.sql` + `npm run db:push`)
-- [ ] Geniffy memory layer
 - [ ] Prescription photo extraction
 
 ## Tech stack
@@ -58,8 +57,15 @@ CareThread records every visit and turns the history into a summary the next doc
 | Validation | Zod 4 |
 | Feedback | react-toastify |
 | Data now | Static JSON config + Neon PostgreSQL (seeded fictional demo data) via `@neondatabase/serverless` |
-| Data next | Geniffy memory layer over the same records (Phase 5) |
-| Memory next | Geniffy (planned) |
+| Memory | Geniffy TypeScript SDK (`geniffy` 0.8.0) with deterministic demo fallback |
+
+## Memory
+
+| Layer | Choice |
+|---|---|
+| Record of truth | Neon PostgreSQL; alerts are decided in code from it |
+| Memory | Geniffy: one space per patient (`patient_<id>`), one source per visit (`visit-<id>`) |
+| Fallback | `MEMORY_PROVIDER=auto` falls back to the deterministic demo memory in `src/lib/memory/demo.ts` when Geniffy is unavailable |
 
 ## How it works
 
@@ -138,7 +144,8 @@ Google sign-in is patient-only: the account email resolves to a `patients` row a
 | `ADMIN_PASSWORD` | Development admin password or `scrypt$...` hash; `.env.local` only, never production |
 | `NEON_DATABASE_URL` | Neon pooled PostgreSQL connection string, used by the app |
 | `NEON_DATABASE_URL_UNPOOLED` | Neon direct connection string used by the setup scripts (`npm run db:push` / `npm run seed`) |
-| `GENIFFY_API_KEY` | Geniffy server-side key, used in Phase 5 |
+| `GENIFFY_API_KEY` | Geniffy server-side key; only read in `src/lib/memory.ts` |
+| `MEMORY_PROVIDER` | `auto` (default: Geniffy when the key works, demo fallback), `geniffy` (force), `demo` (force local demo memory) |
 
 ### Scripts
 
@@ -153,6 +160,7 @@ Google sign-in is patient-only: the account email resolves to a `patients` row a
 | `npm run seed` | Re-run only `db/seed.sql` |
 | `npm run db:verify` | Print seeded row counts only |
 | `npm run db:reset` | **DEV ONLY — destructive:** run `db/reset.sql` (drops all tables), then re-run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` and print counts. Never run against production |
+| `npm run memory:sync` | Backfill every PostgreSQL visit into its patient's Geniffy space (idempotent; run with the app running, after seed/reset or a forget-restore) |
 
 There is no automated test suite in this phase, by request. Changes are verified with `typecheck`, `lint`, `build` and manual API/browser checks.
 
@@ -164,10 +172,13 @@ src/components/            shell, auth, patients, visits, summary and UI primiti
 src/data/config.json       static site content/configuration
 db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
 scripts/db-run.mjs         runs the db/*.sql files against Neon (npm run db:push / seed)
+scripts/memory-sync.mjs    calls the dev-only sync route to backfill Geniffy (npm run memory:sync)
 src/lib/config/            zod schema, types and config loader
 src/lib/repositories/      swappable doctor, patient and clinical data access (Neon-backed)
 src/lib/server/            Neon client (db.ts) and dev admin auth
-src/lib/memory/            deterministic demo memory; Geniffy will live in src/lib/memory.ts
+src/lib/memory.ts          the only Geniffy SDK importer: save, briefing, ask, delete, forget, fallback
+src/lib/memory-sync.ts     visit re-add after edits and the backfill used by memory:sync
+src/lib/memory/            deterministic demo memory fallback
 src/lib/                   alerts, summary, validation, session and API helpers
 src/styles/                modular CSS ported from the reference design
 src/auth.ts                Auth.js configuration
@@ -176,20 +187,22 @@ docs/                      architecture, API, fields, demo and Geniffy notes
 refernece/                 static design reference, not used at runtime
 ```
 
-## Geniffy (planned)
+## Geniffy
 
-All Geniffy code will live in `src/lib/memory.ts`, and only that file will import the SDK. The current demo memory is deterministic and local, in `src/lib/memory/demo.ts`.
+Geniffy is the memory layer in the core flow. All SDK code lives in [`src/lib/memory.ts`](src/lib/memory.ts) (the only file importing `geniffy`) and [`src/lib/memory-sync.ts`](src/lib/memory-sync.ts); the deterministic fallback is in [`src/lib/memory/demo.ts`](src/lib/memory/demo.ts). Details: [`docs/geniffy.md`](docs/geniffy.md).
 
-| Function | Planned Geniffy call | Purpose |
+| Function | Geniffy call | Purpose |
 |---|---|---|
-| `spaceFor` | `client.space()` | Isolate each patient's history |
-| `remember` | `memories.add()` | Save diagnosis, medicines, allergies, tests, date and hospital |
-| `recall` | `briefing({ cue })` | Retrieve history for the reason of the visit |
-| `correct` | `memories.correct()` | Update a stopped medicine or changed dose |
-| `forget` | `client.forgetSpace()` | Erase a patient's history |
-| `ask` | `context()` | "What do you remember?" |
+| `rememberVisit` | `client.space("patient_" + id)`, `setPerson(name)`, `memories.add({ text, externalId: "visit-" + visitId, saidAt, timezone, labels })` | Save an approved visit (date, hospital, reason, diagnosis, allergies, medicines, tests) — only after PostgreSQL insert |
+| `recallBriefing` | `briefing({ cue })` | "From memory" notes block in the 30-second summary |
+| `askPatientMemory` | `ask(question)` | "What do you remember?" answer plus citations (works for Bengali questions over English facts) |
+| `syncVisitMemory` | `memories.add()` under the same `externalId` | Re-add after medicine correction or visit edit; Geniffy retracts facts that no longer hold |
+| `forgetVisit` | `sources.delete({ externalId })` | Remove the source of a deleted visit |
+| `forgetPatientMemory` | `client.forgetSpace("patient_" + id)` | "Forget me": erase the patient's whole space |
 
-Briefings are shown as notes and never decide an alert.
+`MEMORY_PROVIDER=auto` (default) uses Geniffy when `GENIFFY_API_KEY` is set and healthy and falls back to the PostgreSQL-built demo memory if the key is missing/revoked or Geniffy is unreachable, so the summary, alerts and app keep working. `geniffy` forces Geniffy (failures show "Memory unavailable"); `demo` forces local demo memory. A failed memory save never discards the PostgreSQL record. Briefings are shown as notes and never decide an alert; `POST /api/patients/[id]/check` and `src/lib/alerts.ts` stay pure PostgreSQL/code.
+
+Run `npm run memory:sync` (with the app running) after seeding or resetting to backfill seeded visits into Geniffy. Learning takes seconds to a minute, so the UI shows "Memory updating". Admin dashboard clinical edits intentionally do not sync to Geniffy.
 
 ## Privacy and safety
 
@@ -197,8 +210,8 @@ Briefings are shown as notes and never decide an alert.
 - Keys stay server-side in `.env.local` and are never committed or printed.
 - The patient/hospital identity comes from the session, but is re-resolved from data before each read or write; patient routes never accept another patient's id.
 - Consent is checked before any patient history is read or written. A missing consent returns `403 FORBIDDEN_CONSENT`.
-- Clinical records persist in PostgreSQL across restarts; seeded demo rows can be restored with `npm run seed`. No clinical text is logged.
-- Google OAuth sends sign-in identity to Google. Geniffy, when connected, will process memory text with third-party models.
+- Clinical records persist in PostgreSQL across restarts; seeded demo rows can be restored with `npm run seed`. No clinical text is logged; Geniffy errors log ids and `requestId` only.
+- Google OAuth sends sign-in identity to Google. Geniffy processes saved visit text on its servers (one space per patient) to build briefings and answers.
 - Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.
 
 ## Roadmap

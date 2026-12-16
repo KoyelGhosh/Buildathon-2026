@@ -20,7 +20,7 @@ Server component ──► repository layer ◄──┘
 
 API mutations follow the same path: route handler, principal check (`requireApiHospital` / `requireApiPatient`), consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
 
-Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 4 added patient and hospital accounts plus the patient-approved request workflow. Phase 5 will replace the deterministic demo memory with Geniffy.
+Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 4 added patient and hospital accounts plus the patient-approved request workflow. Phase 5 connects Geniffy as the memory layer (`src/lib/memory.ts`, `src/lib/memory-sync.ts`) with the deterministic demo memory kept as fallback (`MEMORY_PROVIDER`). PostgreSQL stays the exact record and alerts stay code-decided from it.
 
 ## Folders
 
@@ -30,10 +30,13 @@ src/components/            shell, auth, patients, patient (portal), visits, summ
 src/data/                  config.json: static site content (permanent control file)
 db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
 scripts/db-run.mjs         runs db/*.sql against Neon (npm run db:push / seed / db:verify)
+scripts/memory-sync.mjs    calls the dev-only sync route (npm run memory:sync)
 src/lib/config/            zod schema, types and validated config loader
 src/lib/repositories/      hospitals/doctors, patients, clinical data and approvals (async, Neon-backed)
 src/lib/server/            Neon client (db.ts, pooled URL), dev admin auth and scrypt password hashing
-src/lib/memory/            deterministic demo memory
+src/lib/memory.ts          Geniffy SDK wrapper: save, briefing, ask, delete visit source, forget space, fallback
+src/lib/memory-sync.ts     visit re-add after medicine/visit edits and the seeded-history backfill
+src/lib/memory/            deterministic demo memory fallback
 src/lib/alerts.ts          allergy and repeat-test rules
 src/lib/summary.ts         builds the summary from records
 src/lib/validation.ts      zod request schemas
@@ -79,15 +82,15 @@ NEON_DATABASE_URL_UNPOOLED=
 GENIFFY_API_KEY=
 ```
 
-`AUTH_*` and the dev-only admin variables drive sign-in; `PRODUCTION=true` additionally hides developer-only explanatory UI copy. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. The Geniffy variable is reserved for Phase 5.
+`AUTH_*` and the dev-only admin variables drive sign-in; `PRODUCTION=true` additionally hides developer-only explanatory UI copy. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. `GENIFFY_API_KEY` is read only in `src/lib/memory.ts`; `MEMORY_PROVIDER=auto|geniffy|demo` selects Geniffy, forced Geniffy, or the local demo fallback.
 
 `AUTH_URL` is the public origin: `http://localhost:3000` locally and `https://your-domain.com` in production. It must match the Google Cloud authorized redirect URI. `AUTH_GOOGLE_REDIRECT_URI` is kept as a reference value; Auth.js derives the actual callback from `AUTH_URL`.
 
 ## Known limits
 
 - Fictional test data only.
-- No Geniffy integration yet.
-- Mutations persist in PostgreSQL; re-seeding restores seeded demo rows but does not delete app-created rows.
+- Geniffy memory is eventually consistent (learning takes seconds to a minute) and admin dashboard clinical edits do not sync to Geniffy (use the hospital flows for edits that should update memory).
+- Mutations persist in PostgreSQL; re-seeding restores seeded demo rows but does not delete app-created rows. Run `npm run memory:sync` after seeding/resetting to backfill Geniffy.
 - English only. PS-01 lists Bengali and English as a must-have.
 - No automated test suite in Phase 1, by request.
 

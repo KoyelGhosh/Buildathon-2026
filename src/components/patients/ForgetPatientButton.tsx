@@ -31,10 +31,18 @@ export function ForgetPatientButton({
   async function erase() {
     setPending(true);
     try {
-      await api.deleteHistory(patientId);
-      toast.success(
-        showTechNotes ? common.toasts.historyDeleted : common.toasts.historyDeletedPlain
-      );
+      const result = await api.deleteHistory(patientId);
+      if (result.memoryErased === false) {
+        toast.warning(
+          showTechNotes
+            ? common.toasts.historyDeletedMemoryUnavailable
+            : common.toasts.historyDeletedPlain
+        );
+      } else {
+        toast.success(
+          showTechNotes ? common.toasts.historyDeleted : common.toasts.historyDeletedPlain
+        );
+      }
       setOpen(false);
       router.push("/patients");
       router.refresh();

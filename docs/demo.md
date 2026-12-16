@@ -21,4 +21,4 @@ Full Phase 4 round trip: register a brand-new hospital, approve it in `/admin`, 
 
 Seeded hospitals and patients intentionally have no credentials. For local takes without Google, the dev-only admin sign-in signs in as the first seeded doctor (Demo Hospital A) and keeps the admin dashboard available.
 
-Say that the data is fictional. Memory answers are still the deterministic demo layer until Phase 5 (Geniffy).
+Say that the data is fictional. Memory is provided by Geniffy (one space per patient) with a deterministic fallback: check the patient's "From memory" notes and ask a question (one Bengali quick-question is included) after approving a visit, and confirm the source on the Geniffy Requests page. Run `npm run memory:sync` after seeding/resetting before a demo so seeded visits are recallable.

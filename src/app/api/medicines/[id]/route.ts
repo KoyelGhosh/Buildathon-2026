@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getConfig } from "@/lib/config/load";
 import {
   apiError,
   parseIdParam,
@@ -8,6 +9,7 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
+import { syncVisitMemory } from "@/lib/memory-sync";
 import { getMedicineById, updateMedicine } from "@/lib/repositories/clinical";
 import { medicinePatchSchema } from "@/lib/validation";
 
@@ -38,8 +40,16 @@ export const PATCH = withApi<{ id: string }>(
       return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
     }
 
+    const config = getConfig();
     const updated = await updateMedicine(parsedId.id, parsed.data);
     if (!updated) return apiError("NOT_FOUND", 404);
-    return NextResponse.json({ id: updated.id });
+    const synced = await syncVisitMemory(updated.patientId, updated.visitId);
+    const memoryStatus =
+      synced.status === "saved"
+        ? config.common.status.memoryUpdated
+        : synced.status === "unavailable"
+          ? config.common.status.memoryUnavailable
+          : config.common.status.demoMemory;
+    return NextResponse.json({ id: updated.id, memoryStatus });
   }
 );

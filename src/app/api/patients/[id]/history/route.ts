@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getConfig } from "@/lib/config/load";
 import {
   apiError,
   auditLog,
@@ -7,6 +8,7 @@ import {
   requireApiHospital,
   withApi
 } from "@/lib/api-helpers";
+import { forgetPatientMemory } from "@/lib/memory";
 import { deletePatientHistory } from "@/lib/repositories/clinical";
 import { getPatient } from "@/lib/repositories/patients";
 
@@ -24,13 +26,22 @@ export const DELETE = withApi<{ id: string }>(
     const denied = await requireApiConsent(result.hospital.hospitalId, parsedId.id);
     if (denied) return denied;
 
+    const config = getConfig();
     await deletePatientHistory(parsedId.id);
+    const forgotten = await forgetPatientMemory(parsedId.id);
+    const memoryErased = forgotten.status === "erased";
     auditLog("patient_history_delete", {
       requestId: log.requestId,
       doctorId: result.hospital.doctorId,
       hospitalId: result.hospital.hospitalId,
       patientId: parsedId.id
     });
-    return NextResponse.json({ deleted: true });
+    return NextResponse.json({
+      deleted: true,
+      memoryErased,
+      memoryStatus: memoryErased
+        ? config.common.status.memoryUpdated
+        : config.common.status.memoryUnavailable
+    });
   }
 );

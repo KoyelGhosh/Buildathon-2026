@@ -38,8 +38,12 @@ export function MedicationTable({
     if (!next || next === medicine.dose) return;
     setPending(medicine.id);
     try {
-      await api.updateMedicine(medicine.id, { dose: next });
-      toast.success(common.toasts.medicineUpdated);
+      const result = await api.updateMedicine(medicine.id, { dose: next });
+      if (result.memoryStatus === common.status.memoryUnavailable) {
+        toast.warning(common.toasts.savedMemoryUnavailable);
+      } else {
+        toast.success(common.toasts.medicineUpdated);
+      }
       router.refresh();
     } catch (error) {
       notifyError(error, common.errors);
@@ -52,10 +56,16 @@ export function MedicationTable({
     const next = medicine.status === "active" ? "stopped" : "active";
     setPending(medicine.id);
     try {
-      await api.updateMedicine(medicine.id, { status: next });
-      toast.success(
-        next === "stopped" ? common.toasts.medicineStopped : common.toasts.medicineReactivated
-      );
+      const result = await api.updateMedicine(medicine.id, { status: next });
+      if (result.memoryStatus === common.status.memoryUnavailable) {
+        toast.warning(common.toasts.savedMemoryUnavailable);
+      } else {
+        toast.success(
+          next === "stopped"
+            ? common.toasts.medicineStopped
+            : common.toasts.medicineReactivated
+        );
+      }
       router.refresh();
     } catch (error) {
       notifyError(error, common.errors);

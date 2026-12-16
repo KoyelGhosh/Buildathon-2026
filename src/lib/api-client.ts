@@ -127,7 +127,7 @@ export const api = {
   updateMedicine(
     medicineId: string,
     patch: { status?: MedicineStatus; dose?: string }
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; memoryStatus?: string }> {
     return request(`/api/medicines/${encodeURIComponent(medicineId)}`, {
       method: "PATCH",
       body: JSON.stringify(patch)
@@ -145,7 +145,11 @@ export const api = {
       body: JSON.stringify({ question })
     });
   },
-  deleteHistory(patientId: string): Promise<{ deleted: boolean }> {
+  deleteHistory(patientId: string): Promise<{
+    deleted: boolean;
+    memoryErased?: boolean;
+    memoryStatus?: string;
+  }> {
     return request(`/api/patients/${encodeURIComponent(patientId)}/history`, {
       method: "DELETE"
     });
