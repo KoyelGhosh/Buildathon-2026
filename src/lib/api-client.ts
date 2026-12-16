@@ -7,6 +7,7 @@ import type {
   Hospital,
   Medicine,
   MedicineStatus,
+  MemoryCitation,
   Patient,
   PatientRecordSet,
   SummaryResult,
@@ -92,6 +93,7 @@ export type DecideRequestResponse = {
 export type MemoryResponse = {
   answer: string;
   source: string;
+  citations?: MemoryCitation[];
 };
 
 export const api = {

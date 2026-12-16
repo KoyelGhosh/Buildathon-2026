@@ -11,10 +11,12 @@
     "db:push": "node scripts/db-run.mjs",
     "seed": "node scripts/db-run.mjs seed",
     "db:verify": "node scripts/db-run.mjs --verify",
-    "db:reset": "node scripts/db-run.mjs reset"
+    "db:reset": "node scripts/db-run.mjs reset",
+    "memory:sync": "node scripts/memory-sync.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "geniffy": "^0.8.0",
     "next": "16.5.1",
     "next-auth": "5.0.0-beta.32",
     "react": "19.3.1",

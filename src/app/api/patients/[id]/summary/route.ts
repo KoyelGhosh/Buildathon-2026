@@ -11,7 +11,7 @@ import {
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getPatient } from "@/lib/repositories/patients";
-import { buildSummary } from "@/lib/summary";
+import { buildSummaryWithMemory } from "@/lib/memory";
 import { summaryInputSchema } from "@/lib/validation";
 
 export const POST = withApi<{ id: string }>(
@@ -40,7 +40,7 @@ export const POST = withApi<{ id: string }>(
       getHospitalNames()
     ]);
     return NextResponse.json(
-      buildSummary(records, parsed.data.reason, hospitalNames)
+      await buildSummaryWithMemory(parsedId.id, records, parsed.data.reason, hospitalNames)
     );
   }
 );

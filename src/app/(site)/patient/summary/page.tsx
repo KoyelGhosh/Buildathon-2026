@@ -1,8 +1,8 @@
 import { getConfig } from "@/lib/config/load";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
+import { buildSummaryWithMemory } from "@/lib/memory";
 import { requirePatient } from "@/lib/session";
-import { buildSummary } from "@/lib/summary";
 import { SummaryPanel } from "@/components/summary/SummaryPanel";
 import { PageHeader } from "@/components/ui/primitives";
 
@@ -16,7 +16,8 @@ export default async function PatientSummaryPage() {
     getHospitalNames()
   ]);
   const latestVisit = records.visits[0] ?? null;
-  const initial = buildSummary(
+  const initial = await buildSummaryWithMemory(
+    patient.id,
     records,
     latestVisit?.reason ?? config.memory.defaultCue,
     hospitalNames

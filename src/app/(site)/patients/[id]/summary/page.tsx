@@ -4,8 +4,8 @@ import { getConfig } from "@/lib/config/load";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getConsent, getPatient } from "@/lib/repositories/patients";
+import { buildSummaryWithMemory } from "@/lib/memory";
 import { requireHospital } from "@/lib/session";
-import { buildSummary } from "@/lib/summary";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { SummaryPanel } from "@/components/summary/SummaryPanel";
 import { Badge, PageHeader } from "@/components/ui/primitives";
@@ -44,7 +44,8 @@ export default async function SummaryPage({
     getHospitalNames()
   ]);
   const latestVisit = records.visits[0] ?? null;
-  const initial = buildSummary(
+  const initial = await buildSummaryWithMemory(
+    patient.id,
     records,
     latestVisit?.reason ?? config.memory.defaultCue,
     hospitalNames

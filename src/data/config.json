@@ -156,6 +156,7 @@
       "pending": "pending",
       "memoryUpdating": "Memory updating",
       "memoryUnavailable": "Memory unavailable",
+      "geniffyMemory": "Memory",
       "demoMemory": "Demo memory",
       "consentGranted": "Consent granted",
       "consentRevoked": "Consent revoked"
@@ -798,6 +799,10 @@
       "readTimeTemplate": "Read time: ~{seconds} sec",
       "briefingCueTemplate": "// Briefing tailored to cue: \"{cue}\"",
       "briefingEmpty": "No memory facts are available yet.",
+      "memoryTitle": "From memory",
+      "memoryEmpty": "Nothing stored in memory supports that yet.",
+      "memoryUnavailable": "Memory is temporarily unavailable. Showing the record-built briefing.",
+      "citationsTitle": "Based on",
       "askTitle": "\"What do you remember?\"",
       "askDescription": "Ask natural-language clinical questions against this patient's cross-hospital memory.",
       "askPlaceholder": "What allergies and recent blood tests does this patient have?",
@@ -806,7 +811,8 @@
       "quickQuestions": [
         "Does the patient have any antibiotic allergies?",
         "What treatment did Hospital A give?",
-        "Was a CBC done recently?"
+        "Was a CBC done recently?",
+        "রোগীর অ্যালার্জি কী?"
       ],
       "noAlerts": "No safety alerts for the latest visit.",
       "alertsTitle": "Safety alerts",

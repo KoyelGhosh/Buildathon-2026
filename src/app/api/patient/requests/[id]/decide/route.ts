@@ -15,8 +15,9 @@ import {
   rejectRequest,
   revertClaim
 } from "@/lib/repositories/approvals";
+import { rememberVisit } from "@/lib/memory";
 import { createVisit } from "@/lib/repositories/clinical";
-import { getDoctorById } from "@/lib/repositories/doctors";
+import { getDoctorById, getHospitalName } from "@/lib/repositories/doctors";
 import { getConsent, setConsent } from "@/lib/repositories/patients";
 import { approvalDecisionSchema, visitInputSchema } from "@/lib/validation";
 
@@ -76,6 +77,7 @@ export const POST = withApi<{ id: string }>(
       return apiError("CONFLICT", 409, { form: "This request has already been decided." });
     }
 
+    let created: Awaited<ReturnType<typeof createVisit>> | null = null;
     try {
       if (claimed.kind === "record") {
         const visitPayload = visitInputSchema.safeParse(claimed.payload);
@@ -92,7 +94,7 @@ export const POST = withApi<{ id: string }>(
             form: "The attending doctor is no longer in this hospital's directory."
           });
         }
-        await createVisit({
+        created = await createVisit({
           ...visitPayload.data,
           patientId: patient.id,
           hospitalId: claimed.hospitalId,
@@ -108,6 +110,39 @@ export const POST = withApi<{ id: string }>(
       throw error;
     }
 
+    const config = getConfig();
+    let memoryStatus: string | undefined;
+    if (created) {
+      try {
+        const hospitalName = await getHospitalName(claimed.hospitalId);
+        const remembered = await rememberVisit({
+          patientId: patient.id,
+          patientName: patient.name,
+          hospitalName,
+          visit: created.visit,
+          medicines: created.medicine ? [created.medicine] : [],
+          allergies: created.allergies,
+          tests: created.test ? [created.test] : []
+        });
+        memoryStatus =
+          remembered.status === "saved"
+            ? config.common.status.memoryUpdating
+            : remembered.status === "unavailable"
+              ? config.common.status.memoryUnavailable
+              : config.common.status.demoMemory;
+      } catch {
+        memoryStatus = config.common.status.memoryUnavailable;
+        console.warn(
+          JSON.stringify({
+            type: "memory_error",
+            op: "remember_visit",
+            patientId: patient.id,
+            requestId: null
+          })
+        );
+      }
+    }
+
     auditLog("approval_decision", {
       requestId: log.requestId,
       hospitalId: claimed.hospitalId,
@@ -118,7 +153,7 @@ export const POST = withApi<{ id: string }>(
     return NextResponse.json({
       status: "approved",
       kind: claimed.kind,
-      memoryStatus: getConfig().common.status.memoryUpdating
+      ...(memoryStatus ? { memoryStatus } : {})
     });
   }
 );

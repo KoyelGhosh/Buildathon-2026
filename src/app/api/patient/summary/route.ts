@@ -8,7 +8,7 @@ import {
 } from "@/lib/api-helpers";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
-import { buildSummary } from "@/lib/summary";
+import { buildSummaryWithMemory } from "@/lib/memory";
 import { summaryInputSchema } from "@/lib/validation";
 
 // The patient's own summary: same code-built briefing, own row only.
@@ -27,5 +27,7 @@ export const POST = withApi("/api/patient/summary", async (request, _context, lo
     getRecordSet(result.patient.id),
     getHospitalNames()
   ]);
-  return NextResponse.json(buildSummary(records, parsed.data.reason, hospitalNames));
+  return NextResponse.json(
+    await buildSummaryWithMemory(result.patient.id, records, parsed.data.reason, hospitalNames)
+  );
 });

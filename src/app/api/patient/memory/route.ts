@@ -6,7 +6,7 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
-import { answerMemory } from "@/lib/memory/demo";
+import { answerMemoryQuestion } from "@/lib/memory";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
 import { memoryInputSchema } from "@/lib/validation";
@@ -27,5 +27,7 @@ export const POST = withApi("/api/patient/memory", async (request, _context, log
     getRecordSet(result.patient.id),
     getHospitalNames()
   ]);
-  return NextResponse.json(answerMemory(parsed.data.question, records, hospitalNames));
+  return NextResponse.json(
+    await answerMemoryQuestion(result.patient.id, parsed.data.question, records, hospitalNames)
+  );
 });

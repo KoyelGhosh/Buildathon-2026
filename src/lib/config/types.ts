@@ -123,10 +123,23 @@ export type BriefingLine = {
   text: string;
 };
 
+export type MemoryProvider = "geniffy" | "demo" | "unavailable";
+
+export type MemoryBriefing = {
+  provider: MemoryProvider;
+  text: string;
+};
+
+export type MemoryCitation = {
+  text: string;
+  date?: string | null;
+};
+
 export type SummaryResult = {
   cue: string;
   briefing: BriefingLine[];
   alerts: Alert[];
   readSeconds: number;
   source: string;
+  memory?: MemoryBriefing;
 };

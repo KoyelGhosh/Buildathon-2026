@@ -8,7 +8,7 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
-import { answerMemory } from "@/lib/memory/demo";
+import { answerMemoryQuestion } from "@/lib/memory";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getPatient } from "@/lib/repositories/patients";
@@ -40,7 +40,7 @@ export const POST = withApi<{ id: string }>(
       getHospitalNames()
     ]);
     return NextResponse.json(
-      answerMemory(parsed.data.question, records, hospitalNames)
+      await answerMemoryQuestion(parsedId.id, parsed.data.question, records, hospitalNames)
     );
   }
 );

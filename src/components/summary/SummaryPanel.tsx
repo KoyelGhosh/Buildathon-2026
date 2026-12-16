@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import type { AppConfig, SummaryResult } from "@/lib/config/types";
+import type { AppConfig, MemoryCitation, SummaryResult } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
@@ -36,6 +36,8 @@ export function SummaryPanel({
   const [loading, setLoading] = useState(false);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [answerSource, setAnswerSource] = useState(initial.source);
+  const [citations, setCitations] = useState<MemoryCitation[]>([]);
   const [asking, setAsking] = useState(false);
 
   async function generate() {
@@ -71,6 +73,8 @@ export function SummaryPanel({
         ? await api.askOwnMemory(text)
         : await api.askMemory(patient.id, text);
       setAnswer(result.answer);
+      setAnswerSource(result.source);
+      setCitations(result.citations ?? []);
       toast.success(
         showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
       );
@@ -150,6 +154,19 @@ export function SummaryPanel({
                   • <strong>{line.label}:</strong> {line.text}
                 </div>
               ))}
+              {summary.memory?.provider === "geniffy" && summary.memory.text ? (
+                <>
+                  <div className="briefing-heading" style={{ marginTop: "0.75rem" }}>
+                    {copy.memoryTitle}
+                  </div>
+                  <div style={{ whiteSpace: "pre-wrap" }}>{summary.memory.text}</div>
+                </>
+              ) : null}
+              {summary.memory?.provider === "unavailable" ? (
+                <div className="muted" style={{ marginTop: "0.75rem" }}>
+                  {copy.memoryUnavailable}
+                </div>
+              ) : null}
             </Terminal>
             <div className="read-row">
               {showTechNotes ? (
@@ -209,9 +226,19 @@ export function SummaryPanel({
             </div>
             <Terminal className="briefing-terminal">
               <div className="muted" style={{ marginBottom: "0.25rem" }}>
-                {summary.source}
+                {answerSource}
               </div>
               <div>{answer || copy.askEmpty}</div>
+              {citations.length ? (
+                <div style={{ marginTop: "0.75rem" }}>
+                  <div className="muted">{copy.citationsTitle}</div>
+                  {citations.map((citation, index) => (
+                    <div key={`${citation.text}-${index}`} className="briefing-line">
+                      • {citation.text}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
             </Terminal>
           </div>
         </Card>
