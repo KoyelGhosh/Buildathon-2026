@@ -12,9 +12,11 @@ import {
   getPatient,
   listPatientsForHospital
 } from "@/lib/repositories/patients";
+import { getPatientProfile } from "@/lib/memory";
 import { requireHospital } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { MedicationTable } from "@/components/patients/MedicationTable";
+import { MemoryProfileCard } from "@/components/patients/MemoryProfileCard";
 import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
 import { PatientSwitcher } from "@/components/patients/PatientSwitcher";
 import {
@@ -61,6 +63,12 @@ export default async function PatientDetailPage({
     listPatientsForHospital(hospitalSession.hospitalId)
   ]);
   const doctorById = Object.fromEntries(doctors.map((item) => [item.id, item]));
+  const memoryProfile = await getPatientProfile(
+    patient.id,
+    patient.name,
+    records,
+    hospitalNames
+  );
 
   const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
   function groupMembers(name: string): string {
@@ -244,6 +252,12 @@ export default async function PatientDetailPage({
               )}
             </div>
           </Card>
+
+          <MemoryProfileCard
+            profile={memoryProfile}
+            copy={config.common.memoryProfile}
+            status={config.common.status}
+          />
 
           <ForgetPatientButton
             patientId={patient.id}

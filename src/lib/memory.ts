@@ -1,18 +1,21 @@
 import "server-only";
-import { Geniffy, GeniffyError, NotFoundError } from "geniffy";
+import { Geniffy, GeniffyError, NotFoundError, type Profile } from "geniffy";
 import { getConfig } from "@/lib/config/load";
 import type {
   Allergy,
   DiagnosticTest,
   Medicine,
   MemoryBriefing,
+  MemoryBriefingPart,
   MemoryCitation,
+  MemoryProfile,
+  MemoryProfileItem,
   MemoryProvider,
   PatientRecordSet,
   SummaryResult,
   Visit
 } from "@/lib/config/types";
-import { answerMemory } from "@/lib/memory/demo";
+import { answerMemory, buildDemoExport, buildDemoProfile } from "@/lib/memory/demo";
 import { buildSummary } from "@/lib/summary";
 import { buildVisitFactLines } from "@/lib/visit-facts";
 
@@ -194,19 +197,171 @@ export async function forgetPatientMemory(
   }
 }
 
-/** Geniffy notes for the summary cue. Empty text means nothing is held yet. */
+const EMPTY_PARTS: MemoryBriefingPart[] = [];
+
+function dateOnly(value: string | null | undefined): string | null {
+  return value ? value.slice(0, 10) : null;
+}
+
+function joinMeta(parts: (string | null | undefined)[]): string | null {
+  const kept = parts.filter((item): item is string => Boolean(item && item.trim()));
+  return kept.length ? kept.join(" · ") : null;
+}
+
+function emptyBriefing(provider: MemoryProvider): MemoryBriefing {
+  return {
+    provider,
+    text: "",
+    episodes: EMPTY_PARTS,
+    lessons: EMPTY_PARTS,
+    intentions: EMPTY_PARTS
+  };
+}
+
+/** Geniffy notes and their parts for the summary cue. Empty text means nothing is held yet. */
 export async function recallBriefing(
   patientId: string,
   cue: string
 ): Promise<MemoryBriefing> {
-  if (memoryMode() === "demo") return { provider: "demo", text: "" };
+  if (memoryMode() === "demo") return emptyBriefing("demo");
   try {
+    const config = getConfig();
     const bound = client().space(spaceForPatient(patientId));
-    const text = await bound.briefing({ cue });
-    return { provider: "geniffy", text: text.trim() };
+    const full = await bound.briefingFull({ cue });
+    const limit = config.memory.briefing.recentLimit;
+    const episodes: MemoryBriefingPart[] = full.episodes
+      .slice(0, limit)
+      .map((episode) => ({
+        title: episode.title ?? null,
+        text: episode.what_happened ?? episode.outcome ?? episode.title ?? "",
+        meta: joinMeta([
+          dateOnly(episode.ended_at ?? episode.started_at),
+          episode.what_happened ? episode.outcome : null
+        ])
+      }))
+      .filter((part) => part.text.trim().length > 0);
+    const lessons: MemoryBriefingPart[] = full.lessons
+      .map((lesson) => ({
+        title: null,
+        text: lesson.statement ?? "",
+        meta: joinMeta([lesson.why, lesson.applies_when])
+      }))
+      .filter((part) => part.text.trim().length > 0);
+    const intentions: MemoryBriefingPart[] = full.due
+      .filter((item) => item.status !== "done" && item.status !== "dropped")
+      .map((item) => ({
+        title: null,
+        text: item.what ?? "",
+        meta: joinMeta([
+          item.overdue ? config.pages.summary.memoryOverdueLabel : null,
+          item.due ?? item.when ?? dateOnly(item.at)
+        ])
+      }))
+      .filter((part) => part.text.trim().length > 0);
+    return {
+      provider: "geniffy",
+      text: full.briefing.trim(),
+      episodes,
+      lessons,
+      intentions
+    };
   } catch (error) {
     logMemoryError("briefing", patientId, error);
-    return { provider: fallbackProvider(), text: "" };
+    return emptyBriefing(fallbackProvider());
+  }
+}
+
+function profileItemFrom(raw: unknown): MemoryProfileItem | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as {
+    statement?: unknown;
+    value?: unknown;
+    since?: unknown;
+    clash?: unknown;
+  };
+  const text = [item.statement, item.value]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)
+    ?.trim();
+  if (!text) return null;
+  return {
+    text,
+    since: typeof item.since === "string" ? dateOnly(item.since) : null,
+    clash: Boolean(item.clash)
+  };
+}
+
+function normalizeProfile(profile: Profile): MemoryProfile {
+  const lasting = (profile.lasting as unknown[])
+    .map(profileItemFrom)
+    .filter((item): item is MemoryProfileItem => item !== null);
+  const current = (profile.current as unknown[])
+    .map(profileItemFrom)
+    .filter((item): item is MemoryProfileItem => item !== null);
+  const seen = new Set<string>();
+  const clashes: MemoryProfileItem[] = [];
+  for (const item of [...lasting, ...current]) {
+    if (!item.clash || seen.has(item.text)) continue;
+    seen.add(item.text);
+    clashes.push(item);
+  }
+  return {
+    provider: "geniffy",
+    lasting,
+    current,
+    clashes,
+    memoryCount: profile.memories ?? 0
+  };
+}
+
+function unavailableProfile(): MemoryProfile {
+  return {
+    provider: "unavailable",
+    lasting: [],
+    current: [],
+    clashes: [],
+    memoryCount: 0
+  };
+}
+
+/** Lasting and current traits from Geniffy, or the deterministic Postgres profile. */
+export async function getPatientProfile(
+  patientId: string,
+  patientName: string,
+  records: PatientRecordSet,
+  hospitalNames: Record<string, string>
+): Promise<MemoryProfile> {
+  if (memoryMode() === "demo") return buildDemoProfile(records, hospitalNames);
+  try {
+    const bound = client().space(spaceForPatient(patientId));
+    const profile = await bound.profile(patientName);
+    return normalizeProfile(profile);
+  } catch (error) {
+    logMemoryError("profile", patientId, error);
+    if (fallbackProvider() === "demo") return buildDemoProfile(records, hospitalNames);
+    return unavailableProfile();
+  }
+}
+
+/** Full memory export for the patient's own space; demo mode exports Postgres records. */
+export async function exportPatientMemory(
+  patientId: string,
+  patientName: string,
+  records: PatientRecordSet
+): Promise<Record<string, unknown> | null> {
+  if (memoryMode() === "demo") return buildDemoExport(patientId, patientName, records);
+  try {
+    const bound = client().space(spaceForPatient(patientId));
+    const exported = await bound.export();
+    return {
+      provider: "geniffy",
+      patient: { id: patientId, name: patientName },
+      space: spaceForPatient(patientId),
+      ...(exported as unknown as Record<string, unknown>)
+    };
+  } catch (error) {
+    logMemoryError("export", patientId, error);
+    if (fallbackProvider() === "demo") return buildDemoExport(patientId, patientName, records);
+    return null;
   }
 }
 

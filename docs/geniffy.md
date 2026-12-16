@@ -5,8 +5,10 @@ Phase 5 connects [Geniffy](https://geniffy.com) as CareThread's memory layer. On
 | Function | Where | SDK call | Purpose |
 |---|---|---|---|
 | `spaceForPatient` / `rememberVisit` | `src/lib/memory.ts` | `client.space("patient_" + id)`, `setPerson(name)`, `memories.add({ text, title, externalId, saidAt, timezone, labels })` | Save one approved visit as one source (`externalId: "visit-" + visitId`) |
-| `recallBriefing` | `src/lib/memory.ts` | `briefing({ cue })` | "From memory" notes block in the 30-second summary |
+| `recallBriefing` | `src/lib/memory.ts` | `briefingFull({ cue })` | "From memory" notes block in the 30-second summary plus `episodes`, `lessons` and `intentions` parts |
 | `askPatientMemory` | `src/lib/memory.ts` | `ask(question)` | "What do you remember?" answer plus the memories it rests on as citations |
+| `getPatientProfile` | `src/lib/memory.ts` | `profile(patientName)` | Memory profile card: lasting vs current traits and `clash` items; demo fallback derives from PostgreSQL |
+| `exportPatientMemory` | `src/lib/memory.ts` | `export()` | Patient-own "Download my memory" JSON (`/api/patient/memory/export`); demo fallback exports PostgreSQL records |
 | `syncVisitMemory` / `syncAllMemory` | `src/lib/memory-sync.ts` | `memories.add()` under the same `externalId` | Re-add a visit after correction/edit; backfill seeded history |
 | `forgetVisit` | `src/lib/memory.ts` | `sources.delete({ externalId })` | Remove a deleted visit's source |
 | `forgetPatientMemory` | `src/lib/memory.ts` | `forgetSpace("patient_" + id)` | "Forget me": erase the whole space |
@@ -28,7 +30,15 @@ Phase 5 connects [Geniffy](https://geniffy.com) as CareThread's memory layer. On
 - `geniffy`: force Geniffy; failures surface as "Memory unavailable" (summary notes block, ask box, medicine/visit/forget statuses).
 - `demo`: force the local demo memory (the off-switch).
 
-A failed memory save never discards the PostgreSQL record. Learning is asynchronous (seconds to a minute), so a save returns "Memory updating"; `sources.wait()` is used only in tests/sync, never in a user request. Geniffy errors are logged with ids and `requestId` only — never memory or visit text.
+A failed memory save never discards the PostgreSQL record. Learning is asynchronous (seconds to a minute), so a save returns "Memory updating"; `sources.wait()` is used only in tests/sync, never in a user request. Geniffy errors are logged with ids and `requestId` only — never memory or visit text. Profile and export follow the same fallback: `auto` serves the deterministic PostgreSQL profile/export labelled "Demo memory", while forced `geniffy` shows "Memory unavailable" (export returns `503 MEMORY_UNAVAILABLE`).
+
+## Product extras (Phase 5.5)
+
+- Summary depth: `recallBriefing` calls `briefingFull({ cue })` and `SummaryPanel` shows the briefing text plus sections for `episodes` (title, what happened, outcome/date), `lessons` (statement, why/when it applies — e.g. a treatment that did not help) and open `intentions` from `due` (what, due/when, overdue). Empty sections are hidden; parts render only when Geniffy is the provider (the PostgreSQL briefing already covers the demo path).
+- Patient profile: `MemoryProfileCard` is rendered on the hospital patient page (`/patients/[id]`, inside the consent gate so it only runs after consent) and on the patient's own portal page (`/patient`, session row only). It lists `lasting` and `current` items from `profile(patientName)`, flags `clash: true` items in a warning box, and shows "Since" dates when present. Demo fallback derives lasting traits (allergies, diagnoses, tests) and current items (latest visit, active medicines) from PostgreSQL and reports allergy-group clashes.
+- Patient control: the patient portal has "Download my memory" (`MemoryExportButton`), which fetches `GET /api/patient/memory/export`. The route takes no patient id parameter — the space comes only from the signed-in patient session row — and returns a JSON attachment of `export()` (or the demo PostgreSQL export). Hospitals cannot call it.
+- Bengali dictation: `src/lib/client/dictation.ts` wraps the Web Speech API with a `lang` parameter. The visit form (reason/diagnosis) and the summary ask box each have an `EN` / `বাংলা` toggle setting `en-IN` or `bn-IN`; transcripts fill the field/input verbatim and no translation or transliteration runs, so Bengali words are saved as typed in visits and facts. `features.voiceDictation` still gates the button.
+- Built-with config: `opencode.json` at the repo root adds the `opencode-geniffy` plugin (`"plugin": ["opencode-geniffy"]`). The per-machine sign-in (`opencode mcp auth geniffy`, then `geniffy login` in a chat) and the screenshot proof are manual Phase 6 items.
 
 ## Visit text
 

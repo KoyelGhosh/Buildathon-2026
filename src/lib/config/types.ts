@@ -125,14 +125,37 @@ export type BriefingLine = {
 
 export type MemoryProvider = "geniffy" | "demo" | "unavailable";
 
+export type MemoryBriefingPart = {
+  title?: string | null;
+  text: string;
+  meta?: string | null;
+};
+
 export type MemoryBriefing = {
   provider: MemoryProvider;
   text: string;
+  episodes: MemoryBriefingPart[];
+  lessons: MemoryBriefingPart[];
+  intentions: MemoryBriefingPart[];
 };
 
 export type MemoryCitation = {
   text: string;
   date?: string | null;
+};
+
+export type MemoryProfileItem = {
+  text: string;
+  since?: string | null;
+  clash?: boolean;
+};
+
+export type MemoryProfile = {
+  provider: MemoryProvider;
+  lasting: MemoryProfileItem[];
+  current: MemoryProfileItem[];
+  clashes: MemoryProfileItem[];
+  memoryCount: number;
 };
 
 export type SummaryResult = {

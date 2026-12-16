@@ -1,5 +1,9 @@
 import { getConfig } from "@/lib/config/load";
-import type { PatientRecordSet } from "@/lib/config/types";
+import type {
+  MemoryProfile,
+  MemoryProfileItem,
+  PatientRecordSet
+} from "@/lib/config/types";
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -83,5 +87,124 @@ export function answerMemory(
   return {
     answer: emptyValue ? fill(intent.template, values) : intent.empty,
     source: config.common.status.demoMemory
+  };
+}
+
+export function buildDemoProfile(
+  records: PatientRecordSet,
+  hospitalNames: Record<string, string>
+): MemoryProfile {
+  const config = getConfig();
+  const profileCopy = config.memory.profile;
+  const limit = config.memory.briefing.recentLimit;
+  const hospitalName = (id: string) => hospitalNames[id] ?? id;
+
+  const lasting: MemoryProfileItem[] = [
+    ...records.allergies.map((allergy) => ({
+      text: fill(profileCopy.allergyTemplate, {
+        name: allergy.name,
+        severity: allergy.severity,
+        date: allergy.recordedAt,
+        hospital: hospitalName(allergy.hospitalId)
+      }),
+      since: allergy.recordedAt
+    })),
+    ...records.visits.slice(0, limit).map((visit) => ({
+      text: fill(profileCopy.diagnosisTemplate, {
+        diagnosis: visit.diagnosis,
+        date: visit.date,
+        hospital: hospitalName(visit.hospitalId)
+      }),
+      since: visit.date
+    })),
+    ...records.tests.slice(0, limit).map((test) => ({
+      text: fill(profileCopy.testTemplate, {
+        name: test.name,
+        date: test.date,
+        hospital: hospitalName(test.hospitalId),
+        result: test.result
+      }),
+      since: test.date
+    }))
+  ];
+
+  const current: MemoryProfileItem[] = [
+    ...records.visits.slice(0, 1).map((visit) => ({
+      text: fill(profileCopy.visitTemplate, {
+        date: visit.date,
+        hospital: hospitalName(visit.hospitalId),
+        reason: visit.reason
+      }),
+      since: visit.date
+    })),
+    ...records.medicines
+      .filter((medicine) => medicine.status === "active")
+      .map((medicine) => ({
+        text: fill(profileCopy.medicationTemplate, {
+          name: medicine.name,
+          dose: medicine.dose
+        }),
+        since: medicine.prescribedAt
+      }))
+  ];
+
+  const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
+  const clashes: MemoryProfileItem[] = [];
+  const seen = new Set<string>();
+  for (const medicine of records.medicines.filter((item) => item.status === "active")) {
+    const medicineName = medicine.name.trim().toLowerCase();
+    for (const allergy of records.allergies) {
+      const allergyName = allergy.name.trim().toLowerCase();
+      const groupKey = Object.keys(drugGroups).find((key) => {
+        const members = drugGroups[key].map((item) => item.trim().toLowerCase());
+        return key.trim().toLowerCase() === allergyName || members.includes(allergyName);
+      });
+      const members = groupKey
+        ? drugGroups[groupKey].map((item) => item.trim().toLowerCase())
+        : [allergyName];
+      if (!members.includes(medicineName) && medicineName !== allergyName) continue;
+      const key = `${medicineName}:${allergy.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      clashes.push({
+        text: fill(config.alerts.allergyTemplate, {
+          medicine: medicine.name,
+          allergy: allergy.name,
+          date: allergy.recordedAt,
+          hospital: hospitalName(allergy.hospitalId)
+        }),
+        since: allergy.recordedAt,
+        clash: true
+      });
+    }
+  }
+
+  return {
+    provider: "demo",
+    lasting,
+    current,
+    clashes,
+    memoryCount:
+      records.visits.length +
+      records.medicines.length +
+      records.allergies.length +
+      records.tests.length
+  };
+}
+
+export function buildDemoExport(
+  patientId: string,
+  patientName: string,
+  records: PatientRecordSet
+): Record<string, unknown> {
+  return {
+    provider: "demo",
+    exported_at: new Date().toISOString(),
+    stored_in: "postgresql",
+    patient: { id: patientId, name: patientName },
+    visits: records.visits,
+    medicines: records.medicines,
+    allergies: records.allergies,
+    tests: records.tests
   };
 }

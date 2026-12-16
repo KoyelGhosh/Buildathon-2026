@@ -83,6 +83,7 @@ export default async function SummaryPage({
         initial={initial}
         copy={copy}
         common={config.common}
+        features={config.features}
       />
     </>
   );

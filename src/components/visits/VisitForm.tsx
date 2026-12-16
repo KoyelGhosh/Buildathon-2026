@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
 import { ApiError, api } from "@/lib/api-client";
+import { startDictation, type DictationLang } from "@/lib/client/dictation";
 import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import {
@@ -72,6 +73,7 @@ export function VisitForm({
   const [factPreview, setFactPreview] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [dictLang, setDictLang] = useState<DictationLang>("en-IN");
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -209,34 +211,15 @@ export function VisitForm({
 
   function dictate(field: "reason" | "diagnosis") {
     if (!features.voiceDictation) {
-      toast.info(copy.dictateUnsupported);
+      toast.info(common.voice.unsupported);
       return;
     }
-    const speechWindow = window as typeof window & {
-      SpeechRecognition?: new () => {
-        lang: string;
-        onresult: (event: { results: { 0: { 0: { transcript: string } } } }) => void;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        onresult: (event: { results: { 0: { 0: { transcript: string } } } }) => void;
-        start: () => void;
-      };
-    };
-    const Recognition =
-      speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
-    if (!Recognition) {
-      toast.info(copy.dictateUnsupported);
+    const status = startDictation(dictLang, (text) => update(field, text));
+    if (status === "unsupported") {
+      toast.info(common.voice.unsupported);
       return;
     }
-    const recognition = new Recognition();
-    recognition.lang = "en-IN";
-    recognition.onresult = (event) => {
-      update(field, event.results[0][0].transcript);
-    };
-    recognition.start();
-    toast.info(copy.dictatePrompt);
+    toast.info(dictLang === "en-IN" ? common.voice.promptEn : common.voice.promptBn);
   }
 
   function loadPreset(values: NewVisitCopy["presets"][number]["values"]) {
@@ -283,6 +266,23 @@ export function VisitForm({
             </div>
           ) : null}
 
+          <div className="inline-actions" style={{ justifyContent: "space-between" }}>
+            <span className="label">{common.voice.langLabel}</span>
+            <div className="inline-actions" role="group" aria-label={common.voice.langLabel}>
+              {(["en-IN", "bn-IN"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  className={`btn btn-sm ${dictLang === lang ? "btn-primary" : "btn-outline"}`}
+                  aria-pressed={dictLang === lang}
+                  onClick={() => setDictLang(lang)}
+                >
+                  {lang === "en-IN" ? common.voice.enLabel : common.voice.bnLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <Field label={copy.doctorLabel} required error={fieldErrors.doctorId}>
             <select
               className="select"
@@ -319,7 +319,7 @@ export function VisitForm({
                   className="btn btn-secondary dictate-btn"
                   onClick={() => dictate("reason")}
                 >
-                  {copy.dictateLabel}
+                  {common.voice.dictateLabel}
                 </button>
               }
             >
@@ -341,10 +341,10 @@ export function VisitForm({
               <button
                 type="button"
                 className="btn btn-secondary dictate-btn"
-                onClick={() => dictate("diagnosis")}
-              >
-                {copy.dictateLabel}
-              </button>
+              onClick={() => dictate("diagnosis")}
+            >
+              {common.voice.dictateLabel}
+            </button>
             }
           >
             <textarea

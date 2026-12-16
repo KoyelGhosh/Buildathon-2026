@@ -20,7 +20,7 @@ Server component ──► repository layer ◄──┘
 
 API mutations follow the same path: route handler, principal check (`requireApiHospital` / `requireApiPatient`), consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
 
-Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 4 added patient and hospital accounts plus the patient-approved request workflow. Phase 5 connects Geniffy as the memory layer (`src/lib/memory.ts`, `src/lib/memory-sync.ts`) with the deterministic demo memory kept as fallback (`MEMORY_PROVIDER`). PostgreSQL stays the exact record and alerts stay code-decided from it.
+Phase 2 kept the repository and route interfaces and replaced the in-memory store with Neon-backed repositories (`@neondatabase/serverless` raw SQL; `db/*.sql` is the schema source of truth). Phase 4 added patient and hospital accounts plus the patient-approved request workflow. Phase 5 connects Geniffy as the memory layer (`src/lib/memory.ts`, `src/lib/memory-sync.ts`) with the deterministic demo memory kept as fallback (`MEMORY_PROVIDER`). Phase 5.5 adds `briefingFull()` parts to summaries, `profile()` cards on the patient pages, patient-own `export()` download and the `en-IN`/`bn-IN` dictation toggle. PostgreSQL stays the exact record and alerts stay code-decided from it.
 
 ## Folders
 
@@ -34,9 +34,10 @@ scripts/memory-sync.mjs    calls the dev-only sync route (npm run memory:sync)
 src/lib/config/            zod schema, types and validated config loader
 src/lib/repositories/      hospitals/doctors, patients, clinical data and approvals (async, Neon-backed)
 src/lib/server/            Neon client (db.ts, pooled URL), dev admin auth and scrypt password hashing
-src/lib/memory.ts          Geniffy SDK wrapper: save, briefing, ask, delete visit source, forget space, fallback
+src/lib/memory.ts          Geniffy SDK wrapper: save, briefingFull parts, ask, profile, export, delete visit source, forget space, fallback
 src/lib/memory-sync.ts     visit re-add after medicine/visit edits and the seeded-history backfill
-src/lib/memory/            deterministic demo memory fallback
+src/lib/memory/            deterministic demo memory, profile and export fallback
+src/lib/client/dictation.ts Web Speech API wrapper (en-IN / bn-IN lang only)
 src/lib/alerts.ts          allergy and repeat-test rules
 src/lib/summary.ts         builds the summary from records
 src/lib/validation.ts      zod request schemas

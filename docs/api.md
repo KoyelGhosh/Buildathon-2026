@@ -20,7 +20,7 @@ Authentication uses Auth.js:
 | `GET /api/patients/[id]/visits` | `limit`, `offset` query params | Visit history; requires consent |
 | `POST /api/patients/[id]/visits` | see `docs/fields.md` | Creates a pending `record` approval request, not a visit; `201 {requestId, status}`; `409` if one is already pending. Consent is granted when the patient approves |
 | `POST /api/patients/[id]/check` | date, medicine, allergy, test | Live alerts and fact preview; saves nothing; requires consent |
-| `POST /api/patients/[id]/summary` | `{ "reason": string }` | Records, alerts and 30-second briefing plus the `memory` notes block (`{ provider, text }` from Geniffy `briefing({ cue })`, or demo fallback); requires consent |
+| `POST /api/patients/[id]/summary` | `{ "reason": string }` | Records, alerts and 30-second briefing plus the `memory` block (`{ provider, text, episodes, lessons, intentions }` from Geniffy `briefingFull({ cue })`, or demo fallback); requires consent |
 | `POST /api/patients/[id]/memory` | `{ "question": string }` | "What do you remember?" answer via Geniffy `ask()` with optional `citations`, or demo fallback; requires consent |
 | `DELETE /api/patients/[id]/history` | none | Delete the patient's records and erase the Geniffy space; returns `{ deleted, memoryErased, memoryStatus }`; requires consent |
 | `PATCH /api/visits/[id]` | visit fields | Edit a visit and re-add its Geniffy source under the same `visit-<id>` externalId; creator hospital only (`403 FORBIDDEN` otherwise) and consent required; returns the visit plus `memoryStatus` |
@@ -40,8 +40,9 @@ Authentication uses Auth.js:
 | `POST /api/patient/requests/[id]/decide` | `{ "decision": "approve" \| "reject" }` | Approve grants consent (`access`) or executes the stored visit payload (`record`, also granting consent if missing) and then saves the visit to the patient's Geniffy space (`memoryStatus`); reject writes nothing to PostgreSQL or Geniffy. Only the request's own patient can decide; `409` after a decision |
 | `GET /api/patient/consents` | none | Hospitals that currently hold the patient's consent |
 | `DELETE /api/patient/consents/[hospitalId]` | none | Revoke consent, effective immediately |
-| `POST /api/patient/summary` | `{ "reason": string }` | 30-second summary built from the patient's own records, plus the `memory` notes block (Geniffy or demo fallback) |
+| `POST /api/patient/summary` | `{ "reason": string }` | 30-second summary built from the patient's own records, plus the `memory` block (`{ provider, text, episodes, lessons, intentions }` from Geniffy `briefingFull({ cue })`, or demo fallback) |
 | `POST /api/patient/memory` | `{ "question": string }` | Geniffy `ask()` answer with citations for the patient's own memory space, or demo fallback |
+| `GET /api/patient/memory/export` | none | Own memory download as a JSON attachment (`carethread-memory-<id>.json`): Geniffy `export()` for the signed-in patient's space, or the demo PostgreSQL export; no patient id parameter, patient session only; `503 MEMORY_UNAVAILABLE` when forced Geniffy fails |
 
 ## Development-only routes
 
@@ -111,6 +112,7 @@ Errors use this shape:
 | 409 | `CONFLICT` | Duplicate hospital code/doctor email/hospital login email, a pending approval request already exists for this patient + hospital + kind, a request was already decided, or a delete/approve/reject is blocked by existing records |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `DB_UNAVAILABLE` | Database connection or configuration failure |
+| 503 | `MEMORY_UNAVAILABLE` | Forced-Geniffy memory call failed (e.g. export when `MEMORY_PROVIDER=geniffy`) |
 
 Server errors are mapped generically. Responses never include SQL, connection strings or clinical text.
 
@@ -122,4 +124,4 @@ Each API request writes one structured log line with: request id, method, route 
 
 Routes read and write Neon PostgreSQL through the async repositories in `src/lib/repositories/` (Phase 2). Mutations persist across dev-server restarts. PostgreSQL is the exact record and `src/lib/alerts.ts` decides alerts from it.
 
-Phase 5 adds Geniffy memory through `src/lib/memory.ts` (the only `geniffy` importer) and `src/lib/memory-sync.ts`. Memory calls run only after session and consent checks; a hospital without consent gets `403 FORBIDDEN_CONSENT` with zero Geniffy requests. A failed memory save never discards the PostgreSQL record: responses report `memoryStatus` (`Memory updating` / `Memory updated` / `Memory unavailable` / `Demo memory`) and, in `MEMORY_PROVIDER=auto`, summary/ask fall back to the deterministic demo memory built from PostgreSQL. Geniffy errors log ids and `requestId` only, never memory or visit text. `POST /api/patients/[id]/check` and admin clinical CRUD intentionally make no Geniffy calls. See [`docs/geniffy.md`](geniffy.md).
+Phase 5 adds Geniffy memory through `src/lib/memory.ts` (the only `geniffy` importer) and `src/lib/memory-sync.ts`. Memory calls run only after session and consent checks; a hospital without consent gets `403 FORBIDDEN_CONSENT` with zero Geniffy requests. A failed memory save never discards the PostgreSQL record: responses report `memoryStatus` (`Memory updating` / `Memory updated` / `Memory unavailable` / `Demo memory`) and, in `MEMORY_PROVIDER=auto`, summary/ask/profile/export fall back to the deterministic demo memory built from PostgreSQL. Geniffy errors log ids and `requestId` only, never memory or visit text. `POST /api/patients/[id]/check` and admin clinical CRUD intentionally make no Geniffy calls. Phase 5.5 extends summaries with `briefingFull()` parts (`episodes`, `lessons`, `intentions`), renders `profile(patientName)` on the hospital patient page (post-consent) and the patient portal, and adds the patient-own export route; the memory profile pages are server-rendered (no extra API routes). See [`docs/geniffy.md`](geniffy.md).

@@ -3,8 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import type { AppConfig, MemoryCitation, SummaryResult } from "@/lib/config/types";
+import type {
+  AppConfig,
+  MemoryBriefingPart,
+  MemoryCitation,
+  SummaryResult
+} from "@/lib/config/types";
 import { api } from "@/lib/api-client";
+import { startDictation, type DictationLang } from "@/lib/client/dictation";
 import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import { AlertBox, Badge, Card, Terminal } from "@/components/ui/primitives";
@@ -18,17 +24,46 @@ function fill(template: string, values: Record<string, string | number>): string
   );
 }
 
+function MemoryParts({
+  title,
+  parts
+}: {
+  title: string;
+  parts: MemoryBriefingPart[];
+}) {
+  if (!parts.length) return null;
+  return (
+    <div style={{ marginTop: "0.75rem" }}>
+      <div className="muted">{title}</div>
+      {parts.map((part, index) => (
+        <div key={`${part.text}-${index}`} className="briefing-line">
+          •{" "}
+          {part.title ? (
+            <>
+              <strong>{part.title}:</strong>{" "}
+            </>
+          ) : null}
+          {part.text}
+          {part.meta ? <span className="muted"> · {part.meta}</span> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function SummaryPanel({
   patient,
   initial,
   copy,
   common,
+  features,
   own = false
 }: {
   patient: { id: string; name: string; age: number | null; space: string };
   initial: SummaryResult;
   copy: SummaryCopy;
   common: CommonCopy;
+  features: AppConfig["features"];
   own?: boolean;
 }) {
   const [summary, setSummary] = useState(initial);
@@ -39,6 +74,7 @@ export function SummaryPanel({
   const [answerSource, setAnswerSource] = useState(initial.source);
   const [citations, setCitations] = useState<MemoryCitation[]>([]);
   const [asking, setAsking] = useState(false);
+  const [dictLang, setDictLang] = useState<DictationLang>("en-IN");
 
   async function generate() {
     const reason = cue.trim();
@@ -84,6 +120,25 @@ export function SummaryPanel({
       setAsking(false);
     }
   }
+
+  function dictateQuestion() {
+    if (!features.voiceDictation) {
+      toast.info(common.voice.unsupported);
+      return;
+    }
+    const status = startDictation(dictLang, (text) => setQuestion(text));
+    if (status === "unsupported") {
+      toast.info(common.voice.unsupported);
+      return;
+    }
+    toast.info(dictLang === "en-IN" ? common.voice.promptEn : common.voice.promptBn);
+  }
+
+  const memoryParts = summary.memory
+    ? summary.memory.episodes.length +
+      summary.memory.lessons.length +
+      summary.memory.intentions.length
+    : 0;
 
   return (
     <div className="stack">
@@ -154,12 +209,27 @@ export function SummaryPanel({
                   • <strong>{line.label}:</strong> {line.text}
                 </div>
               ))}
-              {summary.memory?.provider === "geniffy" && summary.memory.text ? (
+              {summary.memory?.provider === "geniffy" &&
+              (summary.memory.text || memoryParts) ? (
                 <>
                   <div className="briefing-heading" style={{ marginTop: "0.75rem" }}>
                     {copy.memoryTitle}
                   </div>
-                  <div style={{ whiteSpace: "pre-wrap" }}>{summary.memory.text}</div>
+                  {summary.memory.text ? (
+                    <div style={{ whiteSpace: "pre-wrap" }}>{summary.memory.text}</div>
+                  ) : null}
+                  <MemoryParts
+                    title={copy.memoryEpisodesTitle}
+                    parts={summary.memory.episodes}
+                  />
+                  <MemoryParts
+                    title={copy.memoryLessonsTitle}
+                    parts={summary.memory.lessons}
+                  />
+                  <MemoryParts
+                    title={copy.memoryIntentionsTitle}
+                    parts={summary.memory.intentions}
+                  />
                 </>
               ) : null}
               {summary.memory?.provider === "unavailable" ? (
@@ -209,6 +279,30 @@ export function SummaryPanel({
                 disabled={asking}
               >
                 {copy.askButton}
+              </button>
+            </div>
+            <div className="inline-actions">
+              <span className="card-desc">{common.voice.langLabel}</span>
+              <div className="inline-actions" role="group" aria-label={common.voice.langLabel}>
+                {(["en-IN", "bn-IN"] as const).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    className={`btn btn-sm ${dictLang === lang ? "btn-primary" : "btn-outline"}`}
+                    aria-pressed={dictLang === lang}
+                    onClick={() => setDictLang(lang)}
+                  >
+                    {lang === "en-IN" ? common.voice.enLabel : common.voice.bnLabel}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                onClick={dictateQuestion}
+                disabled={asking}
+              >
+                {common.voice.dictateLabel}
               </button>
             </div>
             <div className="quick-asks">

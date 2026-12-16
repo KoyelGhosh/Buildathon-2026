@@ -41,6 +41,7 @@ export default async function PatientSummaryPage() {
         initial={initial}
         copy={config.pages.summary}
         common={config.common}
+        features={config.features}
         own
       />
     </>

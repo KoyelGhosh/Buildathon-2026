@@ -8,9 +8,9 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phases 1-4 (frontend migration, database setup, API hardening, patient/hospital accounts and patient-approved records) are complete and verified. Phase 5 connects Geniffy as the memory layer, with the deterministic demo memory as fallback. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
+Phases 1-5.5 (frontend migration, database setup, API hardening, patient/hospital accounts and patient-approved records, Geniffy memory core and product extras) are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
 
-Geniffy saves each patient-approved visit in that patient's own space, supplies the "From memory" notes in the 30-second summary, answers "What do you remember?" with citations, and is corrected/erased alongside the PostgreSQL record (see [`docs/geniffy.md`](docs/geniffy.md)). Next phases are tracked in [`PHASES.md`](PHASES.md).
+Geniffy saves each patient-approved visit in that patient's own space, supplies the "From memory" notes and parts (episodes, lessons, intentions) in the 30-second summary, answers "What do you remember?" with citations, shows a lasting/current patient profile with disagreements, lets the patient download their own memory, and is corrected/erased alongside the PostgreSQL record, with the deterministic demo memory as fallback (see [`docs/geniffy.md`](docs/geniffy.md)). The visit form and ask box offer `en-IN` / `bn-IN` voice dictation and save Bengali words verbatim. Next phases are tracked in [`PHASES.md`](PHASES.md).
 
 ## The problem
 

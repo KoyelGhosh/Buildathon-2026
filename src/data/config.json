@@ -163,6 +163,27 @@
       "demoMemory": "Demo memory",
       "consentGranted": "Consent granted",
       "consentRevoked": "Consent revoked"
+    },
+    "voice": {
+      "langLabel": "Dictation language",
+      "enLabel": "EN",
+      "bnLabel": "বাংলা",
+      "dictateLabel": "Dictate",
+      "promptEn": "Listening (en-IN)…",
+      "promptBn": "Listening (bn-IN)…",
+      "unsupported": "Voice dictation is not supported in this browser."
+    },
+    "memoryProfile": {
+      "title": "Memory profile",
+      "description": "What stays true, what is going on now, and where remembered facts disagree.",
+      "lastingTitle": "Lasting",
+      "currentTitle": "Current",
+      "clashTitle": "Memory disagreement",
+      "clashDescription": "Remembered facts disagree on this point. Confirm with the patient.",
+      "clashBadge": "Disagreement",
+      "sinceTemplate": "Since {date}",
+      "empty": "Nothing is remembered about this patient yet.",
+      "unavailable": "Memory profile is temporarily unavailable."
     }
   },
   "pages": {
@@ -717,9 +738,6 @@
           "placeholder": "e.g., CBC"
         }
       },
-      "dictateLabel": "Dictate (en-IN)",
-      "dictatePrompt": "Listening (en-IN)…",
-      "dictateUnsupported": "Voice dictation is not supported in this browser. Demo text was filled instead.",
       "checkLabel": "Run pre-save safety check",
       "saveLabel": "Send visit for patient approval",
       "factPreviewTitle": "Structured memory fact preview",
@@ -805,6 +823,10 @@
       "memoryTitle": "From memory",
       "memoryEmpty": "Nothing stored in memory supports that yet.",
       "memoryUnavailable": "Memory is temporarily unavailable. Showing the record-built briefing.",
+      "memoryEpisodesTitle": "Prior episodes",
+      "memoryLessonsTitle": "Lessons",
+      "memoryIntentionsTitle": "Follow-ups and plans",
+      "memoryOverdueLabel": "Overdue",
       "citationsTitle": "Based on",
       "askTitle": "\"What do you remember?\"",
       "askDescription": "Ask natural-language clinical questions against this patient's cross-hospital memory.",
@@ -849,6 +871,11 @@
         "savingButton": "Saving…",
         "savedToast": "Profile saved.",
         "recordsNote": "Your clinical history is visible to hospitals only while you have approved that hospital.",
+        "memoryExportTitle": "My memory",
+        "memoryExportDescription": "Download a JSON copy of everything memory holds about you. Only you can download your own memory.",
+        "downloadButton": "Download my memory",
+        "downloadingButton": "Preparing download…",
+        "downloadedToast": "Memory download started.",
         "summaryLinkLabel": "Open my summary",
         "requestsLinkLabel": "Open my requests",
         "hospitalsLinkLabel": "Manage my hospitals"
@@ -979,6 +1006,13 @@
       "medicineTemplate": "On {date} at {hospital}: prescribed {name} {dose} ({status}).",
       "testTemplate": "On {date} at {hospital}: {name} test logged.",
       "testResultTemplate": "On {date} at {hospital}: {name} test {status} (result: {result})."
+    },
+    "profile": {
+      "allergyTemplate": "Allergy to {name} ({severity}, recorded {date} at {hospital})",
+      "diagnosisTemplate": "Diagnosed with {diagnosis} on {date} at {hospital}",
+      "testTemplate": "{name} on {date} at {hospital} (result: {result})",
+      "visitTemplate": "Visit on {date} at {hospital} for {reason}",
+      "medicationTemplate": "Taking {name} {dose}"
     }
   },
   "alerts": {
