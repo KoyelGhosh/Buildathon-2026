@@ -15,7 +15,7 @@ Server component ──► repository layer ◄──┘
                           │
                           ▼
                   Neon PostgreSQL
-                  (db/*.sql schema + seed, persists)
+                  (db/*.sql schema + src/data/seed CSVs, persists)
 ```
 
 API mutations follow the same path: route handler, principal check (`requireApiHospital` / `requireApiPatient`), consent check where clinical data is involved, zod validation, repository update, then `router.refresh()` on the client.
@@ -27,9 +27,9 @@ Phase 2 kept the repository and route interfaces and replaced the in-memory stor
 ```
 src/app/                   pages, layouts and app/api route handlers
 src/components/            shell, auth, patients, patient (portal), visits, summary and UI primitives
-src/data/                  config.json: static site content (permanent control file)
-db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
-scripts/db-run.mjs         runs db/*.sql against Neon (npm run db:push / seed / db:verify)
+src/data/                  config.json: static site content (permanent control file); seed/: curated fictional CSV seed
+db/                        schema.sql, initial.sql (indexes)
+scripts/db-run.mjs         runs db/*.sql and validates/upserts src/data/seed/*.csv against Neon (npm run db:push / seed / db:verify)
 scripts/memory-sync.mjs    calls the dev-only sync route (npm run memory:sync)
 src/lib/config/            zod schema, types and validated config loader
 src/lib/repositories/      hospitals/doctors, patients, clinical data and approvals (async, Neon-backed)
@@ -61,7 +61,7 @@ src/auth.ts                Auth.js configuration
 ## Data
 
 - `src/data/config.json` is the permanent source for static site content and configuration: meta, brand, theme, navigation, footer, common/page copy, memory templates, alert rules, and features.
-- Clinical/dynamic records live in Neon PostgreSQL: hospitals, doctors, patients, consents, visits, medicines, allergies, tests, and approval_requests (`db/schema.sql`). Fictional demo rows are seeded by `db/seed.sql` (idempotent `ON CONFLICT` inserts; `npm run seed` restores them). The former `demo_data_config.json` and in-memory demo store were deleted in Phase 2; there is no JSON fallback for clinical data. Seeded hospitals and patients intentionally have no login credentials; register a fresh hospital to use the Phase 4 hospital flow, and sign in with Google to create a patient.
+- Clinical/dynamic records live in Neon PostgreSQL: hospitals, doctors, patients, consents, visits, medicines, allergies, tests, and approval_requests (`db/schema.sql`). Fictional demo rows are seeded from `src/data/seed/*.csv` (one CSV per table; `scripts/db-run.mjs` validates headers, id formats, foreign links, consent coverage, approval payloads and hospital scrypt hashes, then upserts by id). `npm run seed` restores/updates the seeded rows without deleting app-created rows. The former `demo_data_config.json`, `db/seed.sql` and in-memory demo store were deleted; there is no JSON fallback for clinical data. Seeded hospitals have fictional email+password credentials in `hospitals.csv` (raw password beside the stored `password_hash`); seeded patients have `@example.com` emails and no password login, so sign in with Google to create/use a patient account (update a seeded patient's email to your Google email to sign in as them).
 - `src/lib/config/load.ts` validates the site JSON with zod and is server-only. `getConfig()` returns static content only.
 - Client components receive copy as props; they do not import the JSON directly.
 - `src/lib/server/db.ts` is the server-only Neon client (pooled `NEON_DATABASE_URL`) plus DATE/TIMESTAMPTZ-to-string mapping. Repository functions are async and keep their Phase 1 names/signatures; consent is checked in `src/lib/session.ts` / `src/lib/api-helpers.ts` before any patient read or write. Alerts and summaries stay pure functions of the records plus a hospital-name map fetched once by the caller.
@@ -92,7 +92,7 @@ GENIFFY_API_KEY=
 - Fictional test data only.
 - Geniffy memory is eventually consistent (learning takes seconds to a minute) and admin dashboard clinical edits do not sync to Geniffy (use the hospital flows for edits that should update memory).
 - Mutations persist in PostgreSQL; re-seeding restores seeded demo rows but does not delete app-created rows. Run `npm run memory:sync` after seeding/resetting to backfill Geniffy.
-- English only. PS-01 lists Bengali and English as a must-have.
+- UI copy is English only; Bengali and English are supported for voice dictation (`en-IN`/`bn-IN`) and Bengali text is stored verbatim. Full UI translation remains future work.
 - No automated test suite in Phase 1, by request.
 
 ## Adding an LLM later

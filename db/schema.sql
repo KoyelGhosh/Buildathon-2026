@@ -1,7 +1,8 @@
 -- CareThread schema (Phase 2)
--- Run order in Neon SQL Editor: schema.sql, then initial.sql, then seed.sql
--- Ids are application-generated text (for example PAT-101, VIS-001) to match
--- the existing repository and API contracts exactly.
+-- Run order in Neon SQL Editor: schema.sql, then initial.sql. Seed rows come
+-- from src/data/seed/*.csv via `npm run seed`.
+-- Ids are application-generated text (for example PAT-31E7EE2F,
+-- VIS-<uuid>) to match the existing repository and API contracts exactly.
 -- Safe to re-run: tables are created only when missing.
 
 CREATE TABLE IF NOT EXISTS hospitals (
@@ -16,8 +17,8 @@ CREATE TABLE IF NOT EXISTS hospitals (
 -- Phase 4 migration: existing databases get the approval flag (default TRUE).
 ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT TRUE;
 
--- Phase 4 (patient/hospital accounts): hospital login credential. Nullable:
--- seeded and pre-Phase-4 hospitals have no login until they register.
+-- Phase 4 (patient/hospital accounts): hospital login credential. Nullable
+-- for pre-Phase-4 rows; seeded hospitals carry email + scrypt password_hash.
 ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS email TEXT UNIQUE;
 ALTER TABLE hospitals ADD COLUMN IF NOT EXISTS password_hash TEXT;
 

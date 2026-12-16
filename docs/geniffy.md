@@ -44,10 +44,10 @@ A failed memory save never discards the PostgreSQL record. Learning is asynchron
 
 One fact per line, built from `memory.facts` templates in `src/data/config.json` via `buildVisitFactLines()` in `src/lib/visit-facts.ts` (the same templates the visit form previews):
 
-    On 2026-12-01 at Demo Hospital A: cough and fever : viral respiratory infection.
-    On 2026-12-01 at Demo Hospital A: allergy to penicillin recorded.
-    On 2026-12-01 at Demo Hospital A: prescribed amoxicillin 500mg (active).
-    On 2026-12-01 at Demo Hospital A: CBC test completed (result: normal).
+    On 2026-12-01 at Northaven Multispeciality Hospital: fever and cough for four days : acute viral respiratory infection.
+    On 2026-12-01 at Northaven Multispeciality Hospital: allergy to penicillin recorded.
+    On 2026-12-01 at Northaven Multispeciality Hospital: prescribed azithromycin 500 mg once daily for 3 days (stopped).
+    On 2026-12-01 at Northaven Multispeciality Hospital: CBC test completed (result: Haemoglobin 12.6 g/dL; WBC 9,200/µL; platelets 2.6 lakh/µL).
 
 The source title is `Visit on <date> at <hospital>`, `saidAt` is the visit date, timezone `Asia/Kolkata`, labels `{ kind: "visit", hospital_id }`. `setPerson(patient.name)` runs before the first write in a space so clinical facts are attributed to the patient.
 

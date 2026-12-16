@@ -8,7 +8,7 @@ Buildathon 2026 · Studio1 · **PS-01: Continuity of Care Across Hospitals** (He
 
 ## Current status
 
-Phases 1-5.5 (frontend migration, database setup, API hardening, patient/hospital accounts and patient-approved records, Geniffy memory core and product extras) are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `db/seed.sql`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
+Phases 1-5.5 (frontend migration, database setup, API hardening, patient/hospital accounts and patient-approved records, Geniffy memory core and product extras) are complete and verified. Static site content lives in `src/data/config.json`; clinical records live in Neon PostgreSQL behind the same typed repository layer (tables in `db/schema.sql`, indexes in `db/initial.sql`, fictional seed data in `src/data/seed/*.csv`). API routes validate inputs strictly, paginate lists, return consistent error codes and log requests without clinical text (see [`docs/api.md`](docs/api.md)).
 
 Geniffy saves each patient-approved visit in that patient's own space, supplies the "From memory" notes and parts (episodes, lessons, intentions) in the 30-second summary, answers "What do you remember?" with citations, shows a lasting/current patient profile with disagreements, lets the patient download their own memory, and is corrected/erased alongside the PostgreSQL record, with the deterministic demo memory as fallback (see [`docs/geniffy.md`](docs/geniffy.md)). The visit form and ask box offer `en-IN` / `bn-IN` voice dictation and save Bengali words verbatim. Next phases are tracked in [`PHASES.md`](PHASES.md).
 
@@ -86,13 +86,21 @@ The repository and memory layers are intentionally swappable. Phase 2 replaced t
 
 ## Demo flow
 
-1. Sign in as a hospital (register at `/register` first, or use the dev-only admin sign-in) and select **Rina Das** (`PAT-101`) from the patient directory after requesting/being granted access.
-2. See the seeded history recorded at Demo Hospital A and Demo Hospital B.
+Seeded hospital logins (fictional demo accounts; raw passwords and scrypt hashes are in `src/data/seed/hospitals.csv`):
+
+| Hospital | Login email | Password |
+|---|---|---|
+| Northaven Multispeciality Hospital | `reception@northaven.example.com` | `Northaven@2026` |
+| Bidhannagar Nursing Home | `frontdesk@bidhannagar.example.com` | `Bidhannagar@2026` |
+| Dakshin Kolkata Medical Centre | `helpdesk@dakshin.example.com` | `Dakshin@2026` |
+
+1. Sign in as **Northaven Multispeciality Hospital** (or register a hospital at `/register`) and select **Sohini Chatterjee** (`PAT-31E7EE2F`) from the patient directory after requesting/being granted access.
+2. See the seeded history recorded at Northaven Multispeciality Hospital and Bidhannagar Nursing Home (allergy penicillin, azithromycin, CBC; follow-up with amoxicillin and repeat CBC).
 3. Start a visit, pick an attending doctor, prescribe amoxicillin and order CBC: the allergy and repeat-test alerts fire before submitting.
 4. The patient approves the pending visit in `/patient/requests`; then open the summary to see the 30-second briefing.
 5. Ask "What do you remember?", stop a medicine, or use "Forget me".
 
-Records persist in Neon across restarts. Run `npm run seed` to restore the seeded demo rows after testing "Forget me" (app-created visits are not deleted by seeding).
+Seed patients use reserved `@example.com` emails, so Google sign-in with a real account creates a new patient row; change a seeded patient's email to your Google email if you want to sign in as that patient. Records persist in Neon across restarts. Run `npm run seed` to restore/update the seeded rows from `src/data/seed/*.csv` after testing "Forget me" (app-created rows are not deleted; seeded rows are upserted by id).
 
 ### Patient and hospital accounts
 
@@ -109,11 +117,13 @@ Records persist in Neon across restarts. Run `npm run seed` to restore the seede
 ```bash
 npm install
 cp .env.example .env.local   # set AUTH_SECRET, NEON_DATABASE_URL and NEON_DATABASE_URL_UNPOOLED
-npm run db:push              # runs db/schema.sql, db/initial.sql, db/seed.sql and prints row counts
+npm run db:push              # runs db/schema.sql, db/initial.sql, loads src/data/seed/*.csv and prints row counts
 npm run dev
 ```
 
-The same SQL files can instead be pasted into the Neon SQL Editor in that order. `npm run seed` re-runs only `db/seed.sql`; `npm run db:verify` prints the seeded row counts.
+`db/schema.sql` and `db/initial.sql` can instead be pasted into the Neon SQL Editor; load the seed with `npm run seed`. The seed loader validates column sets, UUID-style ids, foreign-key/consistency links (doctor/hospital, patient/hospital/visit), derived patient spaces, approval request payloads and scrypt hashes (each hospital's `password_hash` must match its raw `password` column) before upserting. `npm run seed` re-runs only the CSV seed; `npm run db:verify` prints the row counts.
+
+The CSVs live in `src/data/seed/` and are editable by hand: `hospitals.csv`, `doctors.csv`, `patients.csv`, `consents.csv`, `visits.csv`, `medicines.csv`, `allergies.csv`, `tests.csv`, `approval_requests.csv`. Rows link by id. Raw data stays in the CSVs (`password` beside the stored `password_hash`; readable ids, dates and clinical text); derived values such as the patient `space` (`patient_<first 8 hex of PAT id, lowercase>`) are generated by the loader and are not columns in `patients.csv`.
 
 Open [http://localhost:3000](http://localhost:3000).
 
@@ -156,10 +166,10 @@ Google sign-in is patient-only: the account email resolves to a `patients` row a
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript without emitting files |
-| `npm run db:push` | Run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` against Neon (unpooled URL), then print row counts |
-| `npm run seed` | Re-run only `db/seed.sql` |
-| `npm run db:verify` | Print seeded row counts only |
-| `npm run db:reset` | **DEV ONLY — destructive:** run `db/reset.sql` (drops all tables), then re-run `db/schema.sql`, `db/initial.sql`, `db/seed.sql` and print counts. Never run against production |
+| `npm run db:push` | Run `db/schema.sql`, `db/initial.sql`, then upsert `src/data/seed/*.csv` against Neon (unpooled URL), then print row counts |
+| `npm run seed` | Validate and upsert only `src/data/seed/*.csv` |
+| `npm run db:verify` | Print table row counts only |
+| `npm run db:reset` | **DEV ONLY — destructive:** run `db/reset.sql` (drops all tables), then re-run `db/schema.sql`, `db/initial.sql`, upsert `src/data/seed/*.csv` and print counts. Never run against production |
 | `npm run memory:sync` | Backfill every PostgreSQL visit into its patient's Geniffy space (idempotent; run with the app running, after seed/reset or a forget-restore) |
 
 There is no automated test suite in this phase, by request. Changes are verified with `typecheck`, `lint`, `build` and manual API/browser checks.
@@ -170,8 +180,9 @@ There is no automated test suite in this phase, by request. Changes are verified
 src/app/                   pages, layouts and API route handlers
 src/components/            shell, auth, patients, visits, summary and UI primitives
 src/data/config.json       static site content/configuration
-db/                        schema.sql, initial.sql (indexes), seed.sql (fictional demo data)
-scripts/db-run.mjs         runs the db/*.sql files against Neon (npm run db:push / seed)
+src/data/seed/             fictional seed CSVs (hospitals, doctors, patients, consents, visits, medicines, allergies, tests, approval_requests)
+db/                        schema.sql, initial.sql (indexes)
+scripts/db-run.mjs         runs db/*.sql and upserts src/data/seed/*.csv against Neon (npm run db:push / seed)
 scripts/memory-sync.mjs    calls the dev-only sync route to backfill Geniffy (npm run memory:sync)
 src/lib/config/            zod schema, types and config loader
 src/lib/repositories/      swappable doctor, patient and clinical data access (Neon-backed)
@@ -206,8 +217,7 @@ Run `npm run memory:sync` (with the app running) after seeding or resetting to b
 
 ## Privacy and safety
 
-- Every seeded patient, doctor and hospital is fictional.
-- Keys stay server-side in `.env.local` and are never committed or printed.
+- Every seeded patient, doctor and hospital is fictional. Seeded hospital passwords are fictional demo credentials kept in `src/data/seed/hospitals.csv` beside their scrypt hashes; real secrets stay server-side in `.env.local` and are never committed or printed.
 - The patient/hospital identity comes from the session, but is re-resolved from data before each read or write; patient routes never accept another patient's id.
 - Consent is checked before any patient history is read or written. A missing consent returns `403 FORBIDDEN_CONSENT`.
 - Clinical records persist in PostgreSQL across restarts; seeded demo rows can be restored with `npm run seed`. No clinical text is logged; Geniffy errors log ids and `requestId` only.

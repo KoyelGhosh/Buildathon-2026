@@ -249,7 +249,7 @@
       "telemetry": {
         "enabled": true,
         "title": "// Active demo space telemetry",
-        "patientId": "PAT-101",
+        "patientId": "PAT-31E7EE2F",
         "spaceLabel": "Patient space",
         "subjectLabel": "Subject",
         "allergyLabel": "Critical allergy",
@@ -259,13 +259,13 @@
       },
       "demoFlow": {
         "title": "End-to-end 3-minute clinical demo flow",
-        "subtitle": "Follow synthetic patient Rina Das, 52, across Demo Hospital A and Demo Hospital B.",
+        "subtitle": "Follow synthetic patient Sohini Chatterjee, 46, across Northaven Multispeciality Hospital and Bidhannagar Nursing Home.",
         "badge": "4 Interactive Workflows",
         "steps": [
           {
             "step": "Step 01 · Capture",
-            "title": "Visit 1 at Hospital A",
-            "body": "Sign in at Demo Hospital A and record penicillin allergy, CBC (normal), and azithromycin.",
+            "title": "Visit 1 at Northaven",
+            "body": "Sign in at Northaven Multispeciality Hospital and record penicillin allergy, CBC (normal), and azithromycin.",
             "label": "Record Visit 1",
             "hrefTemplate": "/patients/{id}/visit",
             "variant": "outline",
@@ -273,8 +273,8 @@
           },
           {
             "step": "Step 02 · Transfer",
-            "title": "Switch to Hospital B",
-            "body": "Two weeks later, switch the active hospital session to Demo Hospital B.",
+            "title": "Switch to Bidhannagar",
+            "body": "Thirteen days later, sign in at Bidhannagar Nursing Home for the cough follow-up.",
             "label": "Switch Hospital",
             "href": "/login",
             "variant": "outline",

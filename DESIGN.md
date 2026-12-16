@@ -489,7 +489,7 @@ Layout:
 Data sources:
 
 - patient count from the patient repository;
-- featured patient from `PAT-101`;
+- featured patient from `PAT-31E7EE2F` (Sohini Chatterjee);
 - allergy and test from the seed;
 - repeat-test window from alert config;
 - all copy from `pages.overview`.
