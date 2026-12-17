@@ -205,7 +205,7 @@ Geniffy is the memory layer in the core flow. All SDK code lives in [`src/lib/me
 | Function | Geniffy call | Purpose |
 |---|---|---|
 | `rememberVisit` | `client.space("patient_" + id)`, `setPerson(name)`, `memories.add({ text, externalId: "visit-" + visitId, saidAt, timezone, labels })` | Save an approved visit (date, hospital, reason, diagnosis, allergies, medicines, tests) — only after PostgreSQL insert |
-| `recallBriefing` | `briefing({ cue })` | "From memory" notes block in the 30-second summary |
+| `recallBriefing` | `briefingFull({ cue })` | "From memory" dashboard (state, next steps, last visit, earlier episodes, lessons, known facts) in the 30-second summary |
 | `askPatientMemory` | `ask(question)` | "What do you remember?" answer plus citations (works for Bengali questions over English facts) |
 | `syncVisitMemory` | `memories.add()` under the same `externalId` | Re-add after medicine correction or visit edit; Geniffy retracts facts that no longer hold |
 | `forgetVisit` | `sources.delete({ externalId })` | Remove the source of a deleted visit |
