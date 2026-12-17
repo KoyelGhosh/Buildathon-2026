@@ -221,7 +221,7 @@ body.sidebar-expanded .sidebar-top {
 }
 
 /* Collapsed rail: labels are visually hidden (still read by screen
-   readers), leaving the brand seal and nav numbers centred in the rail. */
+   readers), leaving the brand seal and nav icons centred in the rail. */
 body:not(.sidebar-expanded) .brand-meta,
 body:not(.sidebar-expanded) .nav-item span:last-child,
 body:not(.sidebar-expanded) .admin-nav-btn span,
@@ -248,11 +248,6 @@ body:not(.sidebar-expanded) .nav-item {
   justify-content: center;
   width: 100%;
   padding: 0.7rem 0.2rem;
-}
-
-body:not(.sidebar-expanded) .nav-idx {
-  font-size: 0.875rem;
-  opacity: 0.85;
 }
 
 body:not(.sidebar-expanded) .nav-controls {
@@ -340,10 +335,10 @@ body:not(.sidebar-expanded) #themeToggle {
   white-space: nowrap;
 }
 
-.nav-idx {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  opacity: 0.6;
+.nav-icon {
+  display: block;
+  flex: none;
+  color: inherit;
 }
 
 .nav-item:hover {
@@ -358,8 +353,7 @@ body:not(.sidebar-expanded) #themeToggle {
   box-shadow: 0 1px 3px rgba(13, 17, 23, 0.08), inset 0 0 0 1px var(--hairline-strong);
 }
 
-.nav-item.active .nav-idx {
-  opacity: 1;
+.nav-item.active .nav-icon {
   color: var(--accent-cobalt);
 }
 
@@ -810,6 +804,20 @@ tr:hover td { background: var(--accent-cobalt-soft); }
 .alert-box.warning { background: var(--signal-warn-bg); border-color: var(--signal-warn-border); color: var(--signal-warn); }
 .alert-box.success { background: var(--signal-ok-bg); border-color: var(--signal-ok-border); color: var(--signal-ok); }
 .alert-box.neutral { background: var(--bg-elevated); border-color: var(--hairline-strong); color: var(--ink-secondary); }
+
+.login-notes {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.login-note-lines {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.login-note-lines p {
+  margin: 0;
+}
 
 .terminal {
   background: var(--bg-elevated);

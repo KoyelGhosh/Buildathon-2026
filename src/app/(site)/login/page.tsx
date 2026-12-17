@@ -9,6 +9,13 @@ import { HospitalSignInForm } from "@/components/auth/HospitalSignInForm";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
 
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=\.)\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
 export default async function LoginPage({
   searchParams
 }: {
@@ -106,9 +113,23 @@ export default async function LoginPage({
         </Card>
       </div>
 
-      <div style={{ maxWidth: "64rem", margin: "1rem auto 0" }}>
-        <AlertBox variant="neutral">{copy.helpText}</AlertBox>
-        {showTechNotes ? <AlertBox variant="neutral">{copy.securityNote}</AlertBox> : null}
+      <div className="login-notes" style={{ maxWidth: "64rem", margin: "1rem auto 0" }}>
+        <AlertBox variant="neutral">
+          <div className="login-note-lines">
+            {splitSentences(copy.helpText).map((sentence, index) => (
+              <p key={`${index}-${sentence}`}>{sentence}</p>
+            ))}
+          </div>
+        </AlertBox>
+        {showTechNotes ? (
+          <AlertBox variant="neutral">
+            <div className="login-note-lines">
+              {splitSentences(copy.securityNote).map((sentence, index) => (
+                <p key={`${index}-${sentence}`}>{sentence}</p>
+              ))}
+            </div>
+          </AlertBox>
+        ) : null}
       </div>
     </>
   );

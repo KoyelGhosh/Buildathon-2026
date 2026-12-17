@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { AppConfig } from "@/lib/config/types";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { visibleNavItems, type NavAudience } from "@/lib/nav-items";
@@ -19,6 +19,18 @@ export type NavSession = {
   role: NavAudience;
   name: string;
   hospitalName: string | null;
+};
+
+const NAV_ICONS: Record<string, IconName> = {
+  overview: "home",
+  login: "login",
+  patients: "users",
+  newVisit: "addCircle",
+  summary: "summary",
+  patientProfile: "user",
+  patientRequests: "inbox",
+  patientSummary: "summary",
+  patientHospitals: "hospital"
 };
 
 export function SiteNav({
@@ -88,7 +100,7 @@ export function SiteNav({
               href={item.href ?? "/"}
               className={`nav-item ${isActive(item) ? "active" : ""}`}
             >
-              <span className="nav-idx">{item.index}</span>
+              <Icon name={NAV_ICONS[item.id] ?? "summary"} size={20} className="nav-icon" />
               <span>{item.label}</span>
             </Link>
           ))}
@@ -97,7 +109,7 @@ export function SiteNav({
               href="/hospital/doctors"
               className={`nav-item ${pathname.startsWith("/hospital/doctors") ? "active" : ""}`}
             >
-              <span className="nav-idx">{nav.manageDoctorsIndex}</span>
+              <Icon name="personAdd" size={20} className="nav-icon" />
               <span>{nav.manageDoctorsLabel}</span>
             </Link>
           ) : null}
@@ -106,7 +118,7 @@ export function SiteNav({
               href="/admin"
               className={`nav-item ${pathname.startsWith("/admin") ? "active" : ""}`}
             >
-              <span className="nav-idx">{nav.adminDashboardIndex}</span>
+              <Icon name="shield" size={20} className="nav-icon" />
               <span>{nav.adminDashboardLabel}</span>
             </Link>
           ) : null}

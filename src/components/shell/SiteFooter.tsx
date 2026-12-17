@@ -21,7 +21,7 @@ export function SiteFooter({
         <nav className="footer-links" aria-label={footer.linksTitle}>
           {visibleNavItems(nav.items, audience).map((item) => (
             <Link key={item.id} href={item.href ?? "/patients"}>
-              {item.index} · {item.label}
+              {item.label}
             </Link>
           ))}
         </nav>

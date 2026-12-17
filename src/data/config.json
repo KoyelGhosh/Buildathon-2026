@@ -24,61 +24,50 @@
     "signedOutLabel": "Signed out",
     "sessionTitle": "Authenticated session",
     "adminDashboardLabel": "Admin dashboard",
-    "adminDashboardIndex": "05",
     "manageDoctorsLabel": "Manage doctors",
-    "manageDoctorsIndex": "06",
     "items": [
       {
         "id": "overview",
-        "index": "00",
         "label": "Overview",
         "href": "/"
       },
       {
         "id": "login",
-        "index": "01",
         "label": "Login",
         "href": "/login"
       },
       {
         "id": "patients",
-        "index": "02",
         "label": "Patients & Consent",
         "href": "/patients"
       },
       {
         "id": "newVisit",
-        "index": "03",
         "label": "New Visit",
         "href": "/visits/new"
       },
       {
         "id": "summary",
-        "index": "04",
         "label": "30s Summary",
         "href": "/summaries"
       },
       {
         "id": "patientProfile",
-        "index": "07",
         "label": "My profile",
         "href": "/patient"
       },
       {
         "id": "patientRequests",
-        "index": "08",
         "label": "Requests",
         "href": "/patient/requests"
       },
       {
         "id": "patientSummary",
-        "index": "09",
         "label": "My summary",
         "href": "/patient/summary"
       },
       {
         "id": "patientHospitals",
-        "index": "10",
         "label": "My hospitals",
         "href": "/patient/hospitals"
       }
