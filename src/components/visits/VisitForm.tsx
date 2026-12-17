@@ -109,7 +109,7 @@ export function VisitForm({
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const result = await api.check(patient.id, payload());
+        const result = await api.check(patient.id, payload(), { silent: true });
         if (!cancelled) {
           setAlerts(result.alerts);
           setFactPreview(result.factPreview);

@@ -32,12 +32,17 @@ type ErrorResponse = {
   error?: { code?: string; fields?: Record<string, string> };
 };
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  url: string,
+  init?: RequestInit,
+  options?: { silent?: boolean }
+): Promise<T> {
   const response = await fetch(url, {
     ...init,
     cache: "no-store",
     headers: {
       "content-type": "application/json",
+      ...(options?.silent ? { "x-carethread-silent": "1" } : {}),
       ...(init?.headers ?? {})
     }
   });
@@ -112,11 +117,19 @@ export const api = {
       method: "POST"
     });
   },
-  check(patientId: string, payload: CheckPayload): Promise<CheckResponse> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/check`, {
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
+  check(
+    patientId: string,
+    payload: CheckPayload,
+    options?: { silent?: boolean }
+  ): Promise<CheckResponse> {
+    return request(
+      `/api/patients/${encodeURIComponent(patientId)}/check`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      },
+      options
+    );
   },
   createVisit(patientId: string, payload: CreateVisitPayload): Promise<CreateVisitResponse> {
     return request(`/api/patients/${encodeURIComponent(patientId)}/visits`, {

@@ -5,6 +5,7 @@ import { getConfig } from "@/lib/config/load";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ThemeInitScript } from "@/components/theme/ThemeInitScript";
 import { AppToastContainer } from "@/components/feedback/AppToastContainer";
+import { LoadingOverlay } from "@/components/feedback/LoadingOverlay";
 
 const BRAND_COLOR = "#0E8F63";
 
@@ -110,7 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           defaultMode={config.theme.defaultMode as "light" | "dark"}
           storageKey={config.theme.storageKey}
         >
-          {children}
+          <LoadingOverlay>{children}</LoadingOverlay>
         </ThemeProvider>
         <AppToastContainer />
       </body>
