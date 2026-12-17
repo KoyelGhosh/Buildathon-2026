@@ -172,7 +172,15 @@
       "clashBadge": "Disagreement",
       "sinceTemplate": "Since {date}",
       "empty": "Nothing is remembered about this patient yet.",
-      "unavailable": "Memory profile is temporarily unavailable."
+      "unavailable": "Memory profile is temporarily unavailable.",
+      "topics": {
+        "allergy": "Allergies",
+        "condition": "Conditions",
+        "medicine": "Medicines",
+        "test": "Tests & results",
+        "visit": "Visits",
+        "note": "Other notes"
+      }
     }
   },
   "pages": {

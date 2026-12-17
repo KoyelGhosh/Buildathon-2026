@@ -44,6 +44,7 @@ export default async function PatientProfilePage() {
         profile={memoryProfile}
         copy={config.common.memoryProfile}
         status={config.common.status}
+        subject={patient.name}
       />
       <Card hover>
         <div className="card-header">

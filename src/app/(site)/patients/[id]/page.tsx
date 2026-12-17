@@ -257,6 +257,7 @@ export default async function PatientDetailPage({
             profile={memoryProfile}
             copy={config.common.memoryProfile}
             status={config.common.status}
+            subject={patient.name}
           />
 
           <ForgetPatientButton
