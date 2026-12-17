@@ -131,9 +131,26 @@ export type MemoryBriefingPart = {
   meta?: string | null;
 };
 
+export type MemoryState = {
+  status: string | null;
+  focus: string | null;
+  goal: string | null;
+  nextSteps: string[];
+  updatedAt: string | null;
+};
+
+export type MemoryFact = {
+  text: string;
+  date: string | null;
+  kind: string | null;
+};
+
 export type MemoryBriefing = {
   provider: MemoryProvider;
   text: string;
+  now: MemoryState | null;
+  last: MemoryBriefingPart | null;
+  facts: MemoryFact[];
   episodes: MemoryBriefingPart[];
   lessons: MemoryBriefingPart[];
   intentions: MemoryBriefingPart[];

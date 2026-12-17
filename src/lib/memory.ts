@@ -8,6 +8,7 @@ import type {
   MemoryBriefing,
   MemoryBriefingPart,
   MemoryCitation,
+  MemoryFact,
   MemoryProfile,
   MemoryProfileItem,
   MemoryProvider,
@@ -212,6 +213,9 @@ function emptyBriefing(provider: MemoryProvider): MemoryBriefing {
   return {
     provider,
     text: "",
+    now: null,
+    last: null,
+    facts: [],
     episodes: EMPTY_PARTS,
     lessons: EMPTY_PARTS,
     intentions: EMPTY_PARTS
@@ -229,7 +233,37 @@ export async function recallBriefing(
     const bound = client().space(spaceForPatient(patientId));
     const full = await bound.briefingFull({ cue });
     const limit = config.memory.briefing.recentLimit;
+    const state = full.now[0];
+    const now = state
+      ? {
+          status: state.status?.trim() || null,
+          focus: state.focus?.trim() || null,
+          goal: state.goal?.trim() || null,
+          nextSteps: state.next_steps.map((step) => step.trim()).filter(Boolean),
+          updatedAt: state.updated_at
+        }
+      : null;
+    const latest = full.last?.length ? full.last[full.last.length - 1] : null;
+    const last: MemoryBriefingPart | null = latest
+      ? {
+          title: latest.title ?? null,
+          text: latest.what_happened ?? latest.outcome ?? latest.title ?? "",
+          meta: joinMeta([
+            dateOnly(latest.ended_at ?? latest.started_at),
+            latest.what_happened ? latest.outcome : null
+          ])
+        }
+      : null;
+    const facts: MemoryFact[] = full.memories
+      .slice(0, config.memory.briefing.factLimit)
+      .map((memory) => ({
+        text: memory.text.trim(),
+        date: dateOnly(memory.date ?? memory.said_at ?? memory.learned_at),
+        kind: memory.kind?.trim() || null
+      }))
+      .filter((fact) => fact.text.length > 0);
     const episodes: MemoryBriefingPart[] = full.episodes
+      .filter((episode) => !latest || episode.id !== latest.id)
       .slice(0, limit)
       .map((episode) => ({
         title: episode.title ?? null,
@@ -261,6 +295,9 @@ export async function recallBriefing(
     return {
       provider: "geniffy",
       text: full.briefing.trim(),
+      now,
+      last,
+      facts,
       episodes,
       lessons,
       intentions

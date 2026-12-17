@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import type {
   AppConfig,
+  MemoryBriefing,
   MemoryBriefingPart,
   MemoryCitation,
+  MemoryFact,
+  MemoryState,
   SummaryResult
 } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { startDictation, type DictationLang } from "@/lib/client/dictation";
-import { notifyError } from "@/lib/client/notify";
+import { errorMessage, notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import { AlertBox, Badge, Card, Terminal } from "@/components/ui/primitives";
 
@@ -24,29 +27,161 @@ function fill(template: string, values: Record<string, string | number>): string
   );
 }
 
-function MemoryParts({
+function formatDate(value: string | null | undefined): string {
+  return value ? value.slice(0, 10) : "";
+}
+
+function MemoryPartCard({ part }: { part: MemoryBriefingPart }) {
+  return (
+    <article className="memory-card">
+      {part.title ? <h4>{part.title}</h4> : null}
+      <p>{part.text}</p>
+      {part.meta ? <span className="memory-meta">{part.meta}</span> : null}
+    </article>
+  );
+}
+
+function MemorySection({
   title,
-  parts
+  count,
+  children
 }: {
   title: string;
-  parts: MemoryBriefingPart[];
+  count: number;
+  children: ReactNode;
 }) {
-  if (!parts.length) return null;
   return (
-    <div style={{ marginTop: "0.75rem" }}>
-      <div className="muted">{title}</div>
-      {parts.map((part, index) => (
-        <div key={`${part.text}-${index}`} className="briefing-line">
-          •{" "}
-          {part.title ? (
-            <>
-              <strong>{part.title}:</strong>{" "}
-            </>
+    <section className="memory-section">
+      <div className="memory-section-head">
+        <h3>{title}</h3>
+        <span className="memory-count">{count}</span>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function MemoryDashboard({
+  memory,
+  copy
+}: {
+  memory: MemoryBriefing;
+  copy: SummaryCopy;
+}) {
+  const state: MemoryState | null = memory.now;
+  const nextSteps = state?.nextSteps.length
+    ? state.nextSteps
+    : memory.intentions.map((item) => item.text);
+  const hasStructured =
+    Boolean(state) ||
+    Boolean(memory.last) ||
+    memory.facts.length > 0 ||
+    memory.episodes.length > 0 ||
+    memory.lessons.length > 0 ||
+    memory.intentions.length > 0;
+
+  return (
+    <div className="memory-board">
+      {state ? (
+        <section className="memory-status-card">
+          <span className="memory-kicker">{copy.memoryStatusLabel}</span>
+          <p className="memory-status-text">
+            {state.status ?? state.focus ?? state.goal ?? copy.memoryEmpty}
+          </p>
+          <div className="memory-meta-row">
+            {state.focus && state.status ? (
+              <span>
+                <strong>{copy.memoryFocusLabel}:</strong> {state.focus}
+              </span>
+            ) : null}
+            {state.goal ? (
+              <span>
+                <strong>{copy.memoryGoalLabel}:</strong> {state.goal}
+              </span>
+            ) : null}
+            {state.updatedAt ? (
+              <span>
+                {fill(copy.memoryUpdatedTemplate, {
+                  date: formatDate(state.updatedAt)
+                })}
+              </span>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {nextSteps.length || memory.last ? (
+        <div className="memory-grid">
+          {nextSteps.length ? (
+            <section className="memory-card memory-next-card">
+              <div className="memory-card-head">
+                <h3>{copy.memoryNextLabel}</h3>
+                <span className="memory-count">{nextSteps.length}</span>
+              </div>
+              <ol className="memory-steps">
+                {nextSteps.map((step, index) => (
+                  <li key={`${step}-${index}`}>{step}</li>
+                ))}
+              </ol>
+            </section>
           ) : null}
-          {part.text}
-          {part.meta ? <span className="muted"> · {part.meta}</span> : null}
+          {memory.last ? (
+            <section className="memory-card memory-last-card">
+              <h3>{copy.memoryLastLabel}</h3>
+              {memory.last.title ? <h4>{memory.last.title}</h4> : null}
+              <p>{memory.last.text}</p>
+              {memory.last.meta ? (
+                <span className="memory-meta">{memory.last.meta}</span>
+              ) : null}
+            </section>
+          ) : null}
         </div>
-      ))}
+      ) : null}
+
+      {memory.episodes.length ? (
+        <MemorySection title={copy.memoryEarlierLabel} count={memory.episodes.length}>
+          <div className="memory-cards">
+            {memory.episodes.map((part, index) => (
+              <MemoryPartCard key={`${part.text}-${index}`} part={part} />
+            ))}
+          </div>
+        </MemorySection>
+      ) : null}
+
+      {memory.lessons.length ? (
+        <MemorySection title={copy.memoryLessonsTitle} count={memory.lessons.length}>
+          <div className="memory-cards">
+            {memory.lessons.map((part, index) => (
+              <MemoryPartCard key={`${part.text}-${index}`} part={part} />
+            ))}
+          </div>
+        </MemorySection>
+      ) : null}
+
+      {memory.facts.length ? (
+        <details className="memory-details">
+          <summary>
+            <span>{copy.memoryFactsLabel}</span>
+            <span className="memory-count">{memory.facts.length}</span>
+          </summary>
+          <ul className="memory-fact-list">
+            {memory.facts.map((fact: MemoryFact, index) => (
+              <li key={`${fact.text}-${index}`}>
+                {fact.date ? <span className="memory-fact-date">{fact.date}</span> : null}
+                <span>{fact.text}</span>
+                {fact.kind ? <span className="memory-tag">{fact.kind}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      {!hasStructured && memory.text ? (
+        <details className="memory-details">
+          <summary>{copy.memoryFullNoteLabel}</summary>
+          <pre className="memory-raw">{memory.text}</pre>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -104,6 +239,8 @@ export function SummaryPanel({
     }
     setQuestion(text);
     setAsking(true);
+    setAnswer("");
+    setCitations([]);
     try {
       const result = own
         ? await api.askOwnMemory(text)
@@ -115,7 +252,10 @@ export function SummaryPanel({
         showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
       );
     } catch (error) {
-      notifyError(error, common.errors);
+      const message = errorMessage(error, common.errors);
+      setAnswer(message);
+      setAnswerSource(copy.askErrorSource);
+      toast.error(message);
     } finally {
       setAsking(false);
     }
@@ -133,12 +273,6 @@ export function SummaryPanel({
     }
     toast.info(dictLang === "en-IN" ? common.voice.promptEn : common.voice.promptBn);
   }
-
-  const memoryParts = summary.memory
-    ? summary.memory.episodes.length +
-      summary.memory.lessons.length +
-      summary.memory.intentions.length
-    : 0;
 
   return (
     <div className="stack">
@@ -200,44 +334,30 @@ export function SummaryPanel({
             <p className="card-desc">{copy.briefingDescription}</p>
           </div>
           <div className="card-body">
-            <Terminal className="briefing-terminal">
-              <div className="briefing-heading">
-                {fill(copy.briefingCueTemplate, { cue: summary.cue })}
-              </div>
+            <div className="briefing-cue">
+              {fill(copy.briefingCueTemplate, { cue: summary.cue })}
+            </div>
+            <div className="briefing-grid">
               {summary.briefing.map((line) => (
-                <div key={line.label} className="briefing-line">
-                  • <strong>{line.label}:</strong> {line.text}
+                <div key={line.label} className="briefing-fact">
+                  <span className="briefing-fact-label">{line.label}</span>
+                  <p>{line.text}</p>
                 </div>
               ))}
-              {summary.memory?.provider === "geniffy" &&
-              (summary.memory.text || memoryParts) ? (
-                <>
-                  <div className="briefing-heading" style={{ marginTop: "0.75rem" }}>
-                    {copy.memoryTitle}
-                  </div>
-                  {summary.memory.text ? (
-                    <div style={{ whiteSpace: "pre-wrap" }}>{summary.memory.text}</div>
-                  ) : null}
-                  <MemoryParts
-                    title={copy.memoryEpisodesTitle}
-                    parts={summary.memory.episodes}
-                  />
-                  <MemoryParts
-                    title={copy.memoryLessonsTitle}
-                    parts={summary.memory.lessons}
-                  />
-                  <MemoryParts
-                    title={copy.memoryIntentionsTitle}
-                    parts={summary.memory.intentions}
-                  />
-                </>
-              ) : null}
-              {summary.memory?.provider === "unavailable" ? (
-                <div className="muted" style={{ marginTop: "0.75rem" }}>
-                  {copy.memoryUnavailable}
+            </div>
+            {summary.memory?.provider === "geniffy" ? (
+              <section className="memory-panel">
+                <div className="memory-panel-head">
+                  <h3>{copy.memoryTitle}</h3>
                 </div>
-              ) : null}
-            </Terminal>
+                <MemoryDashboard memory={summary.memory} copy={copy} />
+              </section>
+            ) : null}
+            {summary.memory?.provider === "unavailable" ? (
+              <div className="muted" style={{ marginTop: "0.75rem" }}>
+                {copy.memoryUnavailable}
+              </div>
+            ) : null}
             <div className="read-row">
               {showTechNotes ? (
                 <span className="card-desc">
@@ -265,22 +385,26 @@ export function SummaryPanel({
             <p className="card-desc">{copy.askDescription}</p>
           </div>
           <div className="card-body">
-            <div className="ask-row">
+            <form
+              className="ask-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void ask();
+              }}
+            >
               <input
                 className="input"
+                name="question"
                 value={question}
                 placeholder={copy.askPlaceholder}
+                aria-label={copy.askTitle}
+                autoComplete="off"
                 onChange={(event) => setQuestion(event.target.value)}
               />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => ask()}
-                disabled={asking}
-              >
-                {copy.askButton}
+              <button type="submit" className="btn btn-primary" disabled={asking}>
+                {asking ? copy.askWorkingButton : copy.askButton}
               </button>
-            </div>
+            </form>
             <div className="inline-actions">
               <span className="card-desc">{common.voice.langLabel}</span>
               <div className="inline-actions" role="group" aria-label={common.voice.langLabel}>
@@ -322,7 +446,13 @@ export function SummaryPanel({
               <div className="muted" style={{ marginBottom: "0.25rem" }}>
                 {answerSource}
               </div>
-              <div>{answer || copy.askEmpty}</div>
+              {asking ? (
+                <div role="status" aria-live="polite">
+                  {copy.askWorking}
+                </div>
+              ) : (
+                <div aria-live="polite">{answer || copy.askEmpty}</div>
+              )}
               {citations.length ? (
                 <div style={{ marginTop: "0.75rem" }}>
                   <div className="muted">{copy.citationsTitle}</div>
