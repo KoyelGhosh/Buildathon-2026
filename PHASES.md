@@ -91,8 +91,26 @@ Next (teammate-owned) — do the whole DB wireup, not just the SQL files:
 - Done when: lessons/intentions/episodes are visible in the summary; profile and export work for the own patient only; a Bengali question is answered from English facts; `bn-IN` dictation fills a field; consent-less calls still make zero Geniffy requests.
 - Not in 5.5: prescription-photo/`addFile()` extraction, graph visualisation, conversation sessions, `memoryHealth()` — optional Phase 6 stretch tweaks only, never at the expense of the Phase 5 demo.
 
-## Phase 6: Tweaks, verification, testing, UI fixes + submission (planned)
-- No new core features — all main functionality is Phase 5/5.5. This phase is tweaks, fixes and verification of what is already built.
-- Verification/testing: re-run the Phase 5/5.5 "Done when" checks on the deployed origin (Google redirect URI included), cross-session/cross-hospital recall, `MEMORY_PROVIDER=demo` and revoked-key fallback behaviour, voice checks in `en-IN`/`bn-IN`, and a live-final rehearsal before 26 Dec (restart app → add a new memory live → recall it → inspect Geniffy Requests).
-- UI fixes only: layout/copy/responsive/theme polish found in testing; optional Bengali UI strings for key headings.
-- Manual submission items: MCP connected screenshot/clip, README Geniffy section with file links (and fallback/degradation note), repo `LICENSE`, 3-minute demo video (save → return → retrieve → continue, cut the learning wait), developer feedback form. Deadline 19 Dec 2026; no new features after Phase 5 sign-off.
+## Phase 6: UI polish + submission (planned)
+- No new core features — all main functionality is Phase 5/5.5. This phase is layout/copy/responsive/theme polish only. No new flows, APIs, schema or memory behaviour.
+
+### Landing page / overview (`src/app/(site)/page.tsx`, `src/styles/overview.css`, `src/data/config.json`)
+- [ ] **Full-height hero.** Make `.hero-stage` fill the viewport (`min-height: 100svh` minus the header, or `calc(100dvh - var(--header-h))`), vertically centre the headline/CTAs, and keep it full-height down to mobile. More whitespace, larger headline clamp, no content peeking above the fold.
+- [ ] **Remove demo data from the landing page.** Drop the `demoFlow` ("End-to-end 3-minute clinical demo flow") block and the `telemetry` panel ("Active demo space telemetry") from the overview; remove their config entries and the `featured`/`getRecordSet` lookups. Landing shows only the product story plus real aggregate counts (patient count, repeat window) — no seeded patient name, allergy, lab or space on the marketing page.
+- [ ] **Bigger metrics.** Turn the 4-up metric row into a hero-scale band: `clamp(3rem, 6vw, 4.5rem)` values, wider cards, generous padding, optional 2x2 on tablet. Numbers should be the loudest element after the headline.
+- [ ] **Longer, nicer scroll.** Add breathing room and narrative rhythm below the hero — how it works, consent-gated access, allergy/repeat-test guardrails, cross-hospital memory, comparison — with tall sections and generous vertical spacing so the page takes longer to scroll and reads as one story.
+- [ ] **Slow parallax.** Add layered `[data-parallax]` orbs/ribbons at low speeds (`0.03–0.08`), keep transforms in the existing rAF loop, and honour `prefers-reduced-motion`. Movement should be barely perceptible, not jumpy.
+- [ ] **Responsive + theme.** Verify full-height hero on short/landscape phones, stack metrics cleanly, no horizontal overflow, consistent spacing/typography across light and dark themes.
+
+### Other UI fixes
+- [ ] Layout/copy/responsive/theme polish on the remaining pages found while reviewing the landing redesign; fix inconsistencies only, no redesigns.
+- [ ] Optional Bengali UI strings for key headings (labels only; no translation service).
+
+### Submission
+- [ ] MCP connected screenshot/clip.
+- [ ] README Geniffy section with file links and fallback/degradation note.
+- [ ] Repo `LICENSE`.
+- [ ] 3-minute demo video (save → return → retrieve → continue; cut the learning wait).
+- [ ] Developer feedback form.
+
+Deadline 19 Dec 2026; no new features after Phase 5 sign-off.
