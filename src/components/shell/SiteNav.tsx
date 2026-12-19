@@ -51,22 +51,56 @@ export function SiteNav({
   signedOutToast: string;
 }) {
   const pathname = usePathname();
-  const [expanded, setExpanded] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [desktopExpanded, setDesktopExpanded] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const expanded = isDesktop ? desktopExpanded : mobileOpen;
   const audience: NavAudience = session?.role ?? "signedOut";
   const chipLabel = session ? session.hospitalName ?? session.name : nav.signedOutLabel;
 
   useEffect(() => {
-    setExpanded(window.localStorage.getItem("carethread_sidebar_expanded") === "true");
+    const media = window.matchMedia("(min-width: 901px)");
+    const syncLayout = () => {
+      setIsDesktop(media.matches);
+      if (media.matches) setMobileOpen(false);
+    };
+    setDesktopExpanded(window.localStorage.getItem("carethread_sidebar_expanded") === "true");
+    syncLayout();
+    media.addEventListener("change", syncLayout);
+    return () => media.removeEventListener("change", syncLayout);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     document.body.classList.toggle("sidebar-expanded", expanded);
-    window.localStorage.setItem("carethread_sidebar_expanded", String(expanded));
   }, [expanded]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    window.localStorage.setItem("carethread_sidebar_expanded", String(desktopExpanded));
+  }, [isDesktop, desktopExpanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (isDesktop) setDesktopExpanded(false);
+      else setMobileOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [expanded, isDesktop]);
 
   function isActive(item: NavConfig["items"][number]): boolean {
     if (!item.href) return false;
     return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+  }
+
+  function closeMobileMenu() {
+    if (!isDesktop) setMobileOpen(false);
   }
 
   return (
@@ -80,11 +114,14 @@ export function SiteNav({
             aria-expanded={expanded}
             aria-controls="primaryNavRail"
             aria-label={expanded ? nav.collapseLabel : nav.expandLabel}
-            onClick={() => setExpanded((value) => !value)}
+            onClick={() => {
+              if (isDesktop) setDesktopExpanded((value) => !value);
+              else setMobileOpen((value) => !value);
+            }}
           >
-            <Icon name="menu" />
+            <Icon name={expanded ? "close" : "menu"} />
           </button>
-          <Link href="/" className="brand-anchor" aria-label={`${brand.name} home`}>
+          <Link href="/" className="brand-anchor" aria-label={`${brand.name} home`} onClick={closeMobileMenu}>
             <BrandLogo size={40} className="brand-seal" />
             <span className="brand-meta">
               <span className="brand-name">{brand.name}</span>
@@ -93,7 +130,12 @@ export function SiteNav({
           </Link>
         </div>
 
-        <nav id="primaryNavRail" className="nav-rail" aria-label="Primary navigation">
+        <nav
+          id="primaryNavRail"
+          className="nav-rail"
+          aria-label="Primary navigation"
+          onClick={closeMobileMenu}
+        >
           {visibleNavItems(nav.items, audience).map((item) => (
             <Link
               key={item.id}

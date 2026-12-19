@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 export type IconName =
   | "menu"
+  | "close"
   | "sun"
   | "moon"
   | "logout"
@@ -32,6 +33,7 @@ export function Icon({
 }) {
   const paths: Record<IconName, ReactNode> = {
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+    close: <path d="M6 6l12 12M18 6 6 18" />,
     sun: (
       <>
         <circle cx="12" cy="12" r="4" />

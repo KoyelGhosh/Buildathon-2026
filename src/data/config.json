@@ -19,8 +19,8 @@
     "toggleDarkAria": "Switch to dark theme"
   },
   "navigation": {
-    "expandLabel": "Expand sidebar",
-    "collapseLabel": "Collapse sidebar",
+    "expandLabel": "Open navigation",
+    "collapseLabel": "Close navigation",
     "signedOutLabel": "Signed out",
     "sessionTitle": "Authenticated session",
     "adminDashboardLabel": "Admin dashboard",
