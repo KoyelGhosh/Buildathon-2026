@@ -144,18 +144,14 @@ code {
 
 /* ==========================================================================
    COLLAPSIBLE LEFT SIDEBAR (starts as a slim icon rail on the left)
-   The hamburger menu logo at the top of the rail expands the sidebar to
-   its full width (body.sidebar-expanded) showing brand text, nav labels
-   and control labels; clicking again collapses it back to the rail.
-   Page content is offset by the current sidebar width.
+   The menu button at the top of the rail expands the sidebar to its full
+   width (body.sidebar-expanded) showing brand text, nav labels and control
+   labels; clicking again collapses it back to the rail. Content stays offset
+   by the collapsed rail so expanding overlays it without reflowing the page.
    ========================================================================== */
 body {
   padding-left: var(--sidebar-collapsed-width);
-  transition: padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease;
-}
-
-body.sidebar-expanded {
-  padding-left: var(--sidebar-width);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .site-nav-shell {
@@ -164,6 +160,8 @@ body.sidebar-expanded {
   width: var(--sidebar-collapsed-width);
   padding: 1rem 0.6rem;
   z-index: 40;
+  contain: layout style;
+  will-change: width;
   transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -175,12 +173,10 @@ body.sidebar-expanded .site-nav-shell {
 .site-nav {
   height: 100%;
   overflow: hidden;
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-surface);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-ambient);
+  box-shadow: var(--shadow-float);
   padding: 0.9rem 0.5rem;
   display: flex;
   flex-direction: column;
@@ -423,12 +419,8 @@ body:not(.sidebar-expanded) #themeToggle {
   font-size: 0.75rem;
 }
 
-/* On small screens the collapsed rail always stays visible; expanding
-   overlays the content instead of squeezing it. */
+/* On small screens the expanded rail stays inside the viewport. */
 @media (max-width: 1040px) {
-  body.sidebar-expanded {
-    padding-left: var(--sidebar-collapsed-width);
-  }
   body.sidebar-expanded .site-nav-shell {
     width: min(var(--sidebar-width), 85vw);
   }
@@ -447,6 +439,11 @@ body:not(.sidebar-expanded) #themeToggle {
   flex-direction: column;
   gap: 2rem;
   flex: 1;
+  min-width: 0;
+}
+
+.container > * {
+  min-width: 0;
 }
 
 .page-header {
@@ -457,6 +454,17 @@ body:not(.sidebar-expanded) #themeToggle {
   flex-wrap: wrap;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--hairline-strong);
+  min-width: 0;
+}
+
+.page-header > * {
+  min-width: 0;
+}
+
+.page-header .badge {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .page-title {
@@ -605,11 +613,23 @@ body:not(.sidebar-expanded) #themeToggle {
 /* ==========================================================================
    SCROLL CHOREOGRAPHY (Zoom-in / Zoom-out & Parallax)
    ========================================================================== */
+[data-scroll="fade-up"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-scroll="fade-up"].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 [data-scroll="zoom-in"] {
   opacity: 0;
-  transform: scale(0.94) translateY(18px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.975) translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-scroll="zoom-in"].is-visible {
@@ -619,9 +639,9 @@ body:not(.sidebar-expanded) #themeToggle {
 
 [data-scroll="zoom-out"] {
   opacity: 0;
-  transform: scale(1.05) translateY(-10px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(1.015) translateY(16px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-scroll="zoom-out"].is-visible {
@@ -922,6 +942,26 @@ tr:hover td { background: var(--accent-cobalt-soft); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-scroll] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [data-parallax] {
+    transform: none !important;
+    transition: none;
+    will-change: auto;
+  }
+
+  .pulse-beacon {
+    animation: none;
+  }
+
   .app-loading-overlay {
     animation: none;
   }

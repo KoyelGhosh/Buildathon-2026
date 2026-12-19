@@ -28,7 +28,7 @@ export function Card({
   children: ReactNode;
   className?: string;
   hover?: boolean;
-  scroll?: "zoom-in" | "zoom-out";
+  scroll?: "zoom-in" | "zoom-out" | "fade-up";
 }) {
   return (
     <div

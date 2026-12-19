@@ -72,9 +72,9 @@
 .memory-status-card {
   padding: 0.85rem 1rem;
   border: 1px solid var(--accent-cobalt-border);
-  border-left: 3px solid var(--accent-cobalt);
   border-radius: var(--radius-sm);
   background: var(--accent-cobalt-soft);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-cobalt) 16%, transparent);
 }
 
 .memory-kicker {

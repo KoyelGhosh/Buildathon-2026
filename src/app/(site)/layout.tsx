@@ -6,7 +6,8 @@ import {
   getSessionRole
 } from "@/lib/session";
 import type { NavSession } from "@/components/shell/SiteNav";
-import type { NavAudience } from "@/lib/nav-items";import { SiteNav } from "@/components/shell/SiteNav";
+import type { NavAudience } from "@/lib/nav-items";
+import { SiteNav } from "@/components/shell/SiteNav";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { Motion } from "@/components/ui/Motion";
 import { adminLoginEnabled } from "@/lib/server/admin-auth";

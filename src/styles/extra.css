@@ -11,7 +11,7 @@
 .inline-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 .center-col { align-items: center; text-align: center; }
 .auth-wrap { max-width: 44rem; margin: 0 auto; width: 100%; }
-.auth-panel { border-top: 3px solid var(--accent-cobalt); }
+.auth-panel { background: linear-gradient(180deg, var(--accent-cobalt-soft), transparent 9rem), var(--bg-surface); }
 .auth-panel .card-body { gap: 1.15rem; }
 .notice-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; color: var(--ink-secondary); font-size: 0.9375rem; }
 .skeleton { border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--bg-elevated), var(--bg-surface), var(--bg-elevated)); background-size: 200% 100%; animation: skeletonShift 1.4s ease-in-out infinite; min-height: 1rem; }

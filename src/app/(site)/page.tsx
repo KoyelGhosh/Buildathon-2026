@@ -1,25 +1,14 @@
 import Link from "next/link";
 import { getConfig } from "@/lib/config/load";
-import { showTechNotes } from "@/lib/env";
 import { getPatients } from "@/lib/repositories/patients";
-import { getRecordSet } from "@/lib/repositories/clinical";
 import { AlertBox, Badge, Card } from "@/components/ui/primitives";
 
-// Overview telemetry comes from PostgreSQL, so render per request instead
-// of prerendering database results at build time.
 export const dynamic = "force-dynamic";
 
 export default async function OverviewPage() {
   const config = getConfig();
   const overview = config.pages.overview;
   const patients = await getPatients();
-  const telemetry = overview.telemetry;
-  const featured = patients.find((patient) => patient.id === telemetry.patientId) ?? patients[0];
-  const featuredRecords = featured ? await getRecordSet(featured.id) : null;
-  const featuredAllergy = featuredRecords?.allergies[0];
-  const featuredTest = featuredRecords?.tests
-    .filter((test) => test.status === "completed")
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
 
   function metricValue(source: string, value: string): string {
     if (source === "patientCount") return String(patients.length).padStart(2, "0");
@@ -29,23 +18,25 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <section className="hero-stage" data-scroll="zoom-in">
-        <div className="hero-orb" data-parallax="0.14" />
-        <div style={{ position: "relative", zIndex: 2 }}>
-          <div className="badge-row">
+      <section className="hero-stage">
+        <div className="hero-content">
+          <div className="badge-row hero-badges">
             {overview.badges.map((badge) => (
               <Badge key={badge.label} variant={badge.variant as "primary" | "success"}>
                 {badge.label}
               </Badge>
             ))}
           </div>
+          <p className="bengali-headline" lang="bn">
+            {overview.bengaliHeadline}
+          </p>
           <h1 className="hero-headline">
             {overview.headline.before}
             <span className="editorial-serif">{overview.headline.emphasis}</span>
             {overview.headline.after}
           </h1>
-          <p className="page-subtitle">{overview.subtitle}</p>
-          <div className="inline-actions" style={{ marginTop: "1.35rem" }}>
+          <p className="hero-subtitle">{overview.subtitle}</p>
+          <div className="inline-actions hero-actions">
             {overview.ctas.map((cta) => (
               <Link
                 key={cta.label}
@@ -56,151 +47,179 @@ export default async function OverviewPage() {
               </Link>
             ))}
           </div>
+          <a className="hero-scroll-cue" href="#story">
+            <span>{overview.scrollCue}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 2.5v10M3.75 8.25 8 12.5l4.25-4.25"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
         </div>
+      </section>
 
-        {telemetry.enabled && featured ? (
-          <div className="hero-telemetry" data-parallax="-0.06">
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.75rem",
-                color: "var(--accent-cobalt)",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em"
-              }}
-            >
-              {telemetry.title}
+      <section className="metrics-band-section" aria-labelledby="metrics-title">
+        <div className="section-heading" data-scroll="fade-up">
+          <div className="section-kicker-row">
+            <span className="section-kicker">{overview.metrics.kicker}</span>
+            <span className="bengali-label" lang="bn">
+              {overview.metrics.bengaliLabel}
+            </span>
+          </div>
+          <h2 id="metrics-title" className="section-title">
+            {overview.metrics.title}
+          </h2>
+        </div>
+        <div className="metrics-band">
+          {overview.metrics.items.map((metric) => (
+            <Card key={metric.label} hover scroll="fade-up" className="metric-card">
+              <div className="card-body">
+                <span
+                  className="metric-val"
+                  style={
+                    metric.tone === "danger"
+                      ? { color: "var(--signal-danger)" }
+                      : metric.tone === "warning"
+                        ? { color: "var(--signal-warn)" }
+                        : undefined
+                  }
+                >
+                  {metricValue(metric.valueSource, metric.value)}
+                </span>
+                <span className="metric-lbl">{metric.label}</span>
+                <span className="card-desc">{metric.description}</span>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="story-intro" id="story">
+        <div className="section-kicker-row" data-scroll="fade-up">
+          <span className="section-kicker">{overview.story.kicker}</span>
+          <span className="bengali-label" lang="bn">
+            {overview.story.bengaliLabel}
+          </span>
+        </div>
+        <h2 className="section-title story-intro-title" data-scroll="fade-up">
+          {overview.story.title}
+        </h2>
+        <p className="story-intro-desc" data-scroll="fade-up">
+          {overview.story.description}
+        </p>
+      </section>
+
+      {overview.story.sections.map((section, index) => (
+        <section
+          key={section.id}
+          id={section.id}
+          className={`story-section ${index % 2 === 1 ? "story-section--reverse" : ""}`}
+        >
+          <div
+            className="story-orb"
+            data-parallax={index % 2 === 0 ? "0.04" : "0.06"}
+            aria-hidden="true"
+          />
+          <div className="story-copy">
+            <div className="story-meta" data-scroll="fade-up">
+              <span className="story-index" aria-hidden="true">
+                {section.index}
+              </span>
+              <div className="section-kicker-row">
+                <span className="section-kicker">{section.kicker}</span>
+                <span className="bengali-label" lang="bn">
+                  {section.bengaliLabel}
+                </span>
+              </div>
             </div>
-            {showTechNotes ? (
-              <div className="telemetry-row">
-                <span style={{ color: "var(--ink-secondary)" }}>{telemetry.spaceLabel}</span>
-                <code>{featured.space}</code>
+            <h2 className="story-title" data-scroll="fade-up">
+              {section.title}
+            </h2>
+            <p className="story-body" data-scroll="fade-up">
+              {section.body}
+            </p>
+            <ul className="story-points">
+              {section.points.map((point) => (
+                <li key={point} data-scroll="fade-up">
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div
+            className="story-visual"
+            data-parallax={index % 2 === 0 ? "0.025" : "-0.025"}
+          >
+            {section.preview.length ? (
+              <div className="story-preview" data-scroll="fade-up">
+                <span className="story-preview-label">{section.previewTitle}</span>
+                {section.preview.map((line, lineIndex) => (
+                  <div key={line} className="story-preview-line">
+                    <span>{String(lineIndex + 1).padStart(2, "0")}</span>
+                    <p>{line}</p>
+                  </div>
+                ))}
               </div>
             ) : null}
-            <div className="telemetry-row">
-              <span style={{ color: "var(--ink-secondary)" }}>{telemetry.subjectLabel}</span>
-              <strong>
-                {featured.name} · {featured.age ?? "—"}
-                {featured.sex ? featured.sex.charAt(0) : "—"}
-              </strong>
-            </div>
-            <div className="telemetry-row">
-              <span style={{ color: "var(--ink-secondary)" }}>{telemetry.allergyLabel}</span>
-              {featuredAllergy ? (
-                <Badge variant="danger">{featuredAllergy.name}</Badge>
-              ) : (
-                <span>{telemetry.noAllergy}</span>
-              )}
-            </div>
-            <div className="telemetry-row">
-              <span style={{ color: "var(--ink-secondary)" }}>{telemetry.lastLabLabel}</span>
-              {featuredTest ? (
-                <Badge variant="success">
-                  {featuredTest.name} · {featuredTest.result}
-                </Badge>
-              ) : (
-                <span>{telemetry.noLab}</span>
-              )}
+            <div className="story-cards">
+              {section.cards.map((card) => (
+                <article
+                  key={card.title}
+                  className={`story-card story-card-${card.tone}`}
+                  data-scroll="fade-up"
+                >
+                  <span className="story-card-label">{card.label}</span>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                </article>
+              ))}
             </div>
           </div>
-        ) : null}
-      </section>
+        </section>
+      ))}
 
-      <section className="grid-4" data-scroll="zoom-in">
-        {overview.metrics.map((metric) => (
-          <Card key={metric.label} hover>
-            <div className="card-header">
-              <span className="metric-lbl">{metric.label}</span>
-              <span
-                className="metric-val"
-                style={
-                  metric.tone === "danger"
-                    ? { color: "var(--signal-danger)" }
-                    : metric.tone === "warning"
-                      ? { color: "var(--signal-warn)" }
-                      : undefined
-                }
-              >
-                {metricValue(metric.valueSource, metric.value)}
-              </span>
-            </div>
-            <div className="card-body">
-              <span className="card-desc">{metric.description}</span>
-            </div>
-          </Card>
-        ))}
-      </section>
-
-      <Card scroll="zoom-out">
-        <div className="card-header">
-          <div className="card-header-row">
-            <div>
-              <h2 className="card-title">{overview.demoFlow.title}</h2>
-              <p className="card-desc">{overview.demoFlow.subtitle}</p>
-            </div>
-            <Badge variant="primary">{overview.demoFlow.badge}</Badge>
+      <section className="story-comparison">
+        <div className="section-heading section-heading-center" data-scroll="fade-up">
+          <div className="section-kicker-row">
+            <span className="section-kicker">{overview.story.comparison.kicker}</span>
+            <span className="bengali-label" lang="bn">
+              {overview.story.comparison.bengaliLabel}
+            </span>
           </div>
+          <h2 className="section-title">{overview.story.comparison.title}</h2>
         </div>
-        <div className="card-body">
-          <div className="grid-4">
-            {overview.demoFlow.steps.map((step) => {
-              const href = step.hrefTemplate
-                ? step.hrefTemplate.replace("{id}", featured?.id ?? "")
-                : step.href ?? "/patients";
-              return (
-                <Card key={step.title} hover className="step-card">
-                  <div className="card-header">
-                    <Badge variant={step.badgeVariant as "primary" | "warning" | "danger"}>
-                      {step.step}
-                    </Badge>
-                    <h3 className="card-title" style={{ fontSize: "1.125rem", marginTop: "0.25rem" }}>
-                      {step.title}
-                    </h3>
-                  </div>
-                  <div className="card-body">
-                    <p className="card-desc">{step.body}</p>
-                  </div>
-                  <div className="card-footer">
-                    <Link
-                      href={href}
-                      className={`btn btn-sm btn-${step.variant === "primary" ? "primary" : "outline"} btn-full`}
-                    >
-                      {step.label}
-                    </Link>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
+        <div className="grid-2 comparison-grid">
+          {[overview.comparison.today, overview.comparison.carethread].map((block) => (
+            <Card key={block.title} hover scroll="fade-up" className="comparison-card">
+              <div className="card-header">
+                <h3 className="card-title">{block.title}</h3>
+                <p className="card-desc">{block.description}</p>
+              </div>
+              <div className="card-body">
+                {block.items.map((item) => {
+                  const variant =
+                    "variant" in item
+                      ? (item.variant as "success" | "danger" | "warning")
+                      : "neutral";
+                  return (
+                    <AlertBox key={item.title} variant={variant}>
+                      <strong>{item.title}:</strong> {item.body}
+                    </AlertBox>
+                  );
+                })}
+              </div>
+            </Card>
+          ))}
         </div>
-      </Card>
-
-      <section className="grid-2" data-scroll="zoom-in">
-        {[overview.comparison.today, overview.comparison.carethread].map((block) => (
-          <Card key={block.title} hover>
-            <div className="card-header">
-              <h3 className="card-title">{block.title}</h3>
-              <p className="card-desc">{block.description}</p>
-            </div>
-            <div className="card-body">
-              {block.items.map((item) => {
-                const variant =
-                  "variant" in item
-                    ? (item.variant as "success" | "danger" | "warning")
-                    : "neutral";
-                return (
-                  <AlertBox key={item.title} variant={variant}>
-                    <strong>{item.title}:</strong> {item.body}
-                  </AlertBox>
-                );
-              })}
-            </div>
-          </Card>
-        ))}
       </section>
 
-      <AlertBox variant="neutral">{config.meta.disclaimer}</AlertBox>
+      <div className="overview-disclaimer" data-scroll="fade-up">
+        <AlertBox variant="neutral">{config.meta.disclaimer}</AlertBox>
+      </div>
     </>
   );
 }

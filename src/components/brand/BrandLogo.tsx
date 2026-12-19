@@ -15,6 +15,7 @@ export function BrandLogo({
       width={size}
       height={size}
       className={`brand-logo ${className}`.trim()}
+      loading="eager"
       unoptimized
     />
   );

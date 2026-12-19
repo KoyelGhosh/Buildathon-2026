@@ -8,42 +8,35 @@ export function Motion() {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cards = Array.from(document.querySelectorAll<HTMLElement>(".card"));
-    const onMove = (event: MouseEvent) => {
-      const card = event.currentTarget as HTMLElement;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
-      card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
-    };
-    if (!reduceMotion) cards.forEach((card) => card.addEventListener("mousemove", onMove));
 
     const reveal = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll]"));
+    let observer: IntersectionObserver | null = null;
     if (reduceMotion || !("IntersectionObserver" in window)) {
       reveal.forEach((element) => element.classList.add("is-visible"));
     } else {
-      const observer = new IntersectionObserver(
+      observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) entry.target.classList.add("is-visible");
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer?.unobserve(entry.target);
+            }
           });
         },
-        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+        { threshold: 0.02, rootMargin: "0px 0px -24px 0px" }
       );
-      reveal.forEach((element) => observer.observe(element));
-      return () => {
-        observer.disconnect();
-        cards.forEach((card) => card.removeEventListener("mousemove", onMove));
-      };
+      reveal.forEach((element) => observer?.observe(element));
     }
 
     const parallaxNodes = Array.from(
       document.querySelectorAll<HTMLElement>("[data-parallax]")
     );
     let ticking = false;
+    let frame = 0;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => {
         const scrollY = window.scrollY;
         parallaxNodes.forEach((node) => {
           const speed = Number(node.dataset.parallax) || 0.08;
@@ -55,11 +48,39 @@ export function Motion() {
     };
     if (!reduceMotion && parallaxNodes.length) {
       window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    let pointerFrame = 0;
+    let pointerCard: HTMLElement | null = null;
+    let pointerX = 0;
+    let pointerY = 0;
+    const flushPointer = () => {
+      pointerFrame = 0;
+      if (pointerCard) {
+        const rect = pointerCard.getBoundingClientRect();
+        pointerCard.style.setProperty("--mouse-x", `${pointerX - rect.left}px`);
+        pointerCard.style.setProperty("--mouse-y", `${pointerY - rect.top}px`);
+        pointerCard = null;
+      }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      pointerCard = target?.closest<HTMLElement>(".card") ?? null;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(flushPointer);
+    };
+    if (!reduceMotion) {
+      document.addEventListener("pointermove", onPointerMove, { passive: true });
     }
 
     return () => {
-      cards.forEach((card) => card.removeEventListener("mousemove", onMove));
+      observer?.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("pointermove", onPointerMove);
+      window.cancelAnimationFrame(pointerFrame);
     };
   }, [pathname]);
 

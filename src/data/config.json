@@ -195,15 +195,16 @@
           "variant": "success"
         }
       ],
+      "bengaliHeadline": "রোগীর রেকর্ড, রোগীর সঙ্গে চলে",
       "headline": {
         "before": "A patient record that ",
         "emphasis": "travels",
         "after": " with the patient."
       },
-      "subtitle": "Every OPD clinician across SSKM, NRS, Medical College and private facilities opens a unified longitudinal chart:allergies, active medications and recent lab results:in under 30 seconds.",
+      "subtitle": "Every OPD clinician across SSKM, NRS, Medical College and private facilities opens a unified longitudinal chart: allergies, active medications and recent lab results, in under 30 seconds.",
       "ctas": [
         {
-          "label": "01. Hospital Login",
+          "label": "Hospital Login",
           "href": "/login",
           "variant": "outline"
         },
@@ -213,87 +214,196 @@
           "variant": "primary"
         }
       ],
-      "metrics": [
-        {
-          "label": "Synthetic Patients",
-          "valueSource": "patientCount",
-          "value": "",
-          "tone": "default",
-          "description": "Isolated memory namespaces per patient"
-        },
-        {
-          "label": "OPD Briefing Target",
-          "valueSource": "static",
-          "value": "30s",
-          "tone": "default",
-          "description": "Cue-tailored clinical recall on arrival"
-        },
-        {
-          "label": "Allergy Guardrail",
-          "valueSource": "static",
-          "value": "100%",
-          "tone": "danger",
-          "description": "Penicillin group blocks amoxicillin"
-        },
-        {
-          "label": "Duplicate Lab Window",
-          "valueSource": "repeatWindow",
-          "value": "",
-          "tone": "warning",
-          "description": "Flags repeat tests inside the window"
-        }
-      ],
-      "telemetry": {
-        "enabled": true,
-        "title": "// Active demo space telemetry",
-        "patientId": "PAT-31E7EE2F",
-        "spaceLabel": "Patient space",
-        "subjectLabel": "Subject",
-        "allergyLabel": "Critical allergy",
-        "lastLabLabel": "Last lab",
-        "noAllergy": "None recorded",
-        "noLab": "No labs recorded"
+      "scrollCue": "Scroll to read the story",
+      "metrics": {
+        "kicker": "By the numbers",
+        "bengaliLabel": "সংখ্যায় কারথ্রেড",
+        "title": "Built for the 30-second OPD decision.",
+        "items": [
+          {
+            "label": "Synthetic Patients",
+            "valueSource": "patientCount",
+            "value": "",
+            "tone": "default",
+            "description": "Fictional records, one isolated memory space per patient"
+          },
+          {
+            "label": "OPD Briefing Target",
+            "valueSource": "static",
+            "value": "30s",
+            "tone": "default",
+            "description": "Cue-tailored clinical recall on arrival"
+          },
+          {
+            "label": "Allergy Guardrail",
+            "valueSource": "static",
+            "value": "100%",
+            "tone": "danger",
+            "description": "Penicillin group blocks amoxicillin"
+          },
+          {
+            "label": "Duplicate Lab Window",
+            "valueSource": "repeatWindow",
+            "value": "",
+            "tone": "warning",
+            "description": "Flags repeat tests inside the window"
+          }
+        ]
       },
-      "demoFlow": {
-        "title": "End-to-end 3-minute clinical demo flow",
-        "subtitle": "Follow synthetic patient Sohini Chatterjee, 46, across Northaven Multispeciality Hospital and Bidhannagar Nursing Home.",
-        "badge": "4 Interactive Workflows",
-        "steps": [
+      "story": {
+        "kicker": "The CareThread story",
+        "bengaliLabel": "কারথ্রেডের গল্প",
+        "title": "One record. Every hospital. Every visit.",
+        "description": "CareThread turns scattered paper files and repeated tests into a patient-controlled, cross-hospital history that a clinician can read in seconds.",
+        "comparison": {
+          "kicker": "Why it matters",
+          "bengaliLabel": "কেন এটি গুরুত্বপূর্ণ",
+          "title": "From loose paper to a continuous record."
+        },
+        "sections": [
           {
-            "step": "Step 01 · Capture",
-            "title": "Visit 1 at Northaven",
-            "body": "Sign in at Northaven Multispeciality Hospital and record penicillin allergy, CBC (normal), and azithromycin.",
-            "label": "Record Visit 1",
-            "hrefTemplate": "/patients/{id}/visit",
-            "variant": "outline",
-            "badgeVariant": "primary"
+            "id": "capture",
+            "index": "01",
+            "kicker": "How it works",
+            "bengaliLabel": "কীভাবে কাজ করে",
+            "title": "Capture once. Carry everywhere. Recall in seconds.",
+            "body": "A hospital records a visit once. The patient decides when that history can move to the next hospital. Every approved record becomes part of a portable longitudinal chart.",
+            "points": [
+              "Structured capture keeps reason, diagnosis, allergies, medicines and tests in one visit record.",
+              "Patient approval separates a request from the stored record: nothing enters the chart until the patient agrees.",
+              "The next hospital opens a cue-tailored summary instead of starting from a blank page."
+            ],
+            "cards": [
+              {
+                "label": "01 · Record",
+                "title": "A complete visit",
+                "body": "The hospital enters the consultation and sees allergy and repeat-test checks while drafting.",
+                "tone": "primary"
+              },
+              {
+                "label": "02 · Approve",
+                "title": "The patient decides",
+                "body": "Access and visit requests wait in the patient inbox. Approving a visit makes it part of the record.",
+                "tone": "success"
+              },
+              {
+                "label": "03 · Recall",
+                "title": "The next clinician reads",
+                "body": "A 30-second briefing surfaces the history, current medicines and the safety signals that matter now.",
+                "tone": "warning"
+              }
+            ],
+            "previewTitle": "",
+            "preview": []
           },
           {
-            "step": "Step 02 · Transfer",
-            "title": "Switch to Bidhannagar",
-            "body": "Thirteen days later, sign in at Bidhannagar Nursing Home for the cough follow-up.",
-            "label": "Switch Hospital",
-            "href": "/login",
-            "variant": "outline",
-            "badgeVariant": "primary"
+            "id": "consent",
+            "index": "02",
+            "kicker": "Consent-gated access",
+            "bengaliLabel": "রোগীর সম্মতি",
+            "title": "The patient decides who can see the record.",
+            "body": "Consent is a first-class part of the record, not a checkbox hidden in the background. A hospital sees a patient's history only after that patient approves access for that hospital.",
+            "points": [
+              "Hospitals request access against a specific patient record.",
+              "Patients approve or reject requests from their own portal.",
+              "Revoking consent immediately re-locks the record for that hospital."
+            ],
+            "cards": [
+              {
+                "label": "Patient-controlled",
+                "title": "Access is explicit",
+                "body": "Every hospital sees only what the patient has approved for that hospital.",
+                "tone": "success"
+              },
+              {
+                "label": "Revocable",
+                "title": "Consent is not permanent",
+                "body": "A patient can withdraw a hospital's access at any time from the portal.",
+                "tone": "primary"
+              },
+              {
+                "label": "Server enforced",
+                "title": "Checks run before data",
+                "body": "Session and consent checks run on the server before any clinical read or memory lookup.",
+                "tone": "default"
+              }
+            ],
+            "previewTitle": "",
+            "preview": []
           },
           {
-            "step": "Step 03 · Recall",
-            "title": "30s Summary & clashes",
-            "body": "Read the 30-second briefing, ask \"What do you remember?\", and inspect amoxicillin + repeat CBC flags.",
-            "label": "Open 30s Summary",
-            "hrefTemplate": "/patients/{id}/summary",
-            "variant": "primary",
-            "badgeVariant": "warning"
+            "id": "safety",
+            "index": "03",
+            "kicker": "Safety guardrails",
+            "bengaliLabel": "নিরাপত্তা সতর্কতা",
+            "title": "Alerts are decided in code, not guessed.",
+            "body": "PostgreSQL is the exact record. Deterministic rules check it while a prescription is drafted and again on the summary, so safety signals never depend on a language model.",
+            "points": [
+              "Allergy clashes are matched against a small, explicit drug-group map.",
+              "Repeat tests inside the configured window surface the earlier result and date.",
+              "Alerts support the clinician's decision and never replace clinical judgement."
+            ],
+            "cards": [
+              {
+                "label": "Allergy guardrail",
+                "title": "Penicillin group clash",
+                "body": "A new amoxicillin prescription against a recorded penicillin allergy is flagged before save.",
+                "tone": "danger"
+              },
+              {
+                "label": "Repeat-test guardrail",
+                "title": "Recent CBC detected",
+                "body": "A test ordered again inside 30 days surfaces the previous result, date and hospital.",
+                "tone": "warning"
+              },
+              {
+                "label": "Record remains truth",
+                "title": "Alerts decided in code",
+                "body": "Memory notes support the briefing; deterministic rules from PostgreSQL decide every alert.",
+                "tone": "default"
+              }
+            ],
+            "previewTitle": "",
+            "preview": []
           },
           {
-            "step": "Step 04 · Govern",
-            "title": "Correct meds & erase",
-            "body": "Stop a medicine so active medications update cleanly, or erase the patient's record via Forget me.",
-            "label": "Manage Profile",
-            "hrefTemplate": "/patients/{id}",
-            "variant": "outline",
-            "badgeVariant": "danger"
+            "id": "memory",
+            "index": "04",
+            "kicker": "Cross-hospital memory",
+            "bengaliLabel": "স্মৃতি যা সঙ্গে চলে",
+            "title": "A briefing that already knows the history.",
+            "body": "Approved visits become a patient-owned memory layer beside the exact PostgreSQL record. The next hospital can recall what happened before, what changed and what still needs follow-up.",
+            "points": [
+              "One isolated memory space per patient keeps records from bleeding across people.",
+              "Episodes, lessons and follow-ups turn a list of visits into a readable clinical story.",
+              "Natural-language questions answer from stored memories and show the sources behind each answer."
+            ],
+            "cards": [
+              {
+                "label": "Geniffy",
+                "title": "One space per patient",
+                "body": "Approved visits are saved as sources in the patient's isolated memory space.",
+                "tone": "primary"
+              },
+              {
+                "label": "Briefing",
+                "title": "30-second recall",
+                "body": "The summary combines the record-built briefing with lasting facts, episodes and follow-ups.",
+                "tone": "success"
+              },
+              {
+                "label": "Ask",
+                "title": "Questions across hospitals",
+                "body": "Clinicians can ask natural-language questions and see the memories behind each answer.",
+                "tone": "warning"
+              }
+            ],
+            "previewTitle": "Example recall prompt",
+            "preview": [
+              "From memory · Last visit: fever and cough at Northaven",
+              "Where things stand: cough settling; repeat CBC requested",
+              "Next steps: review CBC result; avoid penicillin-group antibiotics"
+            ]
           }
         ]
       },
