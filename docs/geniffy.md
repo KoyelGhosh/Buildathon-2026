@@ -2,6 +2,45 @@
 
 Phase 5 connects [Geniffy](https://geniffy.com) as CareThread's memory layer. One server-side client per process, one space per patient: `patient_<id>` (`memory.spacePrefix` in `src/data/config.json`). `src/lib/memory.ts` is the only file that imports the `geniffy` SDK. `src/lib/memory/demo.ts` stays as the deterministic fallback built from PostgreSQL.
 
+## At a glance
+
+| Product surface | What Geniffy adds | Where it is wired |
+|---|---|---|
+| Hospital summary `/patients/[id]/summary` | “From memory” dashboard: current state, next steps, last visit, earlier episodes, lessons, open intentions, known facts | `recallBriefing` → `SummaryPanel.tsx`, `POST /api/patients/[id]/summary` |
+| Patient summary `/patient/summary` | The same memory dashboard for the signed-in patient's own space | `recallBriefing` → `SummaryPanel.tsx`, `POST /api/patient/summary` |
+| “What do you remember?” question box | Free-text and Bengali questions answered with source citations | `askPatientMemory` → `SummaryPanel.tsx`, `POST /api/patients/[id]/memory`, `POST /api/patient/memory` |
+| Patient profile card on `/patients/[id]` and `/patient` | Lasting/current facts grouped into topics, with disagreement warnings | `getPatientProfile` → `MemoryProfileCard.tsx` |
+| Patient “Download my memory” | JSON export of only the patient's own space | `exportPatientMemory` → `MemoryExportButton.tsx`, `GET /api/patient/memory/export` |
+| Visit approval, edit, medicine change, delete | Save or re-teach a visit source, remove one source, or erase the whole space | `rememberVisit`, `syncVisitMemory`, `forgetVisit`, `forgetPatientMemory` |
+| Seeded history / restore | Backfill visits into Geniffy under stable ids | `npm run memory:sync` → `POST /api/memory/sync` |
+
+### Lifecycle
+
+1. A hospital submits a visit; it stays an `approval_requests` row and is **not** written to PostgreSQL or Geniffy yet.
+2. The patient approves the request. The visit is inserted into PostgreSQL first, then `rememberVisit` adds one `patient_<id>` source with `externalId: "visit-<id>"`.
+3. Geniffy learns the source asynchronously (usually seconds to a minute). The UI shows “Memory updating”; it is ready when the source has been learned.
+4. Summaries, questions, profile cards and export read from the same patient space. Questions return citations pointing back to the memories they used.
+5. Editing a visit or medicine re-adds the same source with fresh fact text so Geniffy retracts facts that no longer hold. Deleting a visit deletes its source; “Forget me” forgets the whole space.
+6. `MEMORY_PROVIDER=auto` falls back to the deterministic PostgreSQL demo memory when Geniffy is unavailable; forced `geniffy` surfaces “Memory unavailable” instead. Alerts and `POST /api/patients/[id]/check` never call Geniffy.
+
+### Key files
+
+| File | Responsibility |
+|---|---|
+| `src/lib/memory.ts` | Only `geniffy` importer: client setup, spaces, save, briefing, ask, profile, export, delete, forget, provider switch |
+| `src/lib/memory-sync.ts` | Re-adds a visit source after edits and provides the `syncAllMemory` backfill |
+| `src/lib/memory/demo.ts` | Deterministic fallback built from PostgreSQL |
+| `src/lib/visit-facts.ts` | Builds one fact per line from visit records using `memory.facts` templates |
+| `src/components/summary/SummaryPanel.tsx` | Renders briefing parts and the question box with citations |
+| `src/components/patients/MemoryProfileCard.tsx` | Renders grouped lasting/current profile items and clashes |
+| `src/components/patient/MemoryExportButton.tsx` | Patient-only download button |
+| `src/app/api/patients/[id]/memory/route.ts` | Hospital memory question endpoint |
+| `src/app/api/patient/memory/route.ts` | Patient own-space question endpoint |
+| `src/app/api/patient/memory/export/route.ts` | Patient own-space JSON export |
+| `src/app/api/memory/sync/route.ts` | Dev-only backfill endpoint used by `npm run memory:sync` |
+
+## Function map
+
 | Function | Where | SDK call | Purpose |
 |---|---|---|---|
 | `spaceForPatient` / `rememberVisit` | `src/lib/memory.ts` | `client.space("patient_" + id)`, `setPerson(name)`, `memories.add({ text, title, externalId, saidAt, timezone, labels })` | Save one approved visit as one source (`externalId: "visit-" + visitId`) |

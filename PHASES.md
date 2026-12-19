@@ -91,26 +91,27 @@ Next (teammate-owned) — do the whole DB wireup, not just the SQL files:
 - Done when: lessons/intentions/episodes are visible in the summary; profile and export work for the own patient only; a Bengali question is answered from English facts; `bn-IN` dictation fills a field; consent-less calls still make zero Geniffy requests.
 - Not in 5.5: prescription-photo/`addFile()` extraction, graph visualisation, conversation sessions, `memoryHealth()` — optional Phase 6 stretch tweaks only, never at the expense of the Phase 5 demo.
 
-## Phase 6: UI polish + submission (planned)
+## Phase 6: UI polish + submission (DONE except manual submission items, verified 19 Dec 2026)
 - No new core features — all main functionality is Phase 5/5.5. This phase is layout/copy/responsive/theme polish only. No new flows, APIs, schema or memory behaviour.
 
 ### Landing page / overview (`src/app/(site)/page.tsx`, `src/styles/overview.css`, `src/data/config.json`)
-- [ ] **Full-height hero.** Make `.hero-stage` fill the viewport (`min-height: 100svh` minus the header, or `calc(100dvh - var(--header-h))`), vertically centre the headline/CTAs, and keep it full-height down to mobile. More whitespace, larger headline clamp, no content peeking above the fold.
-- [ ] **Remove demo data from the landing page.** Drop the `demoFlow` ("End-to-end 3-minute clinical demo flow") block and the `telemetry` panel ("Active demo space telemetry") from the overview; remove their config entries and the `featured`/`getRecordSet` lookups. Landing shows only the product story plus real aggregate counts (patient count, repeat window) — no seeded patient name, allergy, lab or space on the marketing page.
-- [ ] **Bigger metrics.** Turn the 4-up metric row into a hero-scale band: `clamp(3rem, 6vw, 4.5rem)` values, wider cards, generous padding, optional 2x2 on tablet. Numbers should be the loudest element after the headline.
-- [ ] **Longer, nicer scroll.** Add breathing room and narrative rhythm below the hero — how it works, consent-gated access, allergy/repeat-test guardrails, cross-hospital memory, comparison — with tall sections and generous vertical spacing so the page takes longer to scroll and reads as one story.
-- [ ] **Slow parallax.** Add layered `[data-parallax]` orbs/ribbons at low speeds (`0.03–0.08`), keep transforms in the existing rAF loop, and honour `prefers-reduced-motion`. Movement should be barely perceptible, not jumpy.
-- [ ] **Responsive + theme.** Verify full-height hero on short/landscape phones, stack metrics cleanly, no horizontal overflow, consistent spacing/typography across light and dark themes.
+- [x] **Full-height hero.** `.hero-stage` fills the viewport (`calc(100svh - 3.5rem)`), vertically centres the headline/CTAs, and stays full-height on desktop, mobile and short landscape phones. The hero surface stays transparent over the global Antigravity backdrop.
+- [x] **Remove demo data from the landing page.** Removed the `demoFlow` and `telemetry` blocks/config entries and `featured`/`getRecordSet` lookups. Landing shows only the product story plus real aggregate counts (patient count, repeat window) — no seeded patient name, allergy, lab or space.
+- [x] **Bigger metrics.** Four-card hero-scale metric band with `clamp(3rem, 6vw, 4.5rem)` values, wider cards, generous padding, 2 columns on tablet and 1 on mobile.
+- [x] **Longer, nicer scroll.** Narrative story below the hero — three alternating sections (capture/consent/memory), previews and cards, comparison and disclaimer — with generous vertical rhythm and fade-up reveals with stagger delays.
+- [x] **Slow parallax.** Layered `[data-parallax]` story orbs/visuals at `0.025–0.07`, transforms in the shared rAF loop, clamped and disabled under `prefers-reduced-motion`. The whole-page Antigravity background also drifts and responds to the pointer.
+- [x] **Responsive + theme.** Verified full-height hero on desktop/tablet/mobile/landscape, metrics stacking, no horizontal overflow across key pages, and light/dark checkpoint screenshots. Removed one-sided card accents in favour of full borders.
+- [x] Antigravity global background: fixed full-viewport WebGL2 particle field with theme-swapped palettes, pointer repel/ring, click ripples and auto-drift; transparent hero and content layered above it.
 
 ### Other UI fixes
-- [ ] Layout/copy/responsive/theme polish on the remaining pages found while reviewing the landing redesign; fix inconsistencies only, no redesigns.
-- [ ] Optional Bengali UI strings for key headings (labels only; no translation service).
+- [x] Layout/copy/responsive/theme polish on remaining pages: fixed mobile page-header/table overflow, auth panel and memory card borders, toast/anchor offsets, and scroll-reveal choreography across pages.
+- [x] Optional Bengali UI strings for key headings — landing hero, metrics, story and comparison labels include Bengali (`lang="bn"`), plus summary quick-question copy and `bn-IN` dictation; other page headings stay English.
 
 ### Submission
-- [ ] MCP connected screenshot/clip.
-- [ ] README Geniffy section with file links and fallback/degradation note.
-- [ ] Repo `LICENSE`.
-- [ ] 3-minute demo video (save → return → retrieve → continue; cut the learning wait).
-- [ ] Developer feedback form.
+- [ ] MCP connected screenshot/clip. (manual, external)
+- [x] README Geniffy section with file links and fallback/degradation note.
+- [x] Repo `LICENSE` (MIT).
+- [ ] 3-minute demo video (save → return → retrieve → continue; cut the learning wait). (manual)
+- [ ] Developer feedback form. (manual)
 
 Deadline 19 Dec 2026; no new features after Phase 5 sign-off.

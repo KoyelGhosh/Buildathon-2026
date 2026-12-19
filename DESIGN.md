@@ -2,7 +2,7 @@
 
 **Product:** CareThread — portable clinical memory across hospitals  
 **Context:** Studio1 Buildathon 2026, PS-01: Continuity of Care Across Hospitals  
-**Phase:** Phase 1 frontend migration, verified 15 Dec 2026  
+**Phase:** Phase 6 UI polish, verified 19 Dec 2026  
 **Status:** Synthetic demo only. Not a medical device and not a substitute for clinical judgement.
 
 This document describes the product design, visual system, interaction model, screen anatomy, component behaviour, accessibility rules, content strategy and implementation mapping for the current app. It is the design reference for anyone extending CareThread without breaking its clinical and safety assumptions.
@@ -39,7 +39,7 @@ The interface must make three things feel immediate:
 | Consent is a first-class product object | Consent switches in the directory and full-page consent gates on every clinical route |
 | Hospital identity is trustworthy | Hospital/doctor context comes from the session and is shown as a persistent chip, never from an editable form field |
 | The record is correctable | Inline dose editing, medicine stop/reactivate, and a confirmed erase flow |
-| The demo is honest | Synthetic-data disclaimer, demo-mode sign-in, and explicit “demo memory” labels |
+| The demo is honest | Synthetic-data disclaimer, fictional seed credentials, and explicit “Memory” labels and fallback states |
 
 ### 1.3 Design principles
 
@@ -48,7 +48,7 @@ The interface must make three things feel immediate:
 3. **Deterministic safety.** Alerts are code decisions from PostgreSQL-shaped records, not model suggestions. Design never makes an alert look like a chat opinion.
 4. **Progressive disclosure.** The overview explains the product. The directory exposes only demographics and consent. The profile reveals records. The summary compresses the record for the next consultation.
 5. **Explicit state.** Every pending, empty, denied, invalid, saved and deleted state has copy and a visual treatment.
-6. **One source of copy.** User-facing strings live in `src/data/demo_data_config.json`; components receive them as props.
+6. **One source of copy.** User-facing strings live in `src/data/config.json`; components receive them as props.
 7. **No visual noise.** No emojis, no stock photography, no decorative icon library. Icons are inline SVG.
 8. **Demo-ready honesty.** When something is demo-only, the interface says so instead of implying production behaviour.
 
@@ -65,9 +65,9 @@ The interface must make three things feel immediate:
 
 ## 2. Users and context
 
-### 2.1 Primary user: OPD doctor
+### 2.1 Primary user: OPD clinician at a hospital
 
-A doctor at a participating hospital, working in a short consultation slot. They need the previous diagnoses, active medicines, allergies and recent tests without hunting through paper files. They may be at a desktop workstation, sometimes on a tablet, often in bright clinical lighting.
+A clinician at a participating hospital, working in a short consultation slot. They need the previous diagnoses, active medicines, allergies and recent tests without hunting through paper files. They may be at a desktop workstation, sometimes on a tablet, often in bright clinical lighting. They enter records under the signed-in hospital identity; doctors are directory names for attribution, not logins.
 
 Design implications:
 
@@ -78,15 +78,15 @@ Design implications:
 
 ### 2.2 Secondary user: patient
 
-The patient does not directly use the app in Phase 1. Their consent is recorded by the doctor on their behalf for the prototype. The design still treats consent as patient-owned: the directory labels it “Hospital consent” and the profile explains the right to erasure.
+Patients sign in with Google and own their record and consent. They edit their own profile, approve or reject access and visit-record requests, review granted hospitals, revoke consent at any time, read their own summary, download their memory, and use “Forget me”. Patient routes never accept another patient's id.
 
 ### 2.3 Tertiary user: demo judge or reviewer
 
-They need to understand the problem, the cross-hospital story and the safety value in about three minutes. The overview, demo presets and seeded records are designed to support that narrative without setup.
+They need to understand the problem, the cross-hospital story and the safety value in about three minutes. The overview's product story, four hero metrics and seeded records support that narrative without setup, with no seeded patient details exposed on the public landing page.
 
-### 2.4 Future user: administrator
+### 2.4 Administrator
 
-Not built in Phase 1. Future administration will manage doctor/hospital mappings and roles. The current design keeps hospital identity server-derived so the UI will not need a hospital-selection form.
+The dev-only admin sign-in opens `/admin` with a pending-hospital approval queue and table management for hospitals, doctors, patients, consents and clinical records. Admin sessions are exempt from the pending lockout, act through an impersonated doctor for clinical routes and still respect patient consent. Admin sign-in and the dashboard stay disabled in production.
 
 ---
 
@@ -112,7 +112,7 @@ The mark is geometric rather than illustrative. It appears as the 40px sidebar b
 |---|---|---|
 | Body and UI | Plus Jakarta Sans | Headings, body, buttons, labels, tables |
 | Editorial emphasis | Instrument Serif, italic | The single emphasised word or phrase in a page title |
-| Machine/data | JetBrains Mono | IDs, memory spaces, status labels, telemetry, terminal-style briefing |
+| Machine/data | JetBrains Mono | IDs, memory spaces, status labels, metric values, terminal-style briefing |
 
 The serif italic is the signature move. It appears only once per page title, for example **travels** in the overview headline or the patient name in a page title. It gives the product an editorial, human quality without turning clinical screens into a magazine.
 
@@ -148,13 +148,11 @@ Rules:
 
 ### 3.4 Surface and atmosphere
 
-The page background combines:
+The whole app sits over one fixed, full-viewport WebGL2 particle field (`src/components/ui/Antigravity.tsx`, `SiteBackground.tsx`, `src/styles/antigravity.css`). It renders 1000 capsule particles in a transparent canvas over a flat `--bg-canvas` backdrop, with theme-swapped flow palettes (light: `#1D4ED8`, `#DC2626`, `#B45309` with `lightMode`; dark: `#2C64ED`, `#F84240`, `#FFD200`) and no radial background gradient. The field auto-drifts, repels and rings around the pointer, and emits click ripples via `colorMode="flow"`, `fieldMode="repel"`, `clickRipple` and `interactive`. The wrapper sits at `z-index: -1` with `pointer-events: none`; the field pauses when hidden/off-screen and renders a static frame for `prefers-reduced-motion`.
 
-- a soft radial emerald glow in the upper-left;
-- a 48px hairline grid;
-- a near-white or near-black canvas.
+The landing hero has no border, shadow, glow gradients or decorative glow layers: it is fully transparent so the Antigravity particles remain visible behind the headline and CTAs. There are no radial washes, pointer glow, orbs or ribbons in the hero.
 
-Cards use a surface colour, a hairline border, a low ambient shadow, and a large radius. On pointer hover, a radial spotlight follows the cursor and a thin emerald rim appears. This is subtle and disabled for reduced-motion users.
+Cards use a surface colour, a full hairline border, a low ambient shadow, and a large radius. Story cards add a tonal label dot and soft gradient rather than one-sided accent borders. On pointer hover, a radial spotlight follows the cursor and a thin emerald rim appears. These interactions are disabled for reduced-motion users.
 
 ### 3.5 Content disclaimers
 
@@ -168,39 +166,40 @@ The synthetic-data disclaimer is always visible in the page footer and on the lo
 
 | Route | Access | Purpose |
 |---|---|---|
-| `/` | Public | Product overview, demo flow and value proposition |
-| `/login` | Public | Google sign-in or development demo sign-in |
-| `/patients` | Session required | Patient directory and consent management |
-| `/patients/[id]` | Session + consent | Longitudinal profile and record correction |
-| `/patients/[id]/visit` | Session + consent | Structured visit capture |
-| `/patients/[id]/summary` | Session + consent | 30-second briefing, alerts and memory questions |
+| `/` | Public | Product story, hero metrics, comparison and value proposition |
+| `/login` | Public | Patient Google sign-in and hospital email + password sign-in |
+| `/register` | Public | Hospital self-registration (pending admin approval) |
+| `/pending` | Pending hospital | Waiting screen for unapproved hospitals |
+| `/patients` | Hospital session | Patient directory and consent management |
+| `/patients/[id]` | Hospital session + consent | Longitudinal profile, memory profile and record correction |
+| `/patients/[id]/visit` | Hospital session + consent | Structured visit capture (submitted as a pending request) |
+| `/patients/[id]/summary` | Hospital session + consent | 30-second briefing, alerts and memory questions |
+| `/visits/new`, `/summaries` | Hospital session | Consented-patient pickers for visit and summary hubs |
+| `/patient/*` | Patient session | Own profile, requests, hospitals, summary and memory export |
+| `/hospital/doctors` | Hospital session | Manage the hospital's doctor directory |
+| `/admin` | Dev-only admin | Pending-hospital approvals and table management |
 | `/api/*` | Session and route-specific consent | JSON API used by interactive components |
 
 The root 404 is a branded not-found page, not the default Next.js screen.
 
 ### 4.2 Navigation model
 
-The primary navigation is a fixed left sidebar with a collapsed icon rail by default.
+The primary navigation is a fixed left sidebar with a collapsed icon rail by default. Items are filtered by principal (`src/lib/nav-items.ts`):
 
-| Index | Label | Route |
-|---|---|---|
-| 00 | Overview | `/` |
-| 01 | Hospital Login | `/login` |
-| 02 | Patients & Consent | `/patients` |
-| 03 | Patient Profile | `/patients/{selectedPatient}` |
-| 04 | New Visit | `/patients/{selectedPatient}/visit` |
-| 05 | 30s Summary | `/patients/{selectedPatient}/summary` |
+| Audience | Visible items |
+|---|---|
+| Signed out | Overview, Login |
+| Hospital / admin | Overview, Patients & Consent, New Visit (`/visits/new`), 30s Summary (`/summaries`); plus Manage doctors (`/hospital/doctors`) for both and Admin dashboard (`/admin`) for admin only |
+| Patient | Overview, My profile, Requests, My summary, My hospitals |
 
 Behaviour:
 
-- The rail starts collapsed at `5.5rem` and expands to `18rem`.
-- The expansion state is stored in `localStorage` under `carethread_sidebar_expanded`.
-- The selected patient is stored under `carethread_patient` for navigation convenience only.
-- Patient-scoped links fall back to `/patients` when no patient is selected and show a toast asking the doctor to select a patient.
-- Active state is derived from the pathname, including the three patient-scoped sections.
+- The rail starts collapsed at `5.5rem` and expands to `18rem`; the expansion state is stored under `carethread_sidebar_expanded`.
+- New Visit and 30s Summary open dedicated patient-picker hubs rather than carrying a selected patient in the URL.
+- Active state is derived from the pathname.
 - On screens up to `1040px`, expanding the sidebar overlays content instead of shrinking the page.
-- The sidebar shows the active hospital and a pulsing connection beacon. When signed out it shows “Signed out”.
-- The theme toggle and sign-out action live at the bottom of the rail.
+- The sidebar shows the active hospital or patient name with the connection beacon; when signed out it shows “Signed out”.
+- The theme toggle and sign-out action live at the bottom of the rail. The dev-only Admin login button appears only when enabled and signed out.
 
 ### 4.3 Trust boundaries
 
@@ -271,8 +270,10 @@ The UI makes these boundaries explicit:
 |---|---|
 | `1040px` | Expanded sidebar overlays content, width capped to 85vw |
 | `960px` | `grid-4` becomes 2 columns; `grid-sidebar` becomes 1 column |
-| `900px` | Hero telemetry moves below the hero copy |
-| `680px` | All 2/3/4-column grids become 1 column; container padding reduces; ask row and cue input stack |
+| `960px` | Hero metrics band becomes 2 columns; story sections tighten their gap |
+| `760px` | Story sections stack the visual below the copy; orbs soften |
+| `680px` | All 2/3/4-column grids become 1 column; hero padding reduces; container padding reduces; ask row and cue input stack |
+| `(max-height: 620px)` landscape | Hero min-height and padding compress for short landscape phones |
 
 Tables always sit inside a horizontally scrollable `table-wrap` so clinical columns do not crush on small screens.
 
@@ -285,14 +286,15 @@ Tables always sit inside a horizontally scrollable `table-wrap` so clinical colu
 | File | Responsibility |
 |---|---|
 | `src/app/globals.css` | Imports the design system in order |
-| `src/styles/base.css` | Tokens, reset, shell, sidebar, typography, cards, grids, buttons, inputs, tables, alerts, footer, toast, motion |
-| `src/styles/overview.css` | Hero, orb, telemetry, metrics, step cards |
-| `src/styles/login.css` | Login-specific accents |
-| `src/styles/patients.css` | Consent switch |
+| `src/styles/base.css` | Tokens, reset, shell, sidebar, typography, cards, grids, buttons, inputs, tables, alerts, footer, toast, scroll choreography, mobile overflow guards, reduced motion |
+| `src/styles/overview.css` | Transparent full-height hero, hero metrics band, story sections, previews, story cards, comparison layout, stagger delays |
+| `src/styles/antigravity.css` | Antigravity particle canvas sizing and fixed full-viewport backdrop wrapper |
+| `src/styles/login.css` | Login/register-specific layout and auth surfaces |
+| `src/styles/patients.css` | Consent switch and memory profile topics |
 | `src/styles/patient-detail.css` | Visit entries and danger zone |
 | `src/styles/new-visit.css` | Dictation control |
-| `src/styles/summary.css` | Briefing heading |
-| `src/styles/extra.css` | Migration additions: fonts, utility classes, modal, skeleton, auth panel, responsive helpers |
+| `src/styles/summary.css` | Briefing dashboard, memory sections and topic labels |
+| `src/styles/extra.css` | Utility classes, modal, skeleton, auth panel, responsive helpers |
 | `src/styles/toastify.css` | Toastify surface alignment |
 
 There is no Tailwind and no CSS-in-JS. The design system is plain CSS with custom properties. This keeps the ported reference design exact and makes the visual language easy to inspect.
@@ -471,62 +473,52 @@ Centred, muted text used for:
 
 ### 8.1 Overview (`/`)
 
-Purpose: explain the product and launch the demo.
+Purpose: explain the product story and launch the demo without exposing seeded patient details.
 
 Layout:
 
-1. Hero stage with parallax orb.
+1. Full-height transparent hero stage (`min-height: calc(100svh - 3.5rem)`) centred over the global Antigravity particle backdrop with no hero gradients, glow layers, orbs or ribbons; the field reacts to the pointer and click ripples.
 2. Two badges: `PS-01 · Cross-Hospital Continuity`, `Consent-Gated Memory`.
-3. Headline with serif `travels`.
+3. Bengali headline label followed by the English headline with serif `travels`.
 4. Subtitle naming SSKM, NRS, Medical College and private facilities.
-5. Primary and outline CTAs.
-6. Telemetry card for the featured patient: memory space, subject, critical allergy, last lab.
-7. Four metric cards: synthetic patients, 30-second target, allergy guardrail, duplicate-lab window.
-8. Four-step demo flow: Capture, Transfer, Recall, Govern.
-9. Today vs CareThread comparison.
-10. Disclaimer.
+5. Primary and outline CTAs plus a scroll cue to `#story`.
+6. Hero metrics band (4 cards, 2x2 at 960px, 1 column at 680px, large mono values): synthetic patient count from the repository, 30-second briefing target, allergy guardrail, duplicate-lab window from alert config.
+7. Narrative story intro and three alternating sections (Capture, Approve, Recall) with large indices, bilingual kicker labels, body copy, inline points, preview blocks and story cards. Story visuals use subtle scroll parallax.
+8. Today vs CareThread comparison using alert boxes for the product's safety values.
+9. Disclaimer.
 
 Data sources:
 
 - patient count from the patient repository;
-- featured patient from `PAT-31E7EE2F` (Sohini Chatterjee);
-- allergy and test from the seed;
 - repeat-test window from alert config;
-- all copy from `pages.overview`.
+- all copy and Bengali labels from `pages.overview` in `src/data/config.json`.
 
 Design notes:
 
-- The telemetry card makes the demo feel concrete without exposing a full record.
-- The comparison uses alert boxes to map the product’s three safety values.
-- The demo flow is clickable and patient-scoped.
+- No featured patient, allergy, lab, memory space or demo-flow block appears on the public landing page.
+- Scrolling uses `fade-up` reveals with stagger delays; all decorative motion is disabled under reduced motion.
+- The hero surface itself stays transparent so the animated Antigravity background remains visible across the whole page.
 
 ### 8.2 Login (`/login`)
 
-Purpose: establish hospital identity.
+Purpose: establish patient or hospital identity.
 
 Layout:
 
-1. Page header with “Production Access · Google Workspace” badge and the synthetic-data disclaimer.
-2. Auth panel with an emerald top border.
-3. Error alert when Auth.js returns an error.
-4. Google sign-in button when OAuth is configured.
-5. If OAuth is not configured: warning alert, development demo sign-in, setup steps.
-6. Security note.
-7. Help copy.
+1. Page header with the CareThread badge and synthetic-data disclaimer.
+2. Two auth panels sharing a full-border card surface (no one-sided accent border): patient Google sign-in and hospital email + password sign-in, with a link to `/register`.
+3. Hospital registration at `/register` creates a pending account; unapproved hospitals see `/pending`.
+4. Error alerts for Auth.js and hospital-credential failures.
+5. Security notes and local setup help (gated out of production).
 
 States:
 
-- already signed in → redirect to `/patients`;
-- no OAuth credentials → warning plus demo button in development;
-- unknown Google email → `/login?error=not-provisioned`;
-- OAuth account conflict → mapped error copy;
+- already signed in → redirect by role (`/patients` for hospital, `/patient` for patient);
+- unknown Google email → creates a patient profile with blank age/sex for completion at `/patient`;
 - pending sign-in → “Redirecting to Google…”;
-- production → demo provider disabled.
-
-Design notes:
-
-- There is no editable hospital selector. Hospital identity comes from the doctor profile.
-- The login page doubles as a setup guide for reviewers running locally.
+- wrong hospital password → inline error;
+- unapproved hospital → `/pending`;
+- production hides developer setup notes; admin sign-in remains dev-only.
 - Error copy is human and actionable.
 
 ### 8.3 Patient directory (`/patients`)
@@ -613,9 +605,9 @@ Behaviour:
 - Live checks run after a 400ms debounce once any clinical field has content.
 - Checks are advisory and do not block editing.
 - Save validates date, reason, diagnosis and dose.
-- On success, the app stores the selected patient, shows a toast, and routes to the summary.
+- On success, the visit is submitted as a pending approval request; nothing is inserted until the patient approves it in their request inbox, then the summary shows it.
 - The fact preview shows one dated hospital fact per line.
-- Voice dictation uses the browser Web Speech API in `en-IN` when enabled.
+- Voice dictation uses the browser Web Speech API with an `EN` / `বাংলা` (`en-IN` / `bn-IN`) toggle; Bengali text is saved verbatim.
 - Photo extraction is feature-flagged off.
 
 States:
@@ -642,31 +634,21 @@ Layout:
 1. Page header with warning badge and hospital.
 2. Cue bar with reason for visit and “Generate briefing”.
 3. Alert grid: allergy clash and repeat test, or a neutral “no alerts” panel.
-4. Two-column grid:
-   - From-memory briefing card:
-     - source badge and read-time badge;
-     - terminal with cue heading and briefing lines;
-     - memory space code;
-     - profile link;
-     - clinical disclaimer.
-   - “What do you remember?” card:
-     - free-text question;
-     - Ask button;
-     - quick questions;
-     - terminal answer.
+4. Two-column dashboard:
+   - "From memory" card: deterministic briefing tiles ("Where things stand", "Next steps", "Last visit", "Earlier episodes", "Lessons", collapsible "What is known"), each topic label underlined; reply-grounded citations where available; clinical disclaimer.
+   - "What do you remember?" card: free-text question form, Ask button with busy state, quick questions (one in Bengali), and an answer terminal with source citations or an honest "nothing stored" reply.
+   - Patient memory profile card with lasting/current traits grouped by topic and clash warnings.
 
 Data behaviour:
 
-- Initial summary is built on the server from the latest visit reason.
-- Generating a new briefing calls the summary API with the cue.
-- Alerts are evaluated against the latest visit.
-- Memory answers are deterministic keyword intents in the demo, with a fallback summary.
+- Initial summary is built on the server from the latest visit reason; alerts stay pure PostgreSQL/code.
+- Generating a new briefing calls the summary API with the cue; `briefingFull()` supplies episodes, lessons and intentions.
+- Memory answers use `ask()` with citations; the deterministic demo memory is a fallback.
+- Consent is checked before any memory call; without consent the page shows the consent gate.
 
 Design notes:
 
-- The briefing is a set of labelled lines, not a wall of prose.
-- Read time is computed from words, with a minimum of 10 seconds.
-- The source badge says “Demo memory” during Phase 1.
+- Briefing content is labelled tiles and sections, not a wall of prose.
 - Alerts appear before the briefing so safety is the first thing scanned.
 - The disclaimer prevents the summary from being read as a diagnosis.
 
@@ -815,7 +797,7 @@ profile -> danger zone
 
 ### 11.2 Copy ownership
 
-All user-facing strings live in `src/data/demo_data_config.json` under `meta`, `brand`, `navigation`, `footer`, `common`, `pages`, `memory` and `alerts`. Components receive strings as props. This avoids hidden copy in JSX and makes the demo content auditable.
+All user-facing strings live in `src/data/config.json` under `meta`, `brand`, `navigation`, `footer`, `common`, `pages`, `memory` and `alerts`. Components receive strings as props. This avoids hidden copy in JSX and makes the demo content auditable.
 
 ### 11.3 Placeholder and empty copy
 
@@ -826,7 +808,7 @@ All user-facing strings live in `src/data/demo_data_config.json` under `meta`, `
 
 ### 11.4 Localisation
 
-Phase 1 is English only. PS-01 lists Bengali and English as a requirement. The JSON-based copy layer is the intended route for future localisation, but layout and font choices have not yet been validated for Bengali.
+The interface is primarily English with Bengali labels on the landing hero, metrics and story sections (`page.overview.bengali*`), Bengali quick-question copy in the summary ask box, and bilingual `en-IN` / `bn-IN` voice dictation that saves Bengali words verbatim. Other page headings remain English; full UI translation is not implemented.
 
 ---
 
@@ -843,7 +825,7 @@ Phase 1 is English only. PS-01 lists Bengali and English as a requirement. The J
 - Collapsed sidebar labels are visually hidden but remain available to screen readers.
 - Keyboard reachability for buttons, links, inputs and switches.
 - Visible focus styling on inputs and browser focus rings on buttons.
-- Reduced-motion support for scroll reveal, pointer spotlight and parallax.
+- Reduced-motion support for scroll reveal, pointer spotlight, parallax and the Antigravity backdrop (static frame).
 - Tables scroll horizontally rather than clipping.
 
 ### 12.2 Known gaps
@@ -864,15 +846,17 @@ These are acceptable for the prototype but should be closed before production.
 
 | Motion | Where | Behaviour |
 |---|---|---|
-| Scroll reveal | `data-scroll="zoom-in"` / `zoom-out"` | IntersectionObserver adds `is-visible` at 12% threshold |
+| Antigravity backdrop | Whole app, fixed behind content | WebGL2 capsule-particle field with theme-swapped flow palette, auto-drift, pointer repel/ring interaction and click ripples; pauses off-screen/hidden and renders static under reduced motion |
+| Scroll reveal | `data-scroll="zoom-in"` / `zoom-out"` / `fade-up"` | IntersectionObserver adds `is-visible` at 2% threshold with `-24px` bottom margin; elements unobserve after reveal |
+| Story stagger | Landing story/metrics `[data-scroll]` children | Small transition delays (60–200ms) sequence headings, copy, points and cards |
+| Parallax | Story orbs/visuals | Scroll-linked translate in the shared rAF loop, clamped to ±36px |
 | Card spotlight | Cards on pointer move | Radial emerald light follows the cursor |
 | Card hover | Hover cards | 4px lift, float shadow, border rim |
-| Hero parallax | Overview orb and telemetry | Scroll-linked translate, clamped to ±36px |
-| Beacon pulse | Sidebar hospital chip | 2.4s scale/opacity pulse |
+| Beacon pulse | Sidebar hospital/patient chip | 2.4s scale/opacity pulse |
 | Toast | Mutation feedback | 250ms slide/fade |
 | Skeleton | Utility class | Shimmer, available for future loading states |
 
-All non-essential motion is disabled when `prefers-reduced-motion: reduce` is set, except the beacon pulse, which is a known gap.
+All non-essential motion (reveals, parallax, card spotlight, Antigravity animation and cursor following) is disabled when `prefers-reduced-motion: reduce` is set, except the beacon pulse, which is a known gap.
 
 ---
 
@@ -928,22 +912,19 @@ The repositories currently read and write `src/lib/server/demo-store.ts`, an in-
 
 ### 15.3 API and session
 
-- Auth.js resolves the session email.
-- `src/lib/session.ts` re-resolves the doctor and hospital from the data layer on each request.
-- `src/lib/api-helpers.ts` enforces session and consent and normalises errors.
+- Auth.js resolves the session identity (Google patient or hospital credentials).
+- `src/lib/session.ts` re-resolves the patient or hospital from the data layer on each request.
+- `src/lib/api-helpers.ts` enforces role, pending status and consent and normalises errors.
 - `src/lib/validation.ts` defines request schemas.
 - `src/lib/api-client.ts` is the typed browser client.
 - Server mutations are followed by `router.refresh()` so server components re-render.
 
-### 15.4 Future swaps
+### 15.4 Current integration
 
-The design assumes these swaps without changing the UI:
-
-- in-memory store → Neon/PostgreSQL repositories;
-- demo memory → Geniffy behind `src/lib/memory.ts`;
-- config-only doctor mapping → database-provisioned doctor/hospital mapping;
-- demo provider → production Google OAuth only;
-- role field → real RBAC.
+- Clinical records live in Neon/PostgreSQL behind repository interfaces.
+- Geniffy is the memory layer behind `src/lib/memory.ts`, with deterministic demo memory as `auto` fallback.
+- Hospital/doctor mapping is database-backed; doctors are directory names, not logins.
+- Auth.js uses Google for patients and hospital email + password for hospitals; the dev-only admin sign-in stays disabled in production.
 
 ---
 
