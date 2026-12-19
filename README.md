@@ -171,6 +171,7 @@ The landing page is a full-height transparent hero over a theme-swapped WebGL2 *
 | [`docs/geniffy.md`](docs/geniffy.md) | Where and how Geniffy is used, with file map and limits |
 | [`docs/api.md`](docs/api.md) | API routes, validation and error codes |
 | [`docs/demo.md`](docs/demo.md) | 3-minute demo script |
+| [`docs/demo-video.md`](docs/demo-video.md) | Timed "Save and Return" 3-minute video script |
 | [`docs/fields.md`](docs/fields.md) | Field definitions and validation |
 | [`DESIGN.md`](DESIGN.md) | Visual system, screens and motion rules |
 | [`PHASES.md`](PHASES.md) | Build phases and remaining manual submissions |

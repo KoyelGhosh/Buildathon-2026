@@ -1,5 +1,7 @@
 # 3-minute demo
 
+A timed script for the 3-minute demo is in [`demo-video.md`](demo-video.md).
+
 The seed already contains Sohini Chatterjee's (`PAT-31E7EE2F`) history across Northaven Multispeciality Hospital (2026-08-22 routine check, 2026-12-01 fever and cough) and Bidhannagar Nursing Home (2026-12-14 cough follow-up). Records persist in Neon PostgreSQL; run `npm run seed` to restore/update the CSV seed rows before a take (app-created rows are not deleted), then run `npm run memory:sync` with the app running so Geniffy has all 19 seeded visits.
 
 Seeded hospital logins (fictional demo accounts; raw passwords and scrypt hashes are in `src/data/seed/hospitals.csv`):
