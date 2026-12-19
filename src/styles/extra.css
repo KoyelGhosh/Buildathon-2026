@@ -27,9 +27,11 @@
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.55rem; flex-wrap: wrap; }
 .mobile-nav-open { overflow: hidden; }
 .visit-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; padding-top: 0.25rem; }
+.visit-badges .badge { max-width: 100%; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
 .table-input { height: 1.9rem; width: 135px; }
 .filter-input { max-width: 250px; }
 .cue-input { width: 220px; }
+.summary-cue-field { flex: 1; min-width: 0; }
 .ask-row { display: flex; gap: 0.5rem; }
 .ask-row .input { flex: 1; }
 .quick-asks { display: flex; gap: 0.4rem; flex-wrap: wrap; }
@@ -38,5 +40,13 @@
 .briefing-line { display: block; }
 .badge-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
-@media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } .ask-row { flex-direction: column; } .cue-input { width: 100%; } }
+@media (max-width: 680px) {
+  .two-col { grid-template-columns: 1fr; }
+  .ask-row { flex-direction: column; }
+  .cue-input { width: 100%; }
+  .summary-cue-row { flex-direction: column; align-items: stretch; }
+  .summary-cue-field { flex: none; width: 100%; }
+  .summary-cue-row .btn { width: 100%; }
+  .quick-asks .btn { max-width: 100%; height: auto; min-height: 2.15rem; padding-block: 0.45rem; line-height: 1.35; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+}
 .user-strip { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }

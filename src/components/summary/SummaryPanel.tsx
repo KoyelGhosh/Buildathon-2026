@@ -278,8 +278,8 @@ export function SummaryPanel({
     <div className="stack">
       <Card scroll="zoom-in">
         <div className="card-body">
-          <div className="inline-actions" style={{ justifyContent: "space-between" }}>
-            <div className="form-group" style={{ flex: 1 }}>
+          <div className="inline-actions summary-cue-row" style={{ justifyContent: "space-between" }}>
+            <div className="form-group summary-cue-field">
               <label className="label">{copy.cueLabel}</label>
               <input
                 className="input cue-input"
