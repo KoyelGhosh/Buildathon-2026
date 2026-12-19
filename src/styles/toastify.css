@@ -1,0 +1,30 @@
+:root {
+  --toastify-color-light: var(--bg-surface);
+  --toastify-color-dark: var(--bg-surface);
+  --toastify-text-color-light: var(--ink-primary);
+  --toastify-text-color-dark: var(--ink-primary);
+  --toastify-color-info: var(--accent-cobalt);
+  --toastify-color-success: var(--signal-ok);
+  --toastify-color-warning: var(--signal-warn);
+  --toastify-color-error: var(--signal-danger);
+  --toastify-font-family: var(--font-sans);
+}
+.Toastify__toast {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--hairline-strong);
+  border-left: 3px solid var(--accent-cobalt);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-float);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.Toastify__toast--success { border-left-color: var(--signal-ok); }
+.Toastify__toast--warning { border-left-color: var(--signal-warn); }
+.Toastify__toast--error { border-left-color: var(--signal-danger); }
+.Toastify__toast-body { padding: 0; }
+.Toastify__close-button { color: var(--ink-muted); opacity: 0.8; }
+.Toastify__progress-bar { background: var(--accent-cobalt); }
+.Toastify__toast--success .Toastify__progress-bar { background: var(--signal-ok); }
+.Toastify__toast--warning .Toastify__progress-bar { background: var(--signal-warn); }
+.Toastify__toast--error .Toastify__progress-bar { background: var(--signal-danger); }

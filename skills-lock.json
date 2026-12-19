@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "frontend-craft": {
+      "commit": "c0e0cea5244ed36a8c4b7b76c27dfc4e5dc01011",
+      "computedHash": "664687f9c71583afaa956c0140c04b0ccd283202cc7a5299a3217ddd45b452e7",
+      "skillPath": "skills/frontend-craft/SKILL.md",
+      "source": "nattergabriel/frontend-craft",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

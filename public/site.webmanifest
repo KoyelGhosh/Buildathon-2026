@@ -1,0 +1,16 @@
+{
+  "name": "CareThread",
+  "short_name": "CareThread",
+  "description": "A patient record that travels with the patient, so every doctor starts with the full history.",
+  "start_url": "/patients",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4FBF8",
+  "theme_color": "#0E8F63",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable-icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/maskable-icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

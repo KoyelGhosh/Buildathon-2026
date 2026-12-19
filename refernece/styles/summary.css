@@ -1,0 +1,6 @@
+/* Page-specific styles for pages/summary.html (30-Second Briefing & Memory Recall) */
+.briefing-heading {
+  color: var(--accent-cobalt);
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}

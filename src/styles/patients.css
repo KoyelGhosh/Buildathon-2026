@@ -1,0 +1,178 @@
+/* Page-specific styles for pages/patients.html (Patient Directory & Consent Switches) */
+td:nth-child(3) {
+  white-space: nowrap;
+}
+.switch-btn {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.switch-btn[aria-checked="true"] {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.13rem;
+  height: 1.13rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.switch-btn[aria-checked="true"] .switch-thumb {
+  transform: translateX(1.25rem);
+}
+
+.profile-board {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.profile-section + .profile-section {
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.profile-section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-section-head h3 {
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-cobalt-border);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.profile-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.profile-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  align-items: start;
+}
+
+.profile-topic-card {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.profile-topic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.profile-topic-head h4 {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-cobalt-border);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.profile-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-item + .profile-item {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.profile-item-text {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.profile-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.profile-clash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.profile-clash-list li {
+  position: relative;
+  padding-left: 0.9rem;
+}
+
+.profile-clash-list li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 760px) {
+  .profile-topic-grid {
+    grid-template-columns: 1fr;
+  }
+}
