@@ -210,6 +210,11 @@ body.sidebar-expanded .sidebar-top {
   gap: 0.6rem;
 }
 
+body.sidebar-expanded .brand-anchor {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .sidebar-toggle {
   width: 2.75rem;
   height: 2.75rem;
@@ -295,7 +300,11 @@ body.sidebar-expanded .sidebar-top {
 .brand-meta {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.2rem;
   line-height: 1.1;
+  container-type: inline-size;
 }
 
 .brand-name {
@@ -306,9 +315,10 @@ body.sidebar-expanded .sidebar-top {
 
 .brand-tag {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: min(0.6rem, 7.7cqi);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   color: var(--ink-muted);
 }
 

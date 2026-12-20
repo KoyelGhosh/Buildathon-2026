@@ -29,7 +29,7 @@ export default async function RegisterPage() {
           <div className="card-header">
             <div className="login-brand">
               <BrandLogo size={48} />
-              <div>
+              <div className="brand-meta">
                 <div className="brand-name">{config.brand.name}</div>
                 <div className="brand-tag">{config.brand.tagline}</div>
               </div>

@@ -97,14 +97,14 @@ The dev-only admin sign-in opens `/admin` with a pending-hospital approval queue
 | Element | Value |
 |---|---|
 | Name | MyCureSync |
-| Mark | A white disc on an emerald tile, with the letter M and a medical cross cut out as negative space |
-| Logo asset | `public/logo/mycuresync-logo.svg` |
+| Mark | A white disc on an emerald tile, with a C-shaped sync arrow and a medical cross cut out as negative space (C for Cure, arrow for Sync, cross for care) |
+| Logo asset | `public/logo/mycuresync-logo.svg` (full tile), `public/logo/mycuresync-mark.svg` (transparent mark, inherits CSS `color`) |
 | Tagline | Clinical Continuity |
 | Brand colour | `#0E8F63` |
 | Tone | Precise, calm, clinically literate, humane |
 | Visual reference | Editorial Swiss clinical design: strong typography, hairlines, modular cards, restrained colour |
 
-The mark is geometric rather than illustrative. It appears as the 40px sidebar brand, the 56px login lockup, and the favicon/PWA icon set in `public/`. The full logo is `public/logo/mycuresync-logo.svg`; the favicon, Apple touch, Android, maskable, Windows tile and Open Graph assets live at the root of `public/`.
+The mark is geometric rather than illustrative. It appears as the 40px sidebar brand, the 56px login lockup, and the favicon/PWA icon set in `public/`. The full logo is `public/logo/mycuresync-logo.svg` and the transparent mark is `public/logo/mycuresync-mark.svg`; the favicon, Apple touch, Android, maskable, Windows tile and Open Graph assets live at the root of `public/`.
 
 ### 3.2 Typography
 
