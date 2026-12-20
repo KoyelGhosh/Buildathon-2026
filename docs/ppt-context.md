@@ -9,8 +9,8 @@ Use this file to fill the 7-page Buildathon 2026 presentation template. The copy
 - Do not invent user research, beta sign-ups, time savings or adoption percentages. Use the demo-grounded numbers below or add your own verified numbers with a real source.
 - Use the project name `MyCureSync` exactly.
 - No emojis. Use the brand mark and simple SVG or line icons if needed.
-- Team name is set to `Team MyCureSync` below. Replace it with your registered team name if it is different.
-- Two items still need your input: the demo video link and the contact email. They are marked as placeholders.
+- Team name is `Qubits`.
+- One item still needs your input: the contact email. It is marked as a placeholder.
 
 ## Quick facts and assets
 
@@ -20,13 +20,13 @@ Use this file to fill the 7-page Buildathon 2026 presentation template. The copy
 | One line | A patient-owned, consent-first health record that travels across hospitals, built for patients and OPD clinicians in Kolkata. |
 | Tagline | A patient record that travels with the patient. |
 | Team | Koyel Ghosh, Sayantan Bharati |
-| Team name | Team MyCureSync (replace if registered differently) |
+| Team name | Qubits |
 | Live app | https://mycuresync.vercel.app/ |
 | Code | https://github.com/KoyelGhosh/Buildathon-2026 |
 | Buildathon | https://www.buildathon.studio1hq.com/ |
 | Geniffy | https://geniffy.com/ |
 | Problem statement | PS-01: Continuity of Care Across Hospitals |
-| Demo video | [add YouTube link] |
+| Demo video | https://www.youtube.com/watch?v=0UvIn9dlIX0 |
 | Contact email | [add contact email] |
 | Logo mark | `public/logo/mycuresync-mark.svg` |
 | Full logo | `public/logo/mycuresync-logo.svg` |
@@ -42,10 +42,10 @@ Brand colours used in the app: emerald `#0E8F63`, deep green `#0B3D2C`, orange `
 ### Template slots
 
 - Buildathon by: `Studio1` (Buildathon 2026)
-- Team Name · Project Name: `Team MyCureSync · MyCureSync`
+- Team Name · Project Name: `Qubits · MyCureSync`
 - Project Name: `MyCureSync`
 - One line: `A patient-owned, consent-first health record that travels across hospitals, built for patients and OPD clinicians in Kolkata.`
-- Team Name · Member One & Member Two: `Team MyCureSync · Koyel Ghosh & Sayantan Bharati`
+- Team Name · Member One & Member Two: `Qubits · Koyel Ghosh & Sayantan Bharati`
 - Date: `December 12-26, 2026`
 
 ### Visual direction
@@ -140,7 +140,7 @@ Two stores, two jobs. PostgreSQL is the exact clinical record and the source of 
 - Screen recording or screenshot: `Use the 3-minute walkthrough video. If a still is needed, use a frame of the hospital summary or the "What do you remember?" answer with citations.`
 - Live Demo: `https://mycuresync.vercel.app/`
 - Code: `https://github.com/KoyelGhosh/Buildathon-2026`
-- Video: `[add YouTube link]`
+- Video: `https://www.youtube.com/watch?v=0UvIn9dlIX0`
 
 ### Demo flow to show or mention
 

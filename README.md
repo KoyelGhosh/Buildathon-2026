@@ -32,9 +32,9 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | [add video link] |
+| Video (3 minutes) | [Click Here](https://www.youtube.com/watch?v=0UvIn9dlIX0) |
 | Live app | [mycuresync.vercel.app](https://mycuresync.vercel.app/) |
-| Slides (PDF) | [add slides link] |
+| Slides (PDF) | [Click Here](https://drive.google.com/file/d/1Cwkz2V8ls36QLaoYatKpZAylGF4eLifm/view) |
 | Problem statement | PS-01 · Continuity of Care Across Hospitals ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
 ### Demo accounts
@@ -211,6 +211,8 @@ For Google OAuth, add `http://localhost:3000/api/auth/callback/google` as an aut
 
 ## Team
 
+Team name: **Qubits**
+
 | Name | Role | GitHub |
 | --- | --- | --- |
 | Koyel Ghosh | Developer | [@KoyelGhosh](https://github.com/KoyelGhosh) |
@@ -226,4 +228,4 @@ For Google OAuth, add `http://localhost:3000/api/auth/callback/google` as an aut
 
 ---
 
-<p align="center">Built by Koyel Ghosh and Sayantan Bharati at <a href="https://www.buildathon.studio1hq.com">Buildathon 2026</a> by Studio1 · Memory by <a href="https://geniffy.com">Geniffy</a></p>
+<p align="center">Built by Qubits (Koyel Ghosh and Sayantan Bharati) at <a href="https://www.buildathon.studio1hq.com">Buildathon 2026</a> by Studio1 · Memory by <a href="https://geniffy.com">Geniffy</a></p>
