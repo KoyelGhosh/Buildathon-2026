@@ -35,7 +35,7 @@ export function MemoryExportButton({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `carethread-memory-${patientId}.json`;
+      anchor.download = `mycuresync-memory-${patientId}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

@@ -1,4 +1,4 @@
-# CareThread build phases
+# MyCureSync build phases
 
 ## Phase 1: Frontend migration (DONE, verified 15 Dec 2026)
 - Next.js 16 App Router, TypeScript strict.

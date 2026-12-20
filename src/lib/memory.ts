@@ -90,7 +90,7 @@ function client(): Geniffy {
       apiKey,
       timeout: 20000,
       maxRetries: 1,
-      integration: "carethread/0.1.0"
+      integration: "mycuresync/0.1.0"
     });
   }
   return cachedClient;

@@ -1,6 +1,6 @@
 {
-  "name": "CareThread",
-  "short_name": "CareThread",
+  "name": "MyCureSync",
+  "short_name": "MyCureSync",
   "description": "A patient record that travels with the patient, so every doctor starts with the full history.",
   "start_url": "/patients",
   "scope": "/",

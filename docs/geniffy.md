@@ -1,6 +1,6 @@
 # Geniffy
 
-Phase 5 connects [Geniffy](https://geniffy.com) as CareThread's memory layer. One server-side client per process, one space per patient: `patient_<id>` (`memory.spacePrefix` in `src/data/config.json`). `src/lib/memory.ts` is the only file that imports the `geniffy` SDK. `src/lib/memory/demo.ts` stays as the deterministic fallback built from PostgreSQL.
+Phase 5 connects [Geniffy](https://geniffy.com) as MyCureSync's memory layer. One server-side client per process, one space per patient: `patient_<id>` (`memory.spacePrefix` in `src/data/config.json`). `src/lib/memory.ts` is the only file that imports the `geniffy` SDK. `src/lib/memory/demo.ts` stays as the deterministic fallback built from PostgreSQL.
 
 ## At a glance
 

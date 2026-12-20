@@ -1,11 +1,11 @@
-# CareThread Design Document
+# MyCureSync Design Document
 
-**Product:** CareThread — portable clinical memory across hospitals  
+**Product:** MyCureSync — portable clinical memory across hospitals  
 **Context:** Studio1 Buildathon 2026, PS-01: Continuity of Care Across Hospitals  
 **Phase:** Phase 6 UI polish, verified 19 Dec 2026  
 **Status:** Synthetic demo only. Not a medical device and not a substitute for clinical judgement.
 
-This document describes the product design, visual system, interaction model, screen anatomy, component behaviour, accessibility rules, content strategy and implementation mapping for the current app. It is the design reference for anyone extending CareThread without breaking its clinical and safety assumptions.
+This document describes the product design, visual system, interaction model, screen anatomy, component behaviour, accessibility rules, content strategy and implementation mapping for the current app. It is the design reference for anyone extending MyCureSync without breaking its clinical and safety assumptions.
 
 Related documents:
 
@@ -96,15 +96,15 @@ The dev-only admin sign-in opens `/admin` with a pending-hospital approval queue
 
 | Element | Value |
 |---|---|
-| Name | CareThread |
-| Mark | A white disc on an emerald tile, with the letters C and T and a thread cut out as negative space |
-| Logo asset | `public/logo/carethread-logo-v2.svg` |
+| Name | MyCureSync |
+| Mark | A white disc on an emerald tile, with the letter M and a medical cross cut out as negative space |
+| Logo asset | `public/logo/mycuresync-logo.svg` |
 | Tagline | Clinical Continuity |
 | Brand colour | `#0E8F63` |
 | Tone | Precise, calm, clinically literate, humane |
 | Visual reference | Editorial Swiss clinical design: strong typography, hairlines, modular cards, restrained colour |
 
-The mark is geometric rather than illustrative. It appears as the 40px sidebar brand, the 56px login lockup, and the favicon/PWA icon set in `public/`. The full logo is `public/logo/carethread-logo-v2.svg`; the favicon, Apple touch, Android, maskable, Windows tile and Open Graph assets live at the root of `public/`.
+The mark is geometric rather than illustrative. It appears as the 40px sidebar brand, the 56px login lockup, and the favicon/PWA icon set in `public/`. The full logo is `public/logo/mycuresync-logo.svg`; the favicon, Apple touch, Android, maskable, Windows tile and Open Graph assets live at the root of `public/`.
 
 ### 3.2 Typography
 
@@ -194,7 +194,7 @@ The primary navigation is a fixed left sidebar with a collapsed icon rail by def
 
 Behaviour:
 
-- The rail starts collapsed at `5.5rem` and expands to `18rem`; the expansion state is stored under `carethread_sidebar_expanded`.
+- The rail starts collapsed at `5.5rem` and expands to `18rem`; the expansion state is stored under `mycuresync_sidebar_expanded`.
 - New Visit and 30s Summary open dedicated patient-picker hubs rather than carrying a selected patient in the URL.
 - Active state is derived from the pathname.
 - On screens up to `1040px`, expanding the sidebar overlays content instead of shrinking the page.
@@ -324,7 +324,7 @@ All shared primitives live in `src/components/ui/primitives.tsx`. Icons are inli
 
 ### 7.1 Brand logo
 
-`src/components/brand/BrandLogo.tsx` renders the v2 logo from `public/logo/carethread-logo-v2.svg` with `next/image` and `unoptimized`. It is used at 40px in the sidebar and 56px in the login panel lockup. The logo is decorative next to the wordmark, so it carries an empty `alt` and `aria-hidden`.
+`src/components/brand/BrandLogo.tsx` renders the logo from `public/logo/mycuresync-logo.svg` with `next/image` and `unoptimized`. It is used at 40px in the sidebar and 56px in the login panel lockup. The logo is decorative next to the wordmark, so it carries an empty `alt` and `aria-hidden`.
 
 ### 7.2 Page header
 
@@ -484,7 +484,7 @@ Layout:
 5. Primary and outline CTAs plus a scroll cue to `#story`.
 6. Hero metrics band (4 cards, 2x2 at 960px, 1 column at 680px, large mono values): synthetic patient count from the repository, 30-second briefing target, allergy guardrail, duplicate-lab window from alert config.
 7. Narrative story intro and three alternating sections (Capture, Approve, Recall) with large indices, bilingual kicker labels, body copy, inline points, preview blocks and story cards. Story visuals use subtle scroll parallax.
-8. Today vs CareThread comparison using alert boxes for the product's safety values.
+8. Today vs MyCureSync comparison using alert boxes for the product's safety values.
 9. Disclaimer.
 
 Data sources:
@@ -505,7 +505,7 @@ Purpose: establish patient or hospital identity.
 
 Layout:
 
-1. Page header with the CareThread badge and synthetic-data disclaimer.
+1. Page header with the MyCureSync badge and synthetic-data disclaimer.
 2. Two auth panels sharing a full-border card surface (no one-sided accent border): patient Google sign-in and hospital email + password sign-in, with a link to `/register`.
 3. Hospital registration at `/register` creates a pending account; unapproved hospitals see `/pending`.
 4. Error alerts for Auth.js and hospital-credential failures.
@@ -654,7 +654,7 @@ Design notes:
 
 ### 8.7 Not found
 
-A branded 404 page with the CareThread seal, a short header, and a link back to the patient directory. It uses the same shell tokens and typography.
+A branded 404 page with the MyCureSync seal, a short header, and a link back to the patient directory. It uses the same shell tokens and typography.
 
 ### 8.8 Consent gate
 
@@ -994,4 +994,4 @@ Use this checklist before a demo or release:
 
 ---
 
-CareThread’s design is intentionally restrained: the product’s value is not visual novelty, but the confidence that the next doctor can see the whole story, recognize a risk in time, and act with consent. Every screen should protect that promise.
+MyCureSync’s design is intentionally restrained: the product’s value is not visual novelty, but the confidence that the next doctor can see the whole story, recognize a risk in time, and act with consent. Every screen should protect that promise.

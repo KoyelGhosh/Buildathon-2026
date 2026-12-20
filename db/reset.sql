@@ -1,4 +1,4 @@
--- CareThread DEV RESET - DESTRUCTIVE, deletes ALL data in every table
+-- MyCureSync DEV RESET - DESTRUCTIVE, deletes ALL data in every table
 -- Development only. Never run this against a production database.
 -- After running this file, re-run schema.sql and initial.sql in that order,
 -- then load the CSV seed from src/data/seed (or run npm run db:reset).

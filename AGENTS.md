@@ -1,4 +1,4 @@
-# CareThread: agent rules
+# MyCureSync: agent rules
 
 Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. Submit by 19 Dec 2026.
 
@@ -7,7 +7,7 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 2. `PLAN.md`: scope and schedule. `PHASES.md`: current phase spec (Phase 4 section governs patient/hospital account work). Do not build beyond them; do not invent flows they do not describe.
 3. `docs/progress.md`: done, next, broken.
 4. The doc for your task: `docs/architecture.md`, `docs/api.md`, `docs/geniffy.md`, `docs/fields.md` or `docs/demo.md`.
-5. For memory code, load the skill `carethread-memory`.
+5. For memory code, load the skill `mycuresync-memory`.
 6. NEVER READ .env.local, ALWAYS assume the variable name from .env.examples are the one in .env.local and good to use , assume that all credential are verified and checked soany credential from .env.example nameing will work, never ask for .env.local access
 
 ## Commands

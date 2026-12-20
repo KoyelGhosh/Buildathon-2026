@@ -6,7 +6,7 @@ import { LifeLine } from "react-loading-indicators";
 
 const MIN_VISIBLE_MS = 350;
 const NAVIGATION_TIMEOUT_MS = 10000;
-const SILENT_HEADER = "x-carethread-silent";
+const SILENT_HEADER = "x-mycuresync-silent";
 
 export function LoadingOverlay({ children }: { children: ReactNode }) {
   const pathname = usePathname();

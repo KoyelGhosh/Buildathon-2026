@@ -64,7 +64,7 @@ export function SiteNav({
       setIsDesktop(media.matches);
       if (media.matches) setMobileOpen(false);
     };
-    setDesktopExpanded(window.localStorage.getItem("carethread_sidebar_expanded") === "true");
+    setDesktopExpanded(window.localStorage.getItem("mycuresync_sidebar_expanded") === "true");
     syncLayout();
     media.addEventListener("change", syncLayout);
     return () => media.removeEventListener("change", syncLayout);
@@ -80,7 +80,7 @@ export function SiteNav({
 
   useEffect(() => {
     if (!isDesktop) return;
-    window.localStorage.setItem("carethread_sidebar_expanded", String(desktopExpanded));
+    window.localStorage.setItem("mycuresync_sidebar_expanded", String(desktopExpanded));
   }, [isDesktop, desktopExpanded]);
 
   useEffect(() => {

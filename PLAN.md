@@ -1,4 +1,4 @@
-# CareThread: Build Plan (PS-01, Path 1)
+# MyCureSync: Build Plan (PS-01, Path 1)
 
 Coding agent: `README.md` says what the product is. This file says what to build and when. Check SDK signatures at https://docs.geniffy.com before using them.
 

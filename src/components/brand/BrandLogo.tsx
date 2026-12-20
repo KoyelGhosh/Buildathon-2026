@@ -9,7 +9,7 @@ export function BrandLogo({
 }) {
   return (
     <Image
-      src="/logo/carethread-logo-v2.svg"
+      src="/logo/mycuresync-logo.svg"
       alt=""
       aria-hidden="true"
       width={size}

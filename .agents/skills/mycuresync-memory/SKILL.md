@@ -1,9 +1,9 @@
 ---
-name: carethread-memory
-description: Use when writing or changing any CareThread code that saves, recalls, corrects, shows or deletes patient memory with Geniffy.
+name: mycuresync-memory
+description: Use when writing or changing any MyCureSync code that saves, recalls, corrects, shows or deletes patient memory with Geniffy.
 ---
 
-# CareThread memory
+# MyCureSync memory
 
 Read `docs/geniffy.md`, then check signatures at https://docs.geniffy.com.
 

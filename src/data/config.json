@@ -1,18 +1,18 @@
 {
   "meta": {
-    "appName": "CareThread",
-    "titleTemplate": "%s : CareThread",
+    "appName": "MyCureSync",
+    "titleTemplate": "%s : MyCureSync",
     "description": "A patient record that travels with the patient, so every doctor starts with the full history.",
     "disclaimer": "Prototype for demonstration only. It uses synthetic test data and is not a medical device or a substitute for clinical judgement."
   },
   "brand": {
-    "seal": "CT",
-    "name": "CareThread",
+    "seal": "MCS",
+    "name": "MyCureSync",
     "tagline": "Clinical Continuity"
   },
   "theme": {
     "defaultMode": "light",
-    "storageKey": "carethread_theme",
+    "storageKey": "mycuresync_theme",
     "lightLabel": "Light",
     "darkLabel": "Dark",
     "toggleLightAria": "Switch to light theme",
@@ -84,7 +84,7 @@
     "adminCancel": "Cancel"
   },
   "footer": {
-    "copy": "CareThread · Portable Clinical Memory Prototype · Synthetic Demo Dataset",
+    "copy": "MyCureSync · Portable Clinical Memory Prototype · Synthetic Demo Dataset",
     "disclaimer": "Prototype for demonstration only. Not a medical device.",
     "linksTitle": "Screens"
   },
@@ -217,7 +217,7 @@
       "scrollCue": "Scroll to read the story",
       "metrics": {
         "kicker": "By the numbers",
-        "bengaliLabel": "সংখ্যায় কারথ্রেড",
+        "bengaliLabel": "সংখ্যায় মাইকিউরসিংক",
         "title": "Built for the 30-second OPD decision.",
         "items": [
           {
@@ -251,10 +251,10 @@
         ]
       },
       "story": {
-        "kicker": "The CareThread story",
-        "bengaliLabel": "কারথ্রেডের গল্প",
+        "kicker": "The MyCureSync story",
+        "bengaliLabel": "মাইকিউরসিংকের গল্প",
         "title": "One record. Every hospital. Every visit.",
-        "description": "CareThread turns scattered paper files and repeated tests into a patient-controlled, cross-hospital history that a clinician can read in seconds.",
+        "description": "MyCureSync turns scattered paper files and repeated tests into a patient-controlled, cross-hospital history that a clinician can read in seconds.",
         "comparison": {
           "kicker": "Why it matters",
           "bengaliLabel": "কেন এটি গুরুত্বপূর্ণ",
@@ -426,8 +426,8 @@
             }
           ]
         },
-        "carethread": {
-          "title": "With CareThread: portable clinical memory",
+        "mycuresync": {
+          "title": "With MyCureSync: portable clinical memory",
           "description": "Consent-gated cross-hospital continuity with deterministic safety guardrails.",
           "items": [
             {
@@ -452,10 +452,10 @@
     "login": {
       "badge": "Two account types",
       "titleBefore": "Sign in to ",
-      "titleEmphasis": "CareThread",
+      "titleEmphasis": "MyCureSync",
       "subtitle": "Patients sign in with Google and govern their own record. Hospitals sign in with the email and password they registered with.",
       "patientPanelTitle": "Patient sign-in",
-      "patientPanelDescription": "Use the Google account you want linked to your CareThread record. On first sign-in a patient record is created for you.",
+      "patientPanelDescription": "Use the Google account you want linked to your MyCureSync record. On first sign-in a patient record is created for you.",
       "googleButton": "Continue with Google",
       "signingIn": "Redirecting to Google…",
       "hospitalPanelTitle": "Hospital sign-in",

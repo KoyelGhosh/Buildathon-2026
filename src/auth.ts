@@ -71,7 +71,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   secret:
     process.env.AUTH_SECRET ||
     (process.env.NODE_ENV !== "production"
-      ? "carethread-development-only-secret"
+      ? "mycuresync-development-only-secret"
       : undefined),
   trustHost: true,
   session: { strategy: "jwt" },

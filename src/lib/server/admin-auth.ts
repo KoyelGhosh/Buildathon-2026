@@ -20,7 +20,7 @@ type AttemptState = {
 };
 
 type GlobalAttempts = typeof globalThis & {
-  __carethreadAdminAttempts?: Map<string, AttemptState>;
+  __mycuresyncAdminAttempts?: Map<string, AttemptState>;
 };
 
 const MAX_ATTEMPTS = 5;
@@ -29,10 +29,10 @@ const LOCK_MS = 5 * 60 * 1000;
 
 function attemptsMap(): Map<string, AttemptState> {
   const globalStore = globalThis as GlobalAttempts;
-  if (!globalStore.__carethreadAdminAttempts) {
-    globalStore.__carethreadAdminAttempts = new Map();
+  if (!globalStore.__mycuresyncAdminAttempts) {
+    globalStore.__mycuresyncAdminAttempts = new Map();
   }
-  return globalStore.__carethreadAdminAttempts;
+  return globalStore.__mycuresyncAdminAttempts;
 }
 
 function digest(value: string): Buffer {
@@ -108,7 +108,7 @@ export async function verifyAdminCredentials(
     return {
       id: "admin",
       name: "Administrator",
-      email: "admin@carethread.local",
+      email: "admin@mycuresync.local",
       image: null,
       role: "admin"
     };

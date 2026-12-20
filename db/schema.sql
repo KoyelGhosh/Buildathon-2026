@@ -1,4 +1,4 @@
--- CareThread schema (Phase 2)
+-- MyCureSync schema (Phase 2)
 -- Run order in Neon SQL Editor: schema.sql, then initial.sql. Seed rows come
 -- from src/data/seed/*.csv via `npm run seed`.
 -- Ids are application-generated text (for example PAT-31E7EE2F,

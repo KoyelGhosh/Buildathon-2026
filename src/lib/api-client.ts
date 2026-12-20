@@ -42,7 +42,7 @@ async function request<T>(
     cache: "no-store",
     headers: {
       "content-type": "application/json",
-      ...(options?.silent ? { "x-carethread-silent": "1" } : {}),
+      ...(options?.silent ? { "x-mycuresync-silent": "1" } : {}),
       ...(init?.headers ?? {})
     }
   });

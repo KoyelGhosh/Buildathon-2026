@@ -193,7 +193,7 @@ export default async function OverviewPage() {
           <h2 className="section-title">{overview.story.comparison.title}</h2>
         </div>
         <div className="grid-2 comparison-grid">
-          {[overview.comparison.today, overview.comparison.carethread].map((block) => (
+          {[overview.comparison.today, overview.comparison.mycuresync].map((block) => (
             <Card key={block.title} hover scroll="fade-up" className="comparison-card">
               <div className="card-header">
                 <h3 className="card-title">{block.title}</h3>

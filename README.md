@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo/carethread-logo-v2.svg" alt="CareThread logo" width="96" height="96" />
+  <img src="public/logo/mycuresync-logo.svg" alt="MyCureSync logo" width="96" height="96" />
 </p>
 
-<h1 align="center">CareThread</h1>
+<h1 align="center">MyCureSync</h1>
 
 <p align="center"><strong>A patient record that travels with the patient.</strong></p>
 
@@ -19,9 +19,9 @@ Patients in Kolkata move between hospitals with paper files. Records get lost, t
 
 ## The solution
 
-CareThread keeps the clinical record in one place, lets the patient control who can see it, and turns the history into a summary the next doctor can read in under 30 seconds.
+MyCureSync keeps the clinical record in one place, lets the patient control who can see it, and turns the history into a summary the next doctor can read in under 30 seconds.
 
-| Without CareThread | With CareThread |
+| Without MyCureSync | With MyCureSync |
 |---|---|
 | History lives in loose paper files | History follows the patient |
 | Allergies depend on memory | Clashing prescriptions are flagged |
@@ -52,7 +52,7 @@ CareThread keeps the clinical record in one place, lets the patient control who 
 
 ```mermaid
 flowchart LR
-  Patient[Patient] -->|Google sign-in and approvals| App[CareThread]
+  Patient[Patient] -->|Google sign-in and approvals| App[MyCureSync]
   Hospital[Hospital] -->|email and password| App
   App -->|session and consent checks| DB[(Neon PostgreSQL)]
   App -->|approved visit facts| Geniffy[Geniffy Memory]

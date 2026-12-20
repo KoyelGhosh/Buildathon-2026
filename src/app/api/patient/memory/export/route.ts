@@ -17,7 +17,7 @@ export const GET = withApi("/api/patient/memory/export", async (_request, _conte
     status: 200,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="carethread-memory-${result.patient.id}.json"`,
+      "content-disposition": `attachment; filename="mycuresync-memory-${result.patient.id}.json"`,
       "cache-control": "no-store"
     }
   });

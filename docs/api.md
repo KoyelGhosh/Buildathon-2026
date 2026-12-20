@@ -42,7 +42,7 @@ Authentication uses Auth.js:
 | `DELETE /api/patient/consents/[hospitalId]` | none | Revoke consent, effective immediately |
 | `POST /api/patient/summary` | `{ "reason": string }` | 30-second summary built from the patient's own records, plus the `memory` block (`{ provider, text, episodes, lessons, intentions }` from Geniffy `briefingFull({ cue })`, or demo fallback) |
 | `POST /api/patient/memory` | `{ "question": string }` | Geniffy `ask()` answer with citations for the patient's own memory space, or demo fallback |
-| `GET /api/patient/memory/export` | none | Own memory download as a JSON attachment (`carethread-memory-<id>.json`): Geniffy `export()` for the signed-in patient's space, or the demo PostgreSQL export; no patient id parameter, patient session only; `503 MEMORY_UNAVAILABLE` when forced Geniffy fails |
+| `GET /api/patient/memory/export` | none | Own memory download as a JSON attachment (`mycuresync-memory-<id>.json`): Geniffy `export()` for the signed-in patient's space, or the demo PostgreSQL export; no patient id parameter, patient session only; `503 MEMORY_UNAVAILABLE` when forced Geniffy fails |
 
 ## Development-only routes
 
