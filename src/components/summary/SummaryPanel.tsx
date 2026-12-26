@@ -565,16 +565,16 @@ export function SummaryPanel({
                 ))}
               </div>
             </div>
-            {answer.trim() && !asking ? (
-              <div
-                className={`speech-bar is-${speechState}`}
-                role="group"
-                aria-label={copy.speakLabel}
-              >
+            <div
+              className={`speech-bar is-${speechState}${!answer.trim() || asking ? " is-disabled" : ""}`}
+              role="group"
+              aria-label={copy.speakLabel}
+            >
                 <button
                   type="button"
                   className="speech-btn speech-main"
                   onClick={toggleSpeech}
+                  disabled={!answer.trim() || asking}
                   aria-label={
                     speechState === "speaking"
                       ? copy.speakPauseLabel
@@ -628,7 +628,6 @@ export function SummaryPanel({
                       : copy.speakLabel}
                 </span>
               </div>
-            ) : null}
             {answerInterpretation ? (
               <div className="ask-interpretation">
                 <strong>{copy.interpretationLabel}:</strong> {answerInterpretation}
