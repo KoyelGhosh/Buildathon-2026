@@ -158,6 +158,25 @@ export const api = {
       body: JSON.stringify({ reason })
     });
   },
+  markIntention(
+    patientId: string,
+    intentionId: number,
+    status: "done" | "dropped"
+  ): Promise<{ ok: boolean }> {
+    return request(`/api/patients/${encodeURIComponent(patientId)}/memory/intention`, {
+      method: "POST",
+      body: JSON.stringify({ id: intentionId, status })
+    });
+  },
+  markOwnIntention(
+    intentionId: number,
+    status: "done" | "dropped"
+  ): Promise<{ ok: boolean }> {
+    return request("/api/patient/memory/intention", {
+      method: "POST",
+      body: JSON.stringify({ id: intentionId, status })
+    });
+  },
   askMemory(patientId: string, question: string): Promise<MemoryResponse> {
     return request(`/api/patients/${encodeURIComponent(patientId)}/memory`, {
       method: "POST",

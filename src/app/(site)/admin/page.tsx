@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
+import { getMemoryUsage } from "@/lib/memory";
 import { getSessionDoctor, isSessionAdmin } from "@/lib/session";
 import {
   getDoctors,
@@ -22,13 +23,15 @@ export default async function AdminPage() {
   const config = getConfig();
   const copy = config.pages.admin;
 
-  const [hospitals, pending, doctors, patients, consents] = await Promise.all([
-    getHospitals(),
-    listPendingHospitals(),
-    getDoctors(),
-    getPatients(),
-    getAllConsents()
-  ]);
+  const [hospitals, pending, doctors, patients, consents, memoryUsage] =
+    await Promise.all([
+      getHospitals(),
+      listPendingHospitals(),
+      getDoctors(),
+      getPatients(),
+      getAllConsents(),
+      getMemoryUsage()
+    ]);
 
   // Clinical tabs obey consent: only patients consented to the admin
   // session's hospital are listed there. The API re-checks consent per
@@ -60,6 +63,7 @@ export default async function AdminPage() {
         patients={patients}
         consents={consents}
         consentedPatients={consentedPatients}
+        memoryUsage={memoryUsage}
         copy={copy}
         errors={config.common.errors}
       />

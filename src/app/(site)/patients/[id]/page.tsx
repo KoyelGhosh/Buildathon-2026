@@ -17,6 +17,7 @@ import { requireHospital } from "@/lib/session";
 import { ConsentGate } from "@/components/patients/ConsentGate";
 import { MedicationTable } from "@/components/patients/MedicationTable";
 import { MemoryProfileCard } from "@/components/patients/MemoryProfileCard";
+import { PatientTimelineCard } from "@/components/patients/PatientTimelineCard";
 import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
 import { PatientSwitcher } from "@/components/patients/PatientSwitcher";
 import {
@@ -258,6 +259,12 @@ export default async function PatientDetailPage({
             copy={config.common.memoryProfile}
             status={config.common.status}
             subject={patient.name}
+          />
+
+          <PatientTimelineCard
+            records={records}
+            hospitalNames={hospitalNames}
+            copy={config.common.timeline}
           />
 
           <ForgetPatientButton

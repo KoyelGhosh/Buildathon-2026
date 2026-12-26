@@ -285,6 +285,13 @@ export const testPatchSchema = z
     { message: "Provide at least one field to update.", path: ["form"] }
   );
 
+export const intentionUpdateSchema = z
+  .object({
+    id: z.number().int().positive(),
+    status: z.enum(["done", "dropped"])
+  })
+  .strict();
+
 export const medicinePatchSchema = z
   .object({
     status: z.enum(["active", "stopped"]).optional(),

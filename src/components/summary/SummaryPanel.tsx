@@ -78,15 +78,17 @@ function MemorySection({
 
 function MemoryDashboard({
   memory,
-  copy
+  copy,
+  onIntentionUpdate,
+  busyIntentionId
 }: {
   memory: MemoryBriefing;
   copy: SummaryCopy;
+  onIntentionUpdate?: (id: number, status: "done" | "dropped") => void;
+  busyIntentionId?: number | null;
 }) {
   const state: MemoryState | null = memory.now;
-  const nextSteps = state?.nextSteps.length
-    ? state.nextSteps
-    : memory.intentions.map((item) => item.text);
+  const nextSteps = state?.nextSteps ?? [];
   const hasStructured =
     Boolean(state) ||
     Boolean(memory.last) ||
@@ -173,6 +175,41 @@ function MemoryDashboard({
         </MemorySection>
       ) : null}
 
+      {memory.intentions.length ? (
+        <MemorySection title={copy.memoryIntentionsTitle} count={memory.intentions.length}>
+          <div className="memory-cards">
+            {memory.intentions.map((part, index) => (
+              <article key={`${part.text}-${index}`} className="memory-card">
+                <p>{part.text}</p>
+                {part.meta ? <span className="memory-meta">{part.meta}</span> : null}
+                {part.id && onIntentionUpdate ? (
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      disabled={busyIntentionId === part.id}
+                      onClick={() => onIntentionUpdate(part.id as number, "done")}
+                    >
+                      {busyIntentionId === part.id
+                        ? copy.intentionSavingLabel
+                        : copy.intentionDoneLabel}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      disabled={busyIntentionId === part.id}
+                      onClick={() => onIntentionUpdate(part.id as number, "dropped")}
+                    >
+                      {copy.intentionDropLabel}
+                    </button>
+                  </div>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </MemorySection>
+      ) : null}
+
       {memory.facts.length ? (
         <details className="memory-details">
           <summary>
@@ -237,6 +274,7 @@ export function SummaryPanel({
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [thread, setThread] = useState<AskExchange[]>([]);
   const [currentExchangeId, setCurrentExchangeId] = useState<number | null>(null);
+  const [busyIntentionId, setBusyIntentionId] = useState<number | null>(null);
   const exchangeIdRef = useRef(0);
 
   function stopDictation() {
@@ -371,6 +409,26 @@ export function SummaryPanel({
     ? (copy.memoryWhy as Record<string, string>)[answerWhy] ?? null
     : null;
   const priorExchanges = thread.filter((item) => item.id !== currentExchangeId);
+
+  async function markIntentionDone(id: number, status: "done" | "dropped") {
+    setBusyIntentionId(id);
+    try {
+      if (own) await api.markOwnIntention(id, status);
+      else await api.markIntention(patient.id, id, status);
+      toast.success(
+        status === "done" ? copy.intentionDoneToast : copy.intentionDropToast
+      );
+      const reason = summary.cue || cue.trim();
+      const next = own
+        ? await api.getOwnSummary(reason)
+        : await api.getSummary(patient.id, reason);
+      setSummary(next);
+    } catch (error) {
+      notifyError(error, common.errors);
+    } finally {
+      setBusyIntentionId(null);
+    }
+  }
 
   function toggleSpeech() {
     if (!answer.trim()) return;
@@ -535,7 +593,12 @@ export function SummaryPanel({
                     </span>
                   ) : null}
                 </div>
-                <MemoryDashboard memory={summary.memory} copy={copy} />
+                <MemoryDashboard
+                  memory={summary.memory}
+                  copy={copy}
+                  onIntentionUpdate={markIntentionDone}
+                  busyIntentionId={busyIntentionId}
+                />
               </section>
             ) : null}
             {summary.memory?.provider === "unavailable" ? (

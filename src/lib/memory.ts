@@ -294,6 +294,7 @@ export async function recallBriefing(
     const intentions: MemoryBriefingPart[] = full.due
       .filter((item) => item.status !== "done" && item.status !== "dropped")
       .map((item) => ({
+        id: item.id,
         title: null,
         text: item.what ?? "",
         meta: joinMeta([
@@ -414,6 +415,58 @@ export async function exportPatientMemory(
   } catch (error) {
     logMemoryError("export", patientId, error);
     if (fallbackProvider() === "demo") return buildDemoExport(patientId, patientName, records);
+    return null;
+  }
+}
+
+/** Mark a Geniffy follow-up/intention done or dropped. Never throws. */
+export async function setPatientIntention(
+  patientId: string,
+  intentionId: number,
+  status: "done" | "dropped"
+): Promise<boolean> {
+  if (memoryMode() === "demo") return false;
+  try {
+    await client()
+      .space(spaceForPatient(patientId))
+      .setIntention(intentionId, status);
+    return true;
+  } catch (error) {
+    logMemoryError("set_intention", patientId, error);
+    return false;
+  }
+}
+
+export type MemoryUsageSummary = {
+  plan: string;
+  trial: boolean;
+  answers: number;
+  includedAnswers: number;
+  waitingTokens: number;
+  learnedTokens: number;
+  includedTokens: number;
+  periodEnd: string | null;
+  state: string;
+};
+
+/** Account-level Geniffy usage for the dev/admin surface; null when unavailable. */
+export async function getMemoryUsage(): Promise<MemoryUsageSummary | null> {
+  if (memoryMode() === "demo") return null;
+  try {
+    const usage = await client().usage();
+    return {
+      plan: usage.plan,
+      trial: usage.trial,
+      answers: usage.answers,
+      includedAnswers: usage.included_answers,
+      waitingTokens: usage.waiting_tokens,
+      learnedTokens: usage.learned_tokens,
+      includedTokens: usage.included_tokens,
+      periodEnd: usage.period_end ?? null,
+      state: usage.state
+    };
+  } catch (error) {
+    logMemoryError("usage", "account", error);
     return null;
   }
 }

@@ -182,6 +182,18 @@
         "visit": "Visits",
         "note": "Other notes"
       }
+    },
+    "timeline": {
+      "timelineTitle": "Cross-hospital timeline",
+      "timelineDescription": "Visits and tests from every hospital that has consent, newest first (PostgreSQL record).",
+      "timelineEmpty": "No visits or tests recorded yet.",
+      "visitLabel": "Visit",
+      "testLabel": "Test",
+      "testOrderedLabel": "Test ordered",
+      "trendsTitle": "Test trends",
+      "trendsDescription": "Numeric results with at least two readings over time.",
+      "trendsEmpty": "Add numeric test results on two or more dates to see a trend.",
+      "latestLabel": "Latest"
     }
   },
   "pages": {
@@ -541,6 +553,15 @@
       "cancelButton": "Cancel",
       "rejectedToast": "Hospital application rejected: {name}",
       "rejectErrorToast": "Could not reject this hospital. Try again.",
+      "usage": {
+        "title": "Geniffy usage",
+        "description": "Account-level memory usage (admin only; never shown to patients).",
+        "plan": "Plan",
+        "answers": "Answers",
+        "waiting": "Waiting to learn",
+        "state": "State",
+        "resets": "Resets"
+      },
       "tabs": {
         "hospitals": "Hospitals",
         "doctors": "Doctors",
@@ -978,6 +999,11 @@
       "speechPausedLabel": "Reading paused",
       "relatedTitle": "Related memory",
       "printLabel": "Print summary",
+      "intentionDoneLabel": "Mark done",
+      "intentionSavingLabel": "Saving…",
+      "intentionDoneToast": "Follow-up marked done.",
+      "intentionDropLabel": "Drop",
+      "intentionDropToast": "Follow-up dropped.",
       "quickQuestions": [
         "What allergies and recent blood tests does this patient have?",
         "What treatment was given at the last visit?",
@@ -1023,7 +1049,11 @@
         "downloadedToast": "Memory download started.",
         "summaryLinkLabel": "Open my summary",
         "requestsLinkLabel": "Open my requests",
-        "hospitalsLinkLabel": "Manage my hospitals"
+        "hospitalsLinkLabel": "Manage my hospitals",
+        "followUpsTitle": "Follow-ups and due dates",
+        "followUpsDescription": "Open follow-ups from your memory. Overdue items are marked; read-only on this page.",
+        "followUpsEmpty": "No open follow-ups right now.",
+        "followUpsUnavailable": "Follow-ups are unavailable right now. Your clinical history is unaffected."
       },
       "requests": {
         "badge": "Patient inbox",
