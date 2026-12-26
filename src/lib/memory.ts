@@ -17,7 +17,7 @@ import type {
   Visit
 } from "@/lib/config/types";
 import { answerMemory, buildDemoExport, buildDemoProfile } from "@/lib/memory/demo";
-import { buildSummary } from "@/lib/summary";
+import { assistQuestion, buildSummary } from "@/lib/summary";
 import { buildVisitFactLines } from "@/lib/visit-facts";
 
 export type MemoryMode = "geniffy" | "demo";
@@ -43,12 +43,20 @@ export type AskMemoryResult = {
   answer: string;
   message: string | null;
   citations: MemoryCitation[];
+  why?: string | null;
+  clash?: boolean;
+  related?: MemoryBriefingPart[];
 };
 
 export type MemoryAnswerPayload = {
   answer: string;
   source: string;
   citations?: MemoryCitation[];
+  why?: string | null;
+  clash?: boolean;
+  interpretation?: string;
+  suggestions?: string[];
+  related?: MemoryBriefingPart[];
 };
 
 const VISIT_TIMEZONE = "Asia/Kolkata";
@@ -218,7 +226,9 @@ function emptyBriefing(provider: MemoryProvider): MemoryBriefing {
     facts: [],
     episodes: EMPTY_PARTS,
     lessons: EMPTY_PARTS,
-    intentions: EMPTY_PARTS
+    intentions: EMPTY_PARTS,
+    updatedAt: null,
+    updating: false
   };
 }
 
@@ -292,6 +302,10 @@ export async function recallBriefing(
         ])
       }))
       .filter((part) => part.text.trim().length > 0);
+    const learnedDates = full.memories
+      .map((memory) => memory.learned_at)
+      .filter((value): value is string => Boolean(value))
+      .sort();
     return {
       provider: "geniffy",
       text: full.briefing.trim(),
@@ -300,7 +314,9 @@ export async function recallBriefing(
       facts,
       episodes,
       lessons,
-      intentions
+      intentions,
+      updatedAt: learnedDates.length ? dateOnly(learnedDates[learnedDates.length - 1]) : null,
+      updating: Boolean(full.unread?.turns?.length)
     };
   } catch (error) {
     logMemoryError("briefing", patientId, error);
@@ -411,20 +427,89 @@ export async function askPatientMemory(
   }
   try {
     const bound = client().space(spaceForPatient(patientId));
-    const result = await bound.ask(question);
+    const [result, relatedFull] = await Promise.all([
+      bound.ask(question),
+      bound.searchFull(question).catch(() => null)
+    ]);
+    const related = relatedFromSearch(relatedFull);
     return {
       provider: "geniffy",
       answer: result.answer?.trim() ?? "",
       message: result.message?.trim() ?? null,
       citations: result.memories.slice(0, 4).map((memory) => ({
         text: memory.text,
-        date: memory.date ?? memory.said_at ?? null
-      }))
+        date: memory.date ?? memory.said_at ?? null,
+        title: memory.source?.title ?? null,
+        kind: memory.kind ?? null
+      })),
+      why: result.why ?? null,
+      clash: Boolean(result.clash),
+      ...(related.length ? { related } : {})
     };
   } catch (error) {
     logMemoryError("ask", patientId, error);
     return { provider: fallbackProvider(), answer: "", message: null, citations: [] };
   }
+}
+
+function relatedFromSearch(
+  full: Awaited<ReturnType<ReturnType<Geniffy["space"]>["searchFull"]>> | null
+): MemoryBriefingPart[] {
+  if (!full) return [];
+  const out: MemoryBriefingPart[] = [];
+  for (const episode of full.episodes.slice(0, 2)) {
+    const text = (episode.what_happened ?? episode.outcome ?? episode.title ?? "").trim();
+    if (!text) continue;
+    out.push({
+      title: episode.title ?? null,
+      text,
+      meta: joinMeta([
+        dateOnly(episode.ended_at ?? episode.started_at),
+        episode.what_happened ? episode.outcome : null
+      ])
+    });
+  }
+  for (const lesson of full.lessons.slice(0, 2)) {
+    const text = (lesson.statement ?? "").trim();
+    if (!text) continue;
+    out.push({ title: null, text, meta: joinMeta([lesson.why, lesson.applies_when]) });
+  }
+  for (const item of full.intentions
+    .filter((intention) => intention.status !== "done" && intention.status !== "dropped")
+    .slice(0, 2)) {
+    const text = (item.what ?? "").trim();
+    if (!text) continue;
+    out.push({
+      title: null,
+      text,
+      meta: joinMeta([item.due ?? item.when ?? dateOnly(item.at)])
+    });
+  }
+  return out.slice(0, 5);
+}
+
+function buildSuggestedQuestions(
+  records: PatientRecordSet,
+  memory: MemoryBriefing
+): string[] {
+  const out: string[] = [];
+  if (records.allergies.length) {
+    out.push("What allergies are recorded for this patient?");
+  }
+  const tests = [...records.tests].sort((a, b) => b.date.localeCompare(a.date));
+  if (tests.length) {
+    out.push(`What was the result of the recent ${tests[0].name}?`);
+  }
+  if (records.medicines.some((medicine) => medicine.status === "active")) {
+    out.push("Which medicines is this patient currently taking?");
+  }
+  if (records.visits.length) {
+    out.push("What treatment was given at the last visit?");
+  }
+  if (memory.intentions.length) {
+    out.push("What follow-up is due and when?");
+  }
+  return [...new Set(out)].slice(0, 5);
 }
 
 /** Postgres-built summary and alerts stay exact; Geniffy only adds notes. */
@@ -442,7 +527,11 @@ export async function buildSummaryWithMemory(
   } else if (memory.provider === "unavailable") {
     summary.source = config.common.status.memoryUnavailable;
   }
-  return { ...summary, memory };
+  return {
+    ...summary,
+    memory,
+    suggestedQuestions: buildSuggestedQuestions(records, memory)
+  };
 }
 
 /** Geniffy answer with citations, or the deterministic fallback when empty/failing. */
@@ -453,19 +542,30 @@ export async function answerMemoryQuestion(
   hospitalNames: Record<string, string>
 ): Promise<MemoryAnswerPayload> {
   const config = getConfig();
-  const result = await askPatientMemory(patientId, question);
+  const [result, assist] = await Promise.all([
+    askPatientMemory(patientId, question),
+    assistQuestion(question, records)
+  ]);
+  const assistFields = assist
+    ? { interpretation: assist.interpretation, suggestions: assist.suggestions }
+    : {};
   if (result.provider === "geniffy") {
     return {
       answer: result.answer || result.message || config.pages.summary.memoryEmpty,
       source: config.common.status.geniffyMemory,
-      ...(result.citations.length ? { citations: result.citations } : {})
+      ...(result.citations.length ? { citations: result.citations } : {}),
+      ...(result.why ? { why: result.why } : {}),
+      ...(result.clash ? { clash: true } : {}),
+      ...(result.related?.length ? { related: result.related } : {}),
+      ...assistFields
     };
   }
   if (result.provider === "unavailable") {
     return {
       answer: config.pages.summary.memoryUnavailable,
-      source: config.common.status.memoryUnavailable
+      source: config.common.status.memoryUnavailable,
+      ...assistFields
     };
   }
-  return answerMemory(question, records, hospitalNames);
+  return { ...answerMemory(question, records, hospitalNames), ...assistFields };
 }

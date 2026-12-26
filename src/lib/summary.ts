@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { getConfig } from "@/lib/config/load";
 import type {
   BriefingLine,
@@ -109,4 +110,108 @@ export function buildSummary(
     readSeconds,
     source: config.common.status.demoMemory
   };
+}
+
+const assistSchema = z.object({
+  interpretation: z.string().trim().min(1).max(200),
+  suggestions: z.array(z.string().trim().min(3).max(140)).min(1).max(4)
+});
+
+export type QuestionAssist = {
+  interpretation: string;
+  suggestions: string[];
+};
+
+function logAssistError(status: number | null): void {
+  console.warn(
+    JSON.stringify({ type: "llm_error", op: "assist_question", status })
+  );
+}
+
+/**
+ * Optional OpenRouter helper: interprets the question and proposes follow-ups.
+ * Returns null when no key is configured or anything fails; callers keep the
+ * deterministic/Geniffy path. Never throws and never logs question or record text.
+ */
+export async function assistQuestion(
+  question: string,
+  records: PatientRecordSet
+): Promise<QuestionAssist | null> {
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const context = {
+    allergies: records.allergies.map((allergy) => allergy.name),
+    activeMedicines: records.medicines
+      .filter((medicine) => medicine.status === "active")
+      .map((medicine) => medicine.name),
+    tests: [...records.tests]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 5)
+      .map((test) => ({ name: test.name, date: test.date })),
+    lastVisit: records.visits[0]
+      ? { reason: records.visits[0].reason, diagnosis: records.visits[0].diagnosis }
+      : null
+  };
+
+  let response: Response;
+  try {
+    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_MODEL?.trim() || "openrouter/auto",
+        temperature: 0.2,
+        max_tokens: 300,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You help a clinical memory assistant. Interpret the user's question and propose up to 4 short follow-up questions answerable from the supplied record context. Never give diagnoses, prescriptions or medical advice. Never invent facts absent from the context. Reply with strict JSON only: {\"interpretation\":\"one short sentence saying what the question asks\",\"suggestions\":[\"question\",\"question\"]} with no markdown."
+          },
+          {
+            role: "user",
+            content: JSON.stringify({ question, context })
+          }
+        ]
+      }),
+      signal: AbortSignal.timeout(6000)
+    });
+  } catch {
+    logAssistError(null);
+    return null;
+  }
+
+  if (!response.ok) {
+    logAssistError(response.status);
+    return null;
+  }
+
+  try {
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { content?: unknown } }>;
+    };
+    const content = data.choices?.[0]?.message?.content;
+    if (typeof content !== "string") return null;
+    const start = content.indexOf("{");
+    const end = content.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    const parsed = assistSchema.safeParse(JSON.parse(content.slice(start, end + 1)));
+    if (!parsed.success) return null;
+    const suggestions = [
+      ...new Set(
+        parsed.data.suggestions
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0 && item !== question.trim())
+      )
+    ].slice(0, 4);
+    if (!suggestions.length) return null;
+    return { interpretation: parsed.data.interpretation, suggestions };
+  } catch {
+    logAssistError(response.status);
+    return null;
+  }
 }

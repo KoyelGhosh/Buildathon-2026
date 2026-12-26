@@ -949,9 +949,33 @@
       "askPlaceholder": "What allergies and recent blood tests does this patient have?",
       "askButton": "Ask",
       "askWorkingButton": "Asking…",
+      "micStartLabel": "Dictate question",
+      "micStopLabel": "Stop dictation",
       "askWorking": "Searching this patient's memory…",
+      "askStages": [
+        "Reading memory",
+        "Checking sources",
+        "Writing answer"
+      ],
       "askErrorSource": "Memory query failed",
       "askEmpty": "Ask a question to recall the patient's history.",
+      "memoryLearning": "Still learning the latest visit.",
+      "memoryClash": "Memory has conflicting entries on this point. Check the cited visits.",
+      "memoryWhy": {
+        "never_told": "Nothing recorded yet covers that.",
+        "forgotten": "That was removed at the patient's request.",
+        "out_of_date": "What was recorded no longer holds.",
+        "held": "Memory is holding that back."
+      },
+      "suggestionsLabel": "Suggested questions",
+      "interpretationLabel": "Understood as",
+      "speakLabel": "Read answer aloud",
+      "speakPauseLabel": "Pause reading",
+      "speakResumeLabel": "Resume reading",
+      "speakStopLabel": "Stop reading",
+      "speakingLabel": "Reading answer aloud…",
+      "speechPausedLabel": "Reading paused",
+      "relatedTitle": "Related memory",
       "quickQuestions": [
         "What allergies and recent blood tests does this patient have?",
         "What treatment was given at the last visit?",

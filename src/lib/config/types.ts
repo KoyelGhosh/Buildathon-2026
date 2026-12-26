@@ -154,11 +154,15 @@ export type MemoryBriefing = {
   episodes: MemoryBriefingPart[];
   lessons: MemoryBriefingPart[];
   intentions: MemoryBriefingPart[];
+  updatedAt?: string | null;
+  updating?: boolean;
 };
 
 export type MemoryCitation = {
   text: string;
   date?: string | null;
+  title?: string | null;
+  kind?: string | null;
 };
 
 export type MemoryProfileItem = {
@@ -182,4 +186,5 @@ export type SummaryResult = {
   readSeconds: number;
   source: string;
   memory?: MemoryBriefing;
+  suggestedQuestions?: string[];
 };
