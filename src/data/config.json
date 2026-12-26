@@ -501,7 +501,11 @@
       "patientButton": "Sign in as patient",
       "patientSigningIn": "Signing in…",
       "patientError": "Invalid email or password.",
-      "patientOrGoogle": "Or continue with Google"
+      "patientOrGoogle": "Or continue with Google",
+      "patientDemoLink": "Get demo patient login",
+      "doctorDemoLink": "Get demo doctor login",
+      "patientRegisterLinkLabel": "New patient?",
+      "patientRegisterLinkText": "Create a patient account"
     },
     "register": {
       "badge": "Doctor registration",
@@ -523,6 +527,26 @@
       "loginLinkLabel": "Already registered?",
       "loginLinkText": "Sign in",
       "errorToast": "Could not register this doctor account. Check the fields and try again."
+    },
+    "registerPatient": {
+      "badge": "Patient registration",
+      "titleBefore": "Create a ",
+      "titleEmphasis": "patient account",
+      "subtitle": "Create a patient account with email and password. You own your record and control which doctors can see it.",
+      "panelTitle": "Patient account details",
+      "panelDescription": "After you create the account, sign in with the same email and password. You can add your visits, medicines, allergies and tests on your patient page.",
+      "nameLabel": "Full name",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "passwordHint": "Use at least 8 characters. Only a scrypt hash is stored.",
+      "submitLabel": "Create patient account",
+      "submittingLabel": "Creating account…",
+      "successTitle": "Account created",
+      "successBody": "Your patient account is ready. Sign in with the same email and password.",
+      "successLinkLabel": "Go to sign in",
+      "loginLinkLabel": "Already have an account?",
+      "loginLinkText": "Sign in",
+      "errorToast": "Could not create this patient account. Check the fields and try again."
     },
     "pending": {
       "badge": "Approval pending",

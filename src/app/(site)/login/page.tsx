@@ -7,15 +7,7 @@ import { getSessionDoctor, getSessionPatient, getSessionRole } from "@/lib/sessi
 import { SignInButton } from "@/components/auth/SignInButton";
 import { PatientSignInForm } from "@/components/auth/PatientSignInForm";
 import { DoctorSignInForm } from "@/components/auth/DoctorSignInForm";
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
-
-function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=\.)\s+/)
-    .map((sentence) => sentence.trim())
-    .filter(Boolean);
-}
 
 export default async function LoginPage({
   searchParams
@@ -53,18 +45,22 @@ export default async function LoginPage({
       <div className="grid-2" data-scroll="zoom-in" style={{ maxWidth: "64rem", margin: "0 auto" }}>
         <Card className="auth-panel">
           <div className="card-header">
-            <div className="login-brand">
-              <BrandLogo size={48} />
-              <div className="brand-meta">
-                <div className="brand-name">{config.brand.name}</div>
-                <div className="brand-tag">{config.brand.tagline}</div>
-              </div>
-            </div>
             <h2 className="card-title">{copy.patientPanelTitle}</h2>
             <p className="card-desc">{copy.patientPanelDescription}</p>
           </div>
           <div className="card-body">
             {errorMessage ? <AlertBox variant="danger">{errorMessage}</AlertBox> : null}
+
+            <p className="card-desc" style={{ marginBottom: "0.5rem" }}>
+              <a
+                href="https://github.com/KoyelGhosh/Buildathon-2026/blob/main/src/data/seed/credentials/patients.csv"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "var(--signal-danger)", fontWeight: 600 }}
+              >
+                {copy.patientDemoLink}
+              </a>
+            </p>
 
             <PatientSignInForm
               emailLabel={copy.emailLabel}
@@ -73,6 +69,10 @@ export default async function LoginPage({
               signingIn={copy.patientSigningIn}
               errorMessage={copy.patientError}
             />
+            <p className="card-desc">
+              <strong>{copy.patientRegisterLinkLabel}</strong>{" "}
+              <Link href="/register/patient">{copy.patientRegisterLinkText}</Link>
+            </p>
 
             {googleAuthConfigured ? (
               <>
@@ -112,6 +112,16 @@ export default async function LoginPage({
             <p className="card-desc">{copy.doctorPanelDescription}</p>
           </div>
           <div className="card-body">
+            <p className="card-desc" style={{ marginBottom: "0.5rem" }}>
+              <a
+                href="https://github.com/KoyelGhosh/Buildathon-2026/blob/main/src/data/seed/credentials/doctors.csv"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "var(--signal-danger)", fontWeight: 600 }}
+              >
+                {copy.doctorDemoLink}
+              </a>
+            </p>
             <DoctorSignInForm
               emailLabel={copy.emailLabel}
               passwordLabel={copy.passwordLabel}
@@ -127,24 +137,6 @@ export default async function LoginPage({
         </Card>
       </div>
 
-      <div className="login-notes" style={{ maxWidth: "64rem", margin: "1rem auto 0" }}>
-        <AlertBox variant="neutral">
-          <div className="login-note-lines">
-            {splitSentences(copy.helpText).map((sentence, index) => (
-              <p key={`${index}-${sentence}`}>{sentence}</p>
-            ))}
-          </div>
-        </AlertBox>
-        {showTechNotes ? (
-          <AlertBox variant="neutral">
-            <div className="login-note-lines">
-              {splitSentences(copy.securityNote).map((sentence, index) => (
-                <p key={`${index}-${sentence}`}>{sentence}</p>
-              ))}
-            </div>
-          </AlertBox>
-        ) : null}
-      </div>
     </>
   );
 }

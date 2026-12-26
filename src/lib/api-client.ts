@@ -123,7 +123,25 @@ export type DoctorRegistrationResponse = {
   approved: boolean;
 };
 
+export type PatientRegistrationResponse = {
+  id: string;
+  name: string;
+  email: string | null;
+};
+
 export const api = {
+  // Public patient self-registration.
+  registerPatient(input: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<PatientRegistrationResponse> {
+    return request("/api/auth/register-patient", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+
   // Public doctor self-registration.
   registerDoctor(input: {
     name: string;

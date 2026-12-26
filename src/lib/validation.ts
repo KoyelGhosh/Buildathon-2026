@@ -126,6 +126,14 @@ export const doctorRegisterSchema = z
   })
   .strict();
 
+export const patientRegisterSchema = z
+  .object({
+    name: z.string().trim().min(2, "Use at least 2 characters.").max(120),
+    email,
+    password
+  })
+  .strict();
+
 export const patientProfilePatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),

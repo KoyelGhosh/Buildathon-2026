@@ -128,6 +128,27 @@ export async function ensurePatientForGoogleLogin(input: {
   return created;
 }
 
+/**
+ * Patient self-registration: creates the patient row with a password hash and
+ * its own memory space. Age/sex stay null until the patient fills them in.
+ */
+export async function createPatientAccount(input: {
+  name: string;
+  email: string;
+  passwordHash: string;
+}): Promise<Patient> {
+  const sql = getSql();
+  const id = `PAT-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const space = `patient_${randomUUID().slice(0, 8)}`;
+  const createdAt = new Date().toISOString().slice(0, 10);
+  const rows = (await sql`
+    INSERT INTO patients (id, name, age, sex, summary, space, email, password_hash, created_at)
+    VALUES (${id}, ${input.name.trim()}, NULL, NULL, '', ${space}, ${input.email.trim().toLowerCase()}, ${input.passwordHash}, ${createdAt})
+    RETURNING id, name, age, sex, summary, space, email, created_at
+  `) as PatientRow[];
+  return toPatient(rows[0]);
+}
+
 export async function getConsent(patientId: string, doctorId: string): Promise<boolean> {
   const sql = getSql();
   const rows = (await sql`
