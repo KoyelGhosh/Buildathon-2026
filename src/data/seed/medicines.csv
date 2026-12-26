@@ -1,26 +1,26 @@
-id,patient_id,visit_id,name,dose,status,prescribed_at,hospital_id
-MED-a0bc63b5-e858-45bb-a3fa-c5eba1953a22,PAT-31E7EE2F,VIS-8941201c-324e-4e15-a56c-d27681f3decf,ferrous ascorbate,100 mg once daily,stopped,2026-08-22,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-MED-28e4ab99-aa2c-44a6-94b2-7283bc6086bf,PAT-31E7EE2F,VIS-377304e6-843c-4c8c-acad-5e9ecd44d144,azithromycin,500 mg once daily for 3 days,stopped,2026-12-01,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-MED-81cbb77d-dfe6-4b01-bbd5-bc18b6778ef0,PAT-31E7EE2F,VIS-4b3bcbea-9a9e-4095-96f8-d3eb1286cce4,amoxicillin,500 mg twice daily,active,2026-12-14,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-8609ca43-a359-44f1-922b-1054436aae6b,PAT-31E7EE2F,VIS-4b3bcbea-9a9e-4095-96f8-d3eb1286cce4,montelukast,10 mg at night,active,2026-12-14,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-6b1c279f-53a4-4c55-a91c-6b24bad05649,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,metformin,500 mg twice daily,active,2026-09-05,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-6c65f777-e0f1-4797-b649-a2fe0d0fb4d2,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,amlodipine,5 mg once daily,active,2026-09-05,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-48e3465c-21c3-43f2-afb0-86e70bd32a6f,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,glimepiride,1 mg once daily,stopped,2026-09-05,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-3871c5d2-2e14-4840-b39a-a3524c8709f0,PAT-AE1557D1,VIS-f0cf0138-623f-49d7-bcf7-76bcf1aa6ece,atorvastatin,10 mg at night,active,2026-12-03,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-a90b6341-5bef-4e44-80af-cd3ad87b1b4f,PAT-10F700F2,VIS-c5df5e3e-07d8-4618-b1c5-cbcdcf510e31,ibuprofen,400 mg as needed,stopped,2026-09-21,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-8409b19e-56f8-4709-a87b-f28d2e47b686,PAT-10F700F2,VIS-c5df5e3e-07d8-4618-b1c5-cbcdcf510e31,calcium carbonate + vitamin D3,500 mg twice daily,active,2026-09-21,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-d10fc394-48df-4dc9-8a3b-25fb0a1e107a,PAT-10F700F2,VIS-1deec73f-3749-464e-b05b-fd8b206520b2,cholecalciferol,"60,000 IU once weekly for 8 weeks",active,2026-11-09,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-MED-d3d31586-d560-4bda-b187-a9a6eb2ea323,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,warfarin,5 mg once daily at night,active,2026-08-30,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-7f5779a9-8f4a-43ff-9562-aa0691a20fd2,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,metoprolol succinate,50 mg once daily,active,2026-08-30,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-aa458e41-9a4e-4c76-8d00-a0bdfc9c925a,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,aspirin,75 mg once daily,stopped,2026-08-30,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-2a341537-05f2-47a9-9eac-736a3219b800,PAT-E7491D37,VIS-3ba36f2e-644b-4b49-85ab-b7481c291699,amlodipine,5 mg once daily,active,2026-11-28,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-MED-4836e9de-1713-45a8-831b-ba30f23a9c98,PAT-7FBA6EC4,VIS-142830e7-520a-4ebf-b67e-1fa3b232b329,salbutamol inhaler,"100 mcg, 2 puffs as needed (max 8 puffs daily)",active,2026-07-12,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-ff14a998-fd3e-4da7-b4b1-5defd4c7c22e,PAT-7FBA6EC4,VIS-142830e7-520a-4ebf-b67e-1fa3b232b329,budesonide inhaler,"100 mcg, 1 puff twice daily",active,2026-07-12,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-b3c571ea-c834-4a05-ab86-134212c3682c,PAT-7FBA6EC4,VIS-4d496c29-f543-4e57-aa8b-ea7664a32099,montelukast,5 mg at night,active,2026-10-24,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-MED-cc9e8c2b-5a88-48d6-945d-e7313069f769,PAT-C1775D7F,VIS-c1e11174-8d16-4bdd-95a0-a741b20ec03b,levothyroxine,"50 mcg once daily, empty stomach",active,2026-05-06,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-ef232bf6-7aa4-4a44-89df-897c66584cf0,PAT-C1775D7F,VIS-c1e11174-8d16-4bdd-95a0-a741b20ec03b,ferrous ascorbate,100 mg once daily,active,2026-05-06,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-af192f75-14fb-4068-a35e-b8735cec3d87,PAT-F3511A5E,VIS-c2b50f34-36c5-45fc-b857-5c1db3da24b5,ORS sachets,1 sachet after each loose stool,active,2026-11-30,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-331c53ce-a5f4-4819-bde3-9d6b89c36853,PAT-F3511A5E,VIS-c2b50f34-36c5-45fc-b857-5c1db3da24b5,racecadotril,100 mg three times daily for 3 days,active,2026-11-30,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-MED-f654ba3e-05c0-438d-b0be-e58a310a6293,PAT-2046192F,VIS-f56bff90-b090-4fb9-9263-bce096f4d96d,sumatriptan,"50 mg at onset, may repeat after 2 hours",active,2026-10-20,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-a38781ce-3295-4313-af2a-766e65188eb9,PAT-2046192F,VIS-f56bff90-b090-4fb9-9263-bce096f4d96d,pantoprazole,40 mg before breakfast,active,2026-10-20,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
-MED-567ad282-9ae2-43f0-9d27-d61789956020,PAT-2046192F,VIS-cf80ebb1-d112-4d64-9948-70977c3e419d,propranolol,40 mg twice daily,active,2026-11-24,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
+id,patient_id,visit_id,name,dose,status,prescribed_at
+MED-a0bc63b5-e858-45bb-a3fa-c5eba1953a22,PAT-31E7EE2F,VIS-8941201c-324e-4e15-a56c-d27681f3decf,ferrous ascorbate,100 mg once daily,stopped,2026-08-22
+MED-28e4ab99-aa2c-44a6-94b2-7283bc6086bf,PAT-31E7EE2F,VIS-377304e6-843c-4c8c-acad-5e9ecd44d144,azithromycin,500 mg once daily for 3 days,stopped,2026-12-01
+MED-81cbb77d-dfe6-4b01-bbd5-bc18b6778ef0,PAT-31E7EE2F,VIS-4b3bcbea-9a9e-4095-96f8-d3eb1286cce4,amoxicillin,500 mg twice daily,active,2026-12-14
+MED-8609ca43-a359-44f1-922b-1054436aae6b,PAT-31E7EE2F,VIS-4b3bcbea-9a9e-4095-96f8-d3eb1286cce4,montelukast,10 mg at night,active,2026-12-14
+MED-6b1c279f-53a4-4c55-a91c-6b24bad05649,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,metformin,500 mg twice daily,active,2026-09-05
+MED-6c65f777-e0f1-4797-b649-a2fe0d0fb4d2,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,amlodipine,5 mg once daily,active,2026-09-05
+MED-48e3465c-21c3-43f2-afb0-86e70bd32a6f,PAT-AE1557D1,VIS-88e16a38-2e20-46f8-871b-babfe063bd5d,glimepiride,1 mg once daily,stopped,2026-09-05
+MED-3871c5d2-2e14-4840-b39a-a3524c8709f0,PAT-AE1557D1,VIS-f0cf0138-623f-49d7-bcf7-76bcf1aa6ece,atorvastatin,10 mg at night,active,2026-12-03
+MED-a90b6341-5bef-4e44-80af-cd3ad87b1b4f,PAT-10F700F2,VIS-c5df5e3e-07d8-4618-b1c5-cbcdcf510e31,ibuprofen,400 mg as needed,stopped,2026-09-21
+MED-8409b19e-56f8-4709-a87b-f28d2e47b686,PAT-10F700F2,VIS-c5df5e3e-07d8-4618-b1c5-cbcdcf510e31,calcium carbonate + vitamin D3,500 mg twice daily,active,2026-09-21
+MED-d10fc394-48df-4dc9-8a3b-25fb0a1e107a,PAT-10F700F2,VIS-1deec73f-3749-464e-b05b-fd8b206520b2,cholecalciferol,"60,000 IU once weekly for 8 weeks",active,2026-11-09
+MED-d3d31586-d560-4bda-b187-a9a6eb2ea323,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,warfarin,5 mg once daily at night,active,2026-08-30
+MED-7f5779a9-8f4a-43ff-9562-aa0691a20fd2,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,metoprolol succinate,50 mg once daily,active,2026-08-30
+MED-aa458e41-9a4e-4c76-8d00-a0bdfc9c925a,PAT-E7491D37,VIS-52b6049c-cd12-4051-ae6f-caf45ffd8be9,aspirin,75 mg once daily,stopped,2026-08-30
+MED-2a341537-05f2-47a9-9eac-736a3219b800,PAT-E7491D37,VIS-3ba36f2e-644b-4b49-85ab-b7481c291699,amlodipine,5 mg once daily,active,2026-11-28
+MED-4836e9de-1713-45a8-831b-ba30f23a9c98,PAT-7FBA6EC4,VIS-142830e7-520a-4ebf-b67e-1fa3b232b329,salbutamol inhaler,"100 mcg, 2 puffs as needed (max 8 puffs daily)",active,2026-07-12
+MED-ff14a998-fd3e-4da7-b4b1-5defd4c7c22e,PAT-7FBA6EC4,VIS-142830e7-520a-4ebf-b67e-1fa3b232b329,budesonide inhaler,"100 mcg, 1 puff twice daily",active,2026-07-12
+MED-b3c571ea-c834-4a05-ab86-134212c3682c,PAT-7FBA6EC4,VIS-4d496c29-f543-4e57-aa8b-ea7664a32099,montelukast,5 mg at night,active,2026-10-24
+MED-cc9e8c2b-5a88-48d6-945d-e7313069f769,PAT-C1775D7F,VIS-c1e11174-8d16-4bdd-95a0-a741b20ec03b,levothyroxine,"50 mcg once daily, empty stomach",active,2026-05-06
+MED-ef232bf6-7aa4-4a44-89df-897c66584cf0,PAT-C1775D7F,VIS-c1e11174-8d16-4bdd-95a0-a741b20ec03b,ferrous ascorbate,100 mg once daily,active,2026-05-06
+MED-af192f75-14fb-4068-a35e-b8735cec3d87,PAT-F3511A5E,VIS-c2b50f34-36c5-45fc-b857-5c1db3da24b5,ORS sachets,1 sachet after each loose stool,active,2026-11-30
+MED-331c53ce-a5f4-4819-bde3-9d6b89c36853,PAT-F3511A5E,VIS-c2b50f34-36c5-45fc-b857-5c1db3da24b5,racecadotril,100 mg three times daily for 3 days,active,2026-11-30
+MED-f654ba3e-05c0-438d-b0be-e58a310a6293,PAT-2046192F,VIS-f56bff90-b090-4fb9-9263-bce096f4d96d,sumatriptan,"50 mg at onset, may repeat after 2 hours",active,2026-10-20
+MED-a38781ce-3295-4313-af2a-766e65188eb9,PAT-2046192F,VIS-f56bff90-b090-4fb9-9263-bce096f4d96d,pantoprazole,40 mg before breakfast,active,2026-10-20
+MED-567ad282-9ae2-43f0-9d27-d61789956020,PAT-2046192F,VIS-cf80ebb1-d112-4d64-9948-70977c3e419d,propranolol,40 mg twice daily,active,2026-11-24

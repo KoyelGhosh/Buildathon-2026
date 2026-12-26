@@ -26,7 +26,6 @@ type ProviderSetting = "auto" | "geniffy" | "demo";
 export type RememberVisitInput = {
   patientId: string;
   patientName: string;
-  hospitalName: string;
   visit: Visit;
   medicines: Medicine[];
   allergies: Allergy[];
@@ -145,7 +144,6 @@ export async function rememberVisit(input: RememberVisitInput): Promise<Remember
   try {
     const text = buildVisitFactLines({
       visit: input.visit,
-      hospitalName: input.hospitalName,
       medicines: input.medicines,
       allergies: input.allergies,
       tests: input.tests
@@ -156,13 +154,13 @@ export async function rememberVisit(input: RememberVisitInput): Promise<Remember
     const bound = await spaceForWrite(input.patientId, input.patientName);
     const source = await bound.memories.add({
       text,
-      title: `Visit on ${input.visit.date} at ${input.hospitalName}`,
+      title: `Visit on ${input.visit.date} at ${input.visit.hospitalName.trim() || "unknown hospital"}`,
       externalId: visitExternalId(input.visit.id),
       saidAt: input.visit.date,
       timezone: VISIT_TIMEZONE,
       labels: {
         kind: "visit",
-        hospital_id: input.visit.hospitalId
+        hospital_name: input.visit.hospitalName
       }
     });
     return { status: "saved", sourceId: source.id };
@@ -381,17 +379,16 @@ function unavailableProfile(): MemoryProfile {
 export async function getPatientProfile(
   patientId: string,
   patientName: string,
-  records: PatientRecordSet,
-  hospitalNames: Record<string, string>
+  records: PatientRecordSet
 ): Promise<MemoryProfile> {
-  if (memoryMode() === "demo") return buildDemoProfile(records, hospitalNames);
+  if (memoryMode() === "demo") return buildDemoProfile(records);
   try {
     const bound = client().space(spaceForPatient(patientId));
     const profile = await bound.profile(patientName);
     return normalizeProfile(profile);
   } catch (error) {
     logMemoryError("profile", patientId, error);
-    if (fallbackProvider() === "demo") return buildDemoProfile(records, hospitalNames);
+    if (fallbackProvider() === "demo") return buildDemoProfile(records);
     return unavailableProfile();
   }
 }
@@ -569,11 +566,10 @@ function buildSuggestedQuestions(
 export async function buildSummaryWithMemory(
   patientId: string,
   records: PatientRecordSet,
-  cue: string,
-  hospitalNames: Record<string, string>
+  cue: string
 ): Promise<SummaryResult> {
   const config = getConfig();
-  const summary = buildSummary(records, cue, hospitalNames);
+  const summary = buildSummary(records, cue);
   const memory = await recallBriefing(patientId, cue);
   if (memory.provider === "geniffy") {
     summary.source = config.common.status.geniffyMemory;
@@ -591,8 +587,7 @@ export async function buildSummaryWithMemory(
 export async function answerMemoryQuestion(
   patientId: string,
   question: string,
-  records: PatientRecordSet,
-  hospitalNames: Record<string, string>
+  records: PatientRecordSet
 ): Promise<MemoryAnswerPayload> {
   const config = getConfig();
   const [result, assist] = await Promise.all([
@@ -620,5 +615,5 @@ export async function answerMemoryQuestion(
       ...assistFields
     };
   }
-  return { ...answerMemory(question, records, hospitalNames), ...assistFields };
+  return { ...answerMemory(question, records), ...assistFields };
 }

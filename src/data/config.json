@@ -24,7 +24,6 @@
     "signedOutLabel": "Signed out",
     "sessionTitle": "Authenticated session",
     "adminDashboardLabel": "Admin dashboard",
-    "manageDoctorsLabel": "Manage doctors",
     "items": [
       {
         "id": "overview",
@@ -38,18 +37,8 @@
       },
       {
         "id": "patients",
-        "label": "Patients & Consent",
+        "label": "Patients",
         "href": "/patients"
-      },
-      {
-        "id": "newVisit",
-        "label": "New Visit",
-        "href": "/visits/new"
-      },
-      {
-        "id": "summary",
-        "label": "30s Summary",
-        "href": "/summaries"
       },
       {
         "id": "patientProfile",
@@ -57,19 +46,14 @@
         "href": "/patient"
       },
       {
-        "id": "patientRequests",
-        "label": "Requests",
-        "href": "/patient/requests"
+        "id": "patientDoctors",
+        "label": "My doctors",
+        "href": "/patient/doctors"
       },
       {
         "id": "patientSummary",
         "label": "My summary",
         "href": "/patient/summary"
-      },
-      {
-        "id": "patientHospitals",
-        "label": "My hospitals",
-        "href": "/patient/hospitals"
       }
     ],
     "patientSelectLabel": "Select a patient first",
@@ -102,43 +86,37 @@
     "patientCountLabel": "patients",
     "errors": {
       "UNAUTHORIZED": "Please sign in to continue.",
-      "NOT_PROVISIONED": "This Google account is not linked to a hospital doctor profile.",
-      "FORBIDDEN_CONSENT": "This hospital does not have consent to read or write this patient's history.",
+      "NOT_PROVISIONED": "Google sign-in needs an email address. Try again with a Google account that shares its email.",
+      "FORBIDDEN_CONSENT": "You do not have consent to read this patient's history.",
       "FORBIDDEN": "You do not have access to this action.",
-      "PENDING_APPROVAL": "This hospital account is waiting for administrator approval.",
+      "PENDING_APPROVAL": "This doctor account is waiting for administrator approval.",
       "CONFLICT": "This conflicts with existing data — it may already exist or still be in use.",
       "NOT_FOUND": "The requested record was not found.",
       "VALIDATION_FAILED": "Please check the highlighted fields and try again.",
       "MEMORY_UNAVAILABLE": "Memory is temporarily unavailable.",
       "RATE_LIMITED": "Too many memory questions. Please wait a minute and try again.",
-      "UNKNOWN": "Something went wrong. Please try again."
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "DB_UNAVAILABLE": "The database is temporarily unavailable. Please try again.",
+      "INTERNAL_ERROR": "Something went wrong. Please try again."
     },
     "toasts": {
-      "signedIn": "Signed in as {doctor} at {hospital}",
+      "signedIn": "Signed in as {doctor}",
       "signedOut": "Signed out",
-      "consentGranted": "Consent granted: {patient} → {hospital}",
-      "consentRevoked": "Consent revoked: {patient} → {hospital}",
-      "accessRequested": "Access request sent to {patient}. It stays pending until the patient approves it.",
-      "accessApproved": "Access approved: {hospital} can now read your records.",
-      "accessRejected": "Request rejected. Nothing was shared.",
-      "recordApproved": "Visit approved and added to your record.",
-      "recordRejected": "Visit request rejected. Nothing was recorded.",
-      "visitSubmitted": "Visit sent to {patient} for approval. Nothing is recorded until the patient approves it.",
+      "consentGranted": "Consent granted: {patient} → {doctor}",
+      "consentRevoked": "Consent revoked: {patient} → {doctor}",
       "visitSaved": "Visit saved. Memory indexing status: updating.",
       "visitSavedPlain": "Visit saved.",
       "medicineUpdated": "Medicine updated and corrected in memory.",
       "medicineStopped": "Medicine stopped and corrected in memory.",
       "medicineReactivated": "Medicine reactivated and corrected in memory.",
-      "historyDeleted": "Patient history deleted and memory space erased.",
-      "historyDeletedPlain": "Patient history deleted.",
-      "historyDeletedMemoryUnavailable": "Patient history deleted, but memory could not be erased.",
+      "historyDeleted": "History deleted and memory space erased.",
+      "historyDeletedPlain": "History deleted.",
+      "historyDeletedMemoryUnavailable": "History deleted, but memory could not be erased.",
       "savedMemoryUnavailable": "Saved. Memory is temporarily unavailable.",
-      "briefingGenerated": "Briefing generated for cue \"{cue}\".",
-      "memoryQueried": "Queried patient memory space.",
+      "briefingGenerated": "Summary generated for cue \"{cue}\".",
       "memoryQueriedPlain": "Memory updated.",
       "profileSaved": "Profile saved.",
-      "profileSavedPlain": "Profile saved.",
-      "selectPatient": "Select a patient from the directory first."
+      "profileSavedPlain": "Profile saved."
     },
     "status": {
       "active": "active",
@@ -169,7 +147,7 @@
       "lastingTitle": "Lasting",
       "currentTitle": "Current",
       "clashTitle": "Memory disagreement",
-      "clashDescription": "Remembered facts disagree on this point. Confirm with the patient.",
+      "clashDescription": "Remembered facts disagree on this point. Check your records.",
       "clashBadge": "Disagreement",
       "sinceTemplate": "Since {date}",
       "empty": "Nothing is remembered about this patient yet.",
@@ -184,8 +162,8 @@
       }
     },
     "timeline": {
-      "timelineTitle": "Cross-hospital timeline",
-      "timelineDescription": "Visits and tests from every hospital that has consent, newest first (PostgreSQL record).",
+      "timelineTitle": "Health timeline",
+      "timelineDescription": "Visits and tests across hospitals, newest first (PostgreSQL record).",
       "timelineEmpty": "No visits or tests recorded yet.",
       "visitLabel": "Visit",
       "testLabel": "Test",
@@ -194,17 +172,37 @@
       "trendsDescription": "Numeric results with at least two readings over time.",
       "trendsEmpty": "Add numeric test results on two or more dates to see a trend.",
       "latestLabel": "Latest"
+    },
+    "language": {
+      "label": "Language",
+      "enShort": "EN",
+      "bnShort": "বাংলা",
+      "switchToEnglish": "Switch to English",
+      "switchToBengali": "Switch to Bengali"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "This value is too long.",
+      "tooShort": "This value is too short.",
+      "invalidDate": "Use YYYY-MM-DD.",
+      "realDate": "Enter a real calendar date.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordLength": "Use at least 8 characters.",
+      "singleField": "Provide at least one field to update.",
+      "doctorChoice": "Choose an approved doctor.",
+      "emailExists": "An account with this email already exists.",
+      "invalidInput": "Invalid input."
     }
   },
   "pages": {
     "overview": {
       "badges": [
         {
-          "label": "PS-01 · Cross-Hospital Continuity",
+          "label": "PS-01 · Patient-Owned Record",
           "variant": "primary"
         },
         {
-          "label": "Consent-Gated Memory",
+          "label": "Consent-Gated Access",
           "variant": "success"
         }
       ],
@@ -214,16 +212,16 @@
         "emphasis": "travels",
         "after": " with the patient."
       },
-      "subtitle": "Every OPD clinician across SSKM, NRS, Medical College and private facilities opens a unified longitudinal chart: allergies, active medications and recent lab results, in under 30 seconds.",
+      "subtitle": "Patients own and enter their health record. Approved doctors see only patients who currently grant consent, with allergies, active medicines and recent test results in under 30 seconds.",
       "ctas": [
         {
-          "label": "Hospital Login",
+          "label": "Sign in",
           "href": "/login",
           "variant": "outline"
         },
         {
-          "label": "Open Patient Directory",
-          "href": "/patients",
+          "label": "Register as doctor",
+          "href": "/register",
           "variant": "primary"
         }
       ],
@@ -231,7 +229,7 @@
       "metrics": {
         "kicker": "By the numbers",
         "bengaliLabel": "সংখ্যায় মাইকিউরসিংক",
-        "title": "Built for the 30-second OPD decision.",
+        "title": "Built for the 30-second review.",
         "items": [
           {
             "label": "Synthetic Patients",
@@ -241,11 +239,11 @@
             "description": "Fictional records, one isolated memory space per patient"
           },
           {
-            "label": "OPD Briefing Target",
+            "label": "Review Target",
             "valueSource": "static",
             "value": "30s",
             "tone": "default",
-            "description": "Cue-tailored clinical recall on arrival"
+            "description": "Cue-tailored summary for patients"
           },
           {
             "label": "Allergy Guardrail",
@@ -267,7 +265,7 @@
         "kicker": "The MyCureSync story",
         "bengaliLabel": "মাইকিউরসিংকের গল্প",
         "title": "One record. Every hospital. Every visit.",
-        "description": "MyCureSync turns scattered paper files and repeated tests into a patient-controlled, cross-hospital history that a clinician can read in seconds.",
+        "description": "MyCureSync turns scattered paper files and repeated tests into a patient-owned, consent-gated health record that a doctor can read in seconds.",
         "comparison": {
           "kicker": "Why it matters",
           "bengaliLabel": "কেন এটি গুরুত্বপূর্ণ",
@@ -280,29 +278,29 @@
             "kicker": "How it works",
             "bengaliLabel": "কীভাবে কাজ করে",
             "title": "Capture once. Carry everywhere. Recall in seconds.",
-            "body": "A hospital records a visit once. The patient decides when that history can move to the next hospital. Every approved record becomes part of a portable longitudinal chart.",
+            "body": "The patient records each visit once, entering the hospital or clinic as free text. Every entry becomes part of a portable longitudinal chart.",
             "points": [
               "Structured capture keeps reason, diagnosis, allergies, medicines and tests in one visit record.",
-              "Patient approval separates a request from the stored record: nothing enters the chart until the patient agrees.",
-              "The next hospital opens a cue-tailored summary instead of starting from a blank page."
+              "Only the patient enters or changes their own record; doctors are read-only viewers.",
+              "The next doctor who receives consent opens the full history instead of starting from a blank page."
             ],
             "cards": [
               {
                 "label": "01 · Record",
-                "title": "A complete visit",
-                "body": "The hospital enters the consultation and sees allergy and repeat-test checks while drafting.",
+                "title": "The patient enters a visit",
+                "body": "The patient adds the hospital, attending doctor, diagnosis, allergy and test checks while drafting.",
                 "tone": "primary"
               },
               {
-                "label": "02 · Approve",
-                "title": "The patient decides",
-                "body": "Access and visit requests wait in the patient inbox. Approving a visit makes it part of the record.",
+                "label": "02 · Consent",
+                "title": "The patient chooses doctors",
+                "body": "A doctor sees the record only while the patient has granted that doctor consent.",
                 "tone": "success"
               },
               {
-                "label": "03 · Recall",
-                "title": "The next clinician reads",
-                "body": "A 30-second briefing surfaces the history, current medicines and the safety signals that matter now.",
+                "label": "03 · Review",
+                "title": "The doctor reads",
+                "body": "A consented doctor opens the record and sees the history, current medicines and safety signals that matter now.",
                 "tone": "warning"
               }
             ],
@@ -315,23 +313,23 @@
             "kicker": "Consent-gated access",
             "bengaliLabel": "রোগীর সম্মতি",
             "title": "The patient decides who can see the record.",
-            "body": "Consent is a first-class part of the record, not a checkbox hidden in the background. A hospital sees a patient's history only after that patient approves access for that hospital.",
+            "body": "Consent is a first-class part of the record, not a checkbox hidden in the background. A doctor sees a patient's history only after that patient grants consent to that doctor.",
             "points": [
-              "Hospitals request access against a specific patient record.",
-              "Patients approve or reject requests from their own portal.",
-              "Revoking consent immediately re-locks the record for that hospital."
+              "Doctors are administrator-approved accounts, not hospital logins.",
+              "Patients grant or revoke each doctor's access from their own portal.",
+              "Revoking consent immediately re-locks the record for that doctor."
             ],
             "cards": [
               {
                 "label": "Patient-controlled",
                 "title": "Access is explicit",
-                "body": "Every hospital sees only what the patient has approved for that hospital.",
+                "body": "Every doctor sees only what the patient has approved for that doctor.",
                 "tone": "success"
               },
               {
                 "label": "Revocable",
                 "title": "Consent is not permanent",
-                "body": "A patient can withdraw a hospital's access at any time from the portal.",
+                "body": "A patient can withdraw a doctor's access at any time from the portal.",
                 "tone": "primary"
               },
               {
@@ -384,22 +382,22 @@
             "index": "04",
             "kicker": "Cross-hospital memory",
             "bengaliLabel": "স্মৃতি যা সঙ্গে চলে",
-            "title": "A briefing that already knows the history.",
-            "body": "Approved visits become a patient-owned memory layer beside the exact PostgreSQL record. The next hospital can recall what happened before, what changed and what still needs follow-up.",
+            "title": "A patient-owned memory that already knows the history.",
+            "body": "Visits entered by the patient become a patient-owned memory layer beside the exact PostgreSQL record. The patient can recall what happened before, what changed and what still needs follow-up.",
             "points": [
               "One isolated memory space per patient keeps records from bleeding across people.",
-              "Episodes, lessons and follow-ups turn a list of visits into a readable clinical story.",
+              "Episodes, lessons and follow-ups turn a list of visits into a readable health story.",
               "Natural-language questions answer from stored memories and show the sources behind each answer."
             ],
             "cards": [
               {
                 "label": "Geniffy",
                 "title": "One space per patient",
-                "body": "Approved visits are saved as sources in the patient's isolated memory space.",
+                "body": "Visits are saved as sources in the patient's isolated memory space.",
                 "tone": "primary"
               },
               {
-                "label": "Briefing",
+                "label": "Summary",
                 "title": "30-second recall",
                 "body": "The summary combines the record-built briefing with lasting facts, episodes and follow-ups.",
                 "tone": "success"
@@ -407,7 +405,7 @@
               {
                 "label": "Ask",
                 "title": "Questions across hospitals",
-                "body": "Clinicians can ask natural-language questions and see the memories behind each answer.",
+                "body": "Patients ask natural-language questions about their own record and see the memories behind each answer.",
                 "tone": "warning"
               }
             ],
@@ -466,21 +464,16 @@
       "badge": "Two account types",
       "titleBefore": "Sign in to ",
       "titleEmphasis": "MyCureSync",
-      "subtitle": "Patients sign in with Google and govern their own record. Hospitals sign in with the email and password they registered with.",
+      "subtitle": "Patients sign in with email and password (or Google) and own their record. Doctors sign in with the email and password they registered with.",
       "patientPanelTitle": "Patient sign-in",
-      "patientPanelDescription": "Use the Google account you want linked to your MyCureSync record. On first sign-in a patient record is created for you.",
+      "patientPanelDescription": "Use the email and password saved on your patient record, or continue with the Google account linked to it. Seeded demo patients use the password Patient@2026.",
       "googleButton": "Continue with Google",
       "signingIn": "Redirecting to Google…",
-      "hospitalPanelTitle": "Hospital sign-in",
-      "hospitalPanelDescription": "Email and password only. New hospitals register first; an administrator approves the account before patient records unlock.",
-      "emailLabel": "Contact email",
+      "emailLabel": "Email",
       "passwordLabel": "Password",
-      "hospitalButton": "Sign in as hospital",
-      "hospitalSigningIn": "Signing in…",
-      "hospitalError": "Invalid email or password.",
-      "registerLinkLabel": "New hospital?",
-      "registerLinkText": "Register an account",
-      "securityNote": "Session secrets and password hashes stay server-side. Patient consent is checked before any record or memory is read.",
+      "registerLinkLabel": "New doctor?",
+      "registerLinkText": "Register a doctor account",
+      "securityNote": "Session secrets and password hashes stay server-side. Patient consent is checked before any doctor can read a record.",
       "notProvisionedTitle": "Google account not linked",
       "notProvisionedBody": "Google sign-in needs an email address. Try again with a Google account that shares its email.",
       "oauthMissingTitle": "Google OAuth is not configured",
@@ -499,60 +492,74 @@
         "default": "Sign-in failed. Please try again."
       },
       "helpLabel": "Which account should I use?",
-      "helpText": "Patients use Google. Hospitals use the email and password created at registration."
+      "helpText": "Patients sign in with email and password or Google. Doctors use the email and password created at registration.",
+      "doctorPanelTitle": "Doctor sign-in",
+      "doctorPanelDescription": "Email and password only. New doctors register first; an administrator approves the account before any patient records are visible.",
+      "doctorButton": "Sign in as doctor",
+      "doctorSigningIn": "Signing in…",
+      "doctorError": "Invalid email or password.",
+      "patientButton": "Sign in as patient",
+      "patientSigningIn": "Signing in…",
+      "patientError": "Invalid email or password.",
+      "patientOrGoogle": "Or continue with Google"
     },
     "register": {
-      "badge": "Hospital registration",
-      "titleBefore": "Register your ",
-      "titleEmphasis": "hospital",
-      "subtitle": "Create a hospital account with email and password. A platform administrator approves every new hospital before it can open patient records.",
-      "panelTitle": "Hospital account details",
-      "panelDescription": "Doctors are directory names, not logins. After approval, add your doctors from Manage doctors and pick one when recording a visit.",
-      "nameLabel": "Hospital name",
-      "emailLabel": "Contact email",
+      "badge": "Doctor registration",
+      "titleBefore": "Register as a ",
+      "titleEmphasis": "doctor",
+      "subtitle": "Create a doctor account with email and password. A platform administrator approves every new doctor before any patient records are visible.",
+      "panelTitle": "Doctor account details",
+      "panelDescription": "After approval you can sign in and view patients who have granted you consent. Records are read-only.",
+      "nameLabel": "Full name",
+      "emailLabel": "Email",
+      "departmentLabel": "Department",
       "passwordLabel": "Password",
       "passwordHint": "Use at least 8 characters. Only a scrypt hash is stored.",
-      "submitLabel": "Create hospital account",
+      "submitLabel": "Create doctor account",
       "submittingLabel": "Creating account…",
       "successTitle": "Registration received",
-      "successBody": "Your hospital account is pending administrator approval. After approval, sign in with the same email and password.",
+      "successBody": "Your doctor account is pending administrator approval. After approval, sign in with the same email and password.",
       "successLinkLabel": "Go to sign in",
       "loginLinkLabel": "Already registered?",
       "loginLinkText": "Sign in",
-      "errorToast": "Could not register this hospital. Check the fields and try again."
+      "errorToast": "Could not register this doctor account. Check the fields and try again."
     },
     "pending": {
       "badge": "Approval pending",
-      "titleBefore": "Hospital account ",
+      "titleBefore": "Doctor account ",
       "titleEmphasis": "pending",
-      "subtitle": "Your hospital is registered, but an administrator has not approved it yet.",
+      "subtitle": "Your doctor account is registered, but an administrator has not approved it yet.",
       "panelTitle": "Waiting for administrator approval",
-      "panelDescription": "Your hospital registration was received. Patient records stay locked until an administrator approves this account; you do not need to register again.",
+      "panelDescription": "Your registration was received. Patient records stay locked until an administrator approves this account; you do not need to register again.",
       "helpLabel": "Registered with the wrong details?",
-      "helpText": "Sign out and register again with the correct hospital name and email."
+      "helpText": "Sign out and register again with the correct name, email and department."
     },
     "admin": {
       "badge": "Administrator",
       "titleBefore": "Admin ",
       "titleEmphasis": "dashboard",
-      "subtitle": "Manage hospitals, doctors, patients and consents. Clinical records (visits, medicines, allergies, tests) follow the same consent rules as the rest of the app.",
-      "tableTitle": "Pending hospitals",
-      "tableDescription": "Confirm the hospital name, then approve. Approval takes effect immediately; the hospital can then sign in and use the app.",
-      "emptyTitle": "No hospitals awaiting approval",
-      "emptyBody": "When a new hospital registers, it will appear here until approved.",
-      "headers": ["Hospital ID", "Name to approve", "Code", "Doctor", "Action"],
-      "nameLabel": "Hospital name",
+      "subtitle": "Manage doctors, patients and patient–doctor consent. Clinical records (visits, medicines, allergies, tests) follow the same consent rules as the rest of the app.",
+      "tableTitle": "Pending doctor registrations",
+      "tableDescription": "Review new doctor registrations, then approve or reject. Approved doctors can sign in and see only patients who grant them consent.",
+      "emptyTitle": "No doctors awaiting approval",
+      "emptyBody": "When a doctor registers, they will appear here until approved.",
+      "headers": [
+        "Doctor ID",
+        "Name",
+        "Email",
+        "Department",
+        "Action"
+      ],
       "approveButton": "Approve",
       "approvingButton": "Approving…",
-      "noDoctor": "No doctor linked yet",
-      "approvedToast": "Hospital approved: {name}",
-      "approveErrorToast": "Could not approve this hospital. Check the name and try again.",
+      "approvedToast": "Doctor approved: {name}",
+      "approveErrorToast": "Could not approve this doctor. Try again.",
       "rejectButton": "Reject",
       "rejectConfirmButton": "Confirm reject",
       "rejectingButton": "Rejecting…",
       "cancelButton": "Cancel",
-      "rejectedToast": "Hospital application rejected: {name}",
-      "rejectErrorToast": "Could not reject this hospital. Try again.",
+      "rejectedToast": "Doctor registration rejected: {name}",
+      "rejectErrorToast": "Could not reject this doctor. Try again.",
       "usage": {
         "title": "Geniffy usage",
         "description": "Account-level memory usage (admin only; never shown to patients).",
@@ -563,7 +570,6 @@
         "resets": "Resets"
       },
       "tabs": {
-        "hospitals": "Hospitals",
         "doctors": "Doctors",
         "patients": "Patients",
         "consents": "Consents",
@@ -572,35 +578,28 @@
         "allergies": "Allergies",
         "tests": "Tests"
       },
-      "hospitals": {
-        "allTitle": "All hospitals",
-        "allDescription": "Hospitals register themselves with an email and password. Edit a hospital's name or code, or revoke and restore approval. Revoking locks out its account immediately.",
-        "headers": ["Hospital ID", "Name", "Code", "Status", "Actions"],
-        "approvedLabel": "Approved",
-        "pendingLabel": "Pending approval",
-        "nameLabel": "Name",
-        "codeLabel": "Code",
-        "saveButton": "Save",
-        "savingButton": "Saving…",
-        "revokeButton": "Revoke approval",
-        "restoreButton": "Restore approval",
-        "confirmRevokeButton": "Confirm revoke",
-        "cancelButton": "Cancel",
-        "savedToast": "Hospital updated: {name}",
-        "errorToast": "Could not save this hospital. Check the fields and try again."
-      },
       "doctors": {
         "title": "Doctors",
-        "description": "Doctor directory and hospital assignments. A doctor with recorded visits cannot be deleted.",
-        "headers": ["Doctor ID", "Name", "Email", "Hospital", "Department", "Role", "Actions"],
+        "description": "Doctor accounts and approvals. A doctor with recorded visits cannot be deleted.",
+        "headers": [
+          "Doctor ID",
+          "Name",
+          "Email",
+          "Department",
+          "Role",
+          "Status",
+          "Actions"
+        ],
         "createTitle": "Create doctor",
         "nameLabel": "Name",
         "emailLabel": "Email",
-        "hospitalLabel": "Hospital",
         "departmentLabel": "Department",
         "roleLabel": "Role",
         "roleDoctor": "Doctor",
         "roleAdmin": "Admin",
+        "passwordLabel": "Password",
+        "passwordHint": "Use at least 8 characters. Only a scrypt hash is stored.",
+        "passwordOptionalHint": "Leave blank to keep the current password.",
         "createButton": "Create doctor",
         "creatingButton": "Creating…",
         "saveButton": "Save",
@@ -608,6 +607,11 @@
         "deleteButton": "Delete",
         "deleteConfirmButton": "Confirm delete",
         "cancelButton": "Cancel",
+        "approvedLabel": "Approved",
+        "pendingLabel": "Pending approval",
+        "revokeButton": "Revoke approval",
+        "restoreButton": "Restore approval",
+        "confirmRevokeButton": "Confirm revoke",
         "createdToast": "Doctor created: {name}",
         "savedToast": "Doctor updated: {name}",
         "deletedToast": "Doctor deleted: {name}",
@@ -616,7 +620,15 @@
       "patients": {
         "title": "Patients",
         "description": "Patient directory records. Clinical history stays consent-gated; deleting a patient permanently removes all of their history.",
-        "headers": ["Patient ID", "Name", "Age", "Sex", "Summary", "Created", "Actions"],
+        "headers": [
+          "Patient ID",
+          "Name",
+          "Age",
+          "Sex",
+          "Summary",
+          "Created",
+          "Actions"
+        ],
         "createTitle": "Create patient",
         "nameLabel": "Name",
         "ageLabel": "Age",
@@ -638,19 +650,20 @@
       },
       "consents": {
         "title": "Consents",
-        "description": "Grant or revoke a hospital's consent for a patient. Clinical tabs unlock only for patients consented to your hospital.",
+        "description": "Grant or revoke a doctor's consent for a patient. Clinical tabs unlock only for patients consented to the doctor this admin session maps to.",
         "patientLabel": "Patient",
+        "doctorLabel": "Doctor",
         "grantedLabel": "Granted",
         "revokedLabel": "Revoked",
-        "grantedToast": "Consent granted: {patient} → {hospital}",
-        "revokedToast": "Consent revoked: {patient} → {hospital}",
+        "grantedToast": "Consent granted: {patient} → {doctor}",
+        "revokedToast": "Consent revoked: {patient} → {doctor}",
         "errorToast": "Could not update consent. Try again."
       },
       "clinical": {
         "patientLabel": "Patient",
         "noConsentedTitle": "No consented patients",
-        "noConsentedBody": "Grant consent for a patient in the Consents tab to manage their clinical records here.",
-        "consentNote": "Clinical records are shown only where your hospital has patient consent.",
+        "noConsentedBody": "Grant consent for a patient in the Consents tab to open their clinical records here.",
+        "consentNote": "Clinical records are shown only where the patient has granted consent to the doctor this admin session maps to.",
         "deleteButton": "Delete",
         "deleteConfirmButton": "Confirm delete",
         "cancelButton": "Cancel",
@@ -661,14 +674,24 @@
         "errorToast": "Could not save changes. Try again.",
         "visits": {
           "title": "Visits",
-          "headers": ["Date", "Reason", "Diagnosis", "Doctor", "Actions"],
+          "headers": [
+            "Date",
+            "Hospital",
+            "Reason",
+            "Diagnosis",
+            "Doctor",
+            "Actions"
+          ],
           "emptyTitle": "No visits recorded",
           "emptyBody": "Visits for this patient will appear here.",
           "deleteConfirm": "Delete this visit? Its medicines and tests will also be removed."
         },
         "medicines": {
           "title": "Medicines",
-          "headers": ["Medicine · dose · status · prescribed", "Actions"],
+          "headers": [
+            "Medicine · dose · status · prescribed",
+            "Actions"
+          ],
           "activeLabel": "Active",
           "stoppedLabel": "Stopped",
           "emptyTitle": "No medicines recorded",
@@ -683,7 +706,12 @@
           "recordedAtLabel": "Recorded on",
           "addButton": "Add allergy",
           "addingButton": "Adding…",
-          "headers": ["Allergy", "Severity", "Recorded", "Actions"],
+          "headers": [
+            "Allergy",
+            "Severity",
+            "Recorded",
+            "Actions"
+          ],
           "emptyTitle": "No allergies recorded",
           "emptyBody": "Allergies for this patient will appear here.",
           "deleteConfirm": "Delete this allergy record?"
@@ -700,7 +728,10 @@
           "completedLabel": "Completed",
           "addButton": "Add test",
           "addingButton": "Adding…",
-          "headers": ["Test · date · result · status", "Actions"],
+          "headers": [
+            "Test · date · result · status",
+            "Actions"
+          ],
           "emptyTitle": "No tests recorded",
           "emptyBody": "Tests for this patient will appear here.",
           "deleteConfirm": "Delete this test record?",
@@ -708,45 +739,32 @@
         }
       }
     },
-    "hospitalDoctors": {
-      "badge": "Hospital directory",
-      "titleBefore": "Manage ",
-      "titleEmphasis": "doctors",
-      "subtitle": "Doctors are names on patient records. Add, edit or remove the doctors who work at your hospital; they are picked when a visit is recorded."
-    },
     "patients": {
-      "badge": "Directory & Consent Gate",
-      "titleBefore": "Patients & ",
-      "titleEmphasis": "Hospital Consent",
-      "subtitle": "The patient index exposes demographics and consent flags only. Longitudinal clinical records stay locked until explicitly authorized.",
-      "activeHospitalLabel": "Active hospital",
-      "newVisitLabel": "+ Record New Visit",
-      "tableTitle": "Registered patients",
-      "tableDescription": "Consent is patient-granted. Send an access request; the patient approves or rejects it in their own portal.",
+      "badge": "Doctor workspace",
+      "titleBefore": "My ",
+      "titleEmphasis": "patients",
+      "subtitle": "Only patients who currently grant you consent are shown here. Their records are read-only.",
+      "activeDoctorLabel": "Signed in as",
+      "tableTitle": "Patients under your care",
+      "tableDescription": "Patients appear here once they grant you consent from their own portal, and disappear immediately if they revoke it.",
       "filterPlaceholder": "Filter by name or ID…",
       "headers": [
         "Patient ID",
         "Full name",
         "Age",
         "Memory space",
-        "Hospital consent",
-        "Actions"
+        "Action"
       ],
-      "emptyTitle": "No patients found",
-      "emptyBody": "Try a different search term.",
+      "emptyTitle": "No patients yet",
+      "emptyBody": "Patients appear here once they grant you access from their portal.",
       "consentLabels": {
-        "granted": "Granted",
-        "revoked": "No consent",
-        "requestAccess": "Request access",
-        "requestSent": "Access pending",
-        "requestAria": "Request access to {patient}'s record"
+        "granted": "Granted"
       },
       "actions": {
-        "history": "History",
-        "summary": "30s Summary"
+        "history": "Open record"
       },
       "conditionFallback": "No condition summary recorded",
-      "consentRequiredNote": "Clinical history is hidden until the patient approves access for your hospital."
+      "consentRequiredNote": "Records are read-only for doctors. Only the patient can add or change their health record."
     },
     "patientDetail": {
       "backLabel": "Back to Patients",
@@ -755,73 +773,48 @@
       "spacePrefix": "Space: ",
       "titleTemplate": "{name}",
       "titleEmphasisTemplate": "{age} yrs ({sex})",
-      "subtitle": "Longitudinal cross-hospital records, active medication correction, and right-to-erasure controls.",
-      "newVisitLabel": "+ Record New Visit",
-      "summaryLabel": "30s Summary",
-      "visitsTitle": "Recorded hospital visits",
+      "subtitle": "Longitudinal records entered by the patient. Read-only while the patient holds consent.",
+      "visitsTitle": "Recorded visits",
       "visitsCountTemplate": "{count} visits",
       "noVisits": "No visits recorded.",
       "visitReasonLabel": "Reason",
       "visitDiagnosisLabel": "Diagnosis",
-      "medicationsTitle": "Medications & memory correction",
-      "medicationsDescription": "Stopping a medicine or updating a dose updates the clinical record and corrects the stored memory fact.",
+      "visitHospitalLabel": "Hospital",
+      "visitDoctorLabel": "Doctor",
+      "medicationsTitle": "Medications",
+      "medicationsDescription": "Current and stopped medicines recorded by the patient.",
       "medHeaders": [
         "Medicine",
         "Dose",
-        "Prescribed at",
-        "Status",
-        "Action"
+        "Prescribed",
+        "Status"
       ],
       "noMedications": "No medications stored.",
-      "doseAria": "Dose for {name}",
-      "stopLabel": "Stop medicine",
-      "reactivateLabel": "Reactivate",
       "allergiesTitle": "Recorded allergies",
       "noAllergies": "No allergies stored.",
       "allergyRecordedTemplate": "Recorded {date} at {hospital}. Blocks {group}.",
       "allergySeverityTemplate": "{name} ({severity})",
-      "testsTitle": "Recent diagnostic tests",
+      "testsTitle": "Diagnostic tests",
       "noTests": "No diagnostic tests stored.",
       "testResultTemplate": "{date} · {hospital} · Result: {result}",
-      "dangerTitle": "Right to erasure (\"Forget me\")",
-      "dangerDescription": "Deletes all visit records and erases the patient memory space.",
-      "dangerButton": "Forget me : erase all patient history",
-      "dangerConfirmTitle": "Erase all patient history?",
-      "dangerConfirmBody": "This cannot be undone. All visits, medicines, allergies and tests for {name} will be deleted.",
-      "dangerConfirmYes": "Erase history",
-      "dangerConfirmNo": "Keep history",
-      "consentGateTitle": "Access request needed",
-      "consentGateBody": "{hospital} does not have the patient's consent yet. Send an access request; nothing is readable until the patient approves it.",
-      "consentGateAction": "Send access request",
-      "consentGateSent": "Access request already pending patient approval.",
-      "creatorOnlyNote": "Only the hospital that created a visit can edit or delete it and its medicines.",
-      "visitHospitalLabel": "Hospital",
-      "visitDoctorLabel": "Doctor"
-    },
-    "newVisitHub": {
-      "badge": "Structured Visit Capture",
-      "titleBefore": "Record New Visit",
-      "titleEmphasis": " : choose patient",
-      "subtitle": "Pick a patient with consent for your hospital, then complete the visit form. The patient approves the visit before it is saved.",
-      "patientLabel": "Patient",
-      "emptyTitle": "No consented patients yet",
-      "emptyBody": "Request access to a patient from the directory. Once the patient approves it, that patient appears here."
+      "hospitalUnknown": "Unknown hospital",
+      "readOnlyNote": "Records are read-only for doctors. Only the patient can add or change their health record.",
+      "noConsentTitle": "Consent not granted",
+      "noConsentBody": "This patient has not granted you access. Ask the patient to grant consent from their portal; the record unlocks immediately once they do."
     },
     "newVisit": {
-      "backToProfileLabel": "Back to patient profile",
-      "badge": "Structured Visit Capture",
-      "titlePrefix": "Record New Visit : ",
-      "titleEmphasisTemplate": "{name} ({age})",
-      "subtitleBefore": "Hospital is bound automatically from your signed-in hospital account (",
-      "subtitleAfter": ").",
-      "formTitle": "OPD consultation form",
+      "badge": "Self-entry",
+      "formTitle": "Add a visit",
       "doctorLabel": "Attending doctor",
-      "doctorPlaceholder": "Choose a doctor from your directory",
-      "noDoctorsTitle": "Add a doctor first",
-      "noDoctorsBody": "Visits name an attending doctor from your hospital's directory. Add at least one doctor, then come back.",
-      "noDoctorsLinkLabel": "Manage doctors",
-      "pendingNote": "Submitting stores a pending request. The visit (with its medicine, allergies and test) is only created after the patient approves it.",
+      "doctorPlaceholder": "Choose an approved doctor",
+      "noDoctorsTitle": "No approved doctors yet",
+      "noDoctorsBody": "Doctors approved by the administrator appear here. A visit needs an attending doctor, so try again once a doctor is approved.",
       "fields": {
+        "hospitalName": {
+          "label": "Hospital / clinic",
+          "required": true,
+          "placeholder": "e.g., SSKM Hospital"
+        },
         "date": {
           "label": "Visit date",
           "required": true,
@@ -868,17 +861,18 @@
         }
       },
       "checkLabel": "Run pre-save safety check",
-      "saveLabel": "Send visit for patient approval",
-      "factPreviewTitle": "Structured memory fact preview",
-      "factPreviewDescription": "One dated hospital fact per line ingested into the patient's memory space.",
+      "saveLabel": "Save visit",
+      "factPreviewTitle": "Memory fact preview",
+      "factPreviewDescription": "One dated fact per line that will be added to your memory space.",
       "factEmpty": "Fill the form to preview memory facts.",
-      "memoryNote": "Submitting sends a request to the patient. Nothing is written to the record until the patient approves it.",
+      "memoryNote": "Saving writes the visit to your record and updates your memory. Nothing is visible to a doctor until you grant that doctor consent.",
       "presetsTitle": "Demo presets",
       "presets": [
         {
           "id": "visit-1",
-          "label": "Fill demo visit 1 (Hospital A)",
+          "label": "Fill demo visit 1 (Demo Hospital A)",
           "values": {
+            "hospitalName": "Demo Hospital A",
             "date": "2026-12-01",
             "reason": "fever and cough",
             "diagnosis": "respiratory infection",
@@ -891,8 +885,9 @@
         },
         {
           "id": "visit-2",
-          "label": "Fill demo visit 2 (Hospital B)",
+          "label": "Fill demo visit 2 (Demo Hospital B)",
           "values": {
+            "hospitalName": "Demo Hospital B",
             "date": "2026-12-14",
             "reason": "cough follow-up",
             "diagnosis": "persistent cough",
@@ -909,6 +904,7 @@
       "photoButton": "Simulate prescription photo OCR",
       "photoToast": "Extracted fields from prescription image (image discarded).",
       "validation": {
+        "hospitalName": "Hospital name is required.",
         "date": "Enter a valid date.",
         "reason": "Reason is required.",
         "diagnosis": "Diagnosis is required.",
@@ -916,36 +912,18 @@
         "medicineDose": "Add a dose when a medicine name is present."
       },
       "alertsTitle": "Live safety checks",
-      "noAlerts": "No allergy clashes or duplicate tests found.",
-      "consentGateTitle": "Access request needed",
-      "consentGateBody": "{hospital} does not have the patient's consent yet. Send an access request first; nothing can be submitted until the patient approves it.",
-      "consentGateAction": "Send access request",
-      "consentGateSent": "Access request already pending patient approval."
-    },
-    "summaryHub": {
-      "badge": "30-Second Doctor Briefing",
-      "titleBefore": "30-Second Summary",
-      "titleEmphasis": " : choose patient",
-      "subtitle": "Pick a consented patient to open their 30-second summary. Summaries need patient consent for your hospital.",
-      "headers": ["Patient ID", "Name", "Consent", "Action"],
-      "consentedLabel": "Consented",
-      "notConsentedLabel": "No consent",
-      "openLabel": "Open summary",
-      "emptyTitle": "No patients found",
-      "emptyBody": "Add a patient from the directory first."
+      "noAlerts": "No allergy clashes or duplicate tests found."
     },
     "summary": {
-      "badge": "30-Second Doctor Briefing",
-      "titlePrefix": "30-Second Summary : ",
-      "titleEmphasisTemplate": "{name} ({age})",
-      "subtitleBefore": "Deterministic safety alerts paired with a cue-tailored clinical briefing for ",
-      "subtitleAfter": ".",
+      "badge": "My 30-second summary",
+      "titleBefore": "My ",
+      "titleEmphasis": "30-second summary",
+      "subtitle": "A cue-tailored briefing built from your own records, with deterministic safety checks.",
       "cueLabel": "Reason for visit cue",
       "cuePlaceholder": "Reason for visit cue…",
-      "generateLabel": "Generate briefing",
-      "briefingTitle": "From memory: cue-tailored briefing",
+      "generateLabel": "Generate summary",
+      "briefingTitle": "Cue-tailored briefing",
       "briefingDescription": "Surfaces prior episodes, active medicines, allergies and recent lab results across hospitals.",
-      "briefingSourceLabel": "Demo memory",
       "readTimeTemplate": "Read time: ~{seconds} sec",
       "briefingCueTemplate": "// Briefing tailored to cue: \"{cue}\"",
       "briefingEmpty": "No memory facts are available yet.",
@@ -967,25 +945,25 @@
       "memoryOverdueLabel": "Overdue",
       "citationsTitle": "Based on",
       "askTitle": "\"What do you remember?\"",
-      "askDescription": "Ask natural-language clinical questions against this patient's cross-hospital memory.",
-      "askPlaceholder": "What allergies and recent blood tests does this patient have?",
+      "askDescription": "Ask natural-language questions about your own health record.",
+      "askPlaceholder": "What allergies and recent blood tests do I have?",
       "askButton": "Ask",
       "askWorkingButton": "Asking…",
       "micStartLabel": "Dictate question",
       "micStopLabel": "Stop dictation",
-      "askWorking": "Searching this patient's memory…",
+      "askWorking": "Searching your memory…",
       "askStages": [
         "Reading memory",
         "Checking sources",
         "Writing answer"
       ],
       "askErrorSource": "Memory query failed",
-      "askEmpty": "Ask a question to recall the patient's history.",
-      "memoryLearning": "Still learning the latest visit.",
+      "askEmpty": "Ask a question to recall your history.",
+      "memoryLearning": "Still learning your latest visit.",
       "memoryClash": "Memory has conflicting entries on this point. Check the cited visits.",
       "memoryWhy": {
         "never_told": "Nothing recorded yet covers that.",
-        "forgotten": "That was removed at the patient's request.",
+        "forgotten": "That was removed at your request.",
         "out_of_date": "What was recorded no longer holds.",
         "held": "Memory is holding that back."
       },
@@ -1005,23 +983,16 @@
       "intentionDropLabel": "Drop",
       "intentionDropToast": "Follow-up dropped.",
       "quickQuestions": [
-        "What allergies and recent blood tests does this patient have?",
-        "What treatment was given at the last visit?",
+        "What allergies and recent blood tests do I have?",
+        "What treatment was given at my last visit?",
         "Was a CBC done recently?",
-        "রোগীর শেষ ভিজিটে কী চিকিৎসা দেওয়া হয়েছিল?"
+        "শেষ ভিজিটে আমার কী চিকিৎসা দেওয়া হয়েছিল?"
       ],
       "noAlerts": "No safety alerts for the latest visit.",
       "alertsTitle": "Safety alerts",
-      "disclaimer": "Alerts support the doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.",
-      "profileLinkLabel": "Open patient profile",
-      "backToProfileLabel": "Back to patient profile",
-      "patientProfileLinkLabel": "Back to my profile",
+      "disclaimer": "Alerts support your doctor's decision and do not replace it. The absence of an alert does not mean a prescription is safe.",
       "spaceLabel": "Isolated space",
-      "consentGateTitle": "Access request needed",
-      "consentGateBody": "{hospital} does not have the patient's consent yet. Send an access request; the summary unlocks after the patient approves it.",
-      "consentGateAction": "Send access request",
-      "consentGateSent": "Access request already pending patient approval.",
-      "latestVisitLabel": "Alerts evaluated against the latest visit"
+      "latestVisitLabel": "Alerts evaluated against your latest visit"
     },
     "patientPortal": {
       "profile": {
@@ -1041,58 +1012,135 @@
         "saveButton": "Save profile",
         "savingButton": "Saving…",
         "savedToast": "Profile saved.",
-        "recordsNote": "Your clinical history is visible to hospitals only while you have approved that hospital.",
+        "recordsNote": "Your clinical history is visible to doctors only while you have granted that doctor consent.",
         "memoryExportTitle": "My memory",
         "memoryExportDescription": "Download a JSON copy of everything memory holds about you. Only you can download your own memory.",
         "downloadButton": "Download my memory",
         "downloadingButton": "Preparing download…",
         "downloadedToast": "Memory download started.",
         "summaryLinkLabel": "Open my summary",
-        "requestsLinkLabel": "Open my requests",
-        "hospitalsLinkLabel": "Manage my hospitals",
+        "doctorsLinkLabel": "Manage my doctors",
         "followUpsTitle": "Follow-ups and due dates",
         "followUpsDescription": "Open follow-ups from your memory. Overdue items are marked; read-only on this page.",
         "followUpsEmpty": "No open follow-ups right now.",
         "followUpsUnavailable": "Follow-ups are unavailable right now. Your clinical history is unaffected."
       },
-      "requests": {
-        "badge": "Patient inbox",
-        "titleBefore": "Approval ",
-        "titleEmphasis": "requests",
-        "subtitle": "A hospital can only read your records, or add a visit, after you approve the request here.",
-        "emptyTitle": "No requests waiting",
-        "emptyBody": "Hospitals you have not approved will appear here when they ask for access.",
-        "accessTitle": "Access request",
-        "accessBody": "wants to read your clinical history. Approving grants consent until you revoke it.",
-        "recordTitle": "Visit approval",
-        "recordBody": "wants to add a visit to your record. Nothing is saved unless you approve it here.",
-        "recordDetailsTemplate": "{date} · {reason} · {diagnosis}",
-        "approveButton": "Approve",
-        "rejectButton": "Reject",
-        "workingButton": "Working…",
-        "approvedAccessToast": "Access approved for {hospital}.",
-        "approvedRecordToast": "Visit approved and added to your record.",
-        "rejectedToast": "Request rejected. Nothing was shared.",
-        "errorToast": "Could not update this request. Try again."
-      },
-      "hospitals": {
-        "badge": "Consent control",
-        "titleBefore": "My ",
-        "titleEmphasis": "hospitals",
-        "subtitle": "Hospitals you have approved. Revoking consent takes effect immediately; records already approved stay in your history.",
-        "emptyTitle": "No hospital has consent",
-        "emptyBody": "Approve an access request to let a hospital read your record.",
-        "headers": ["Hospital", "Code", "Action"],
-        "revokeButton": "Revoke consent",
-        "revokingButton": "Revoking…",
-        "revokedToast": "Consent revoked for {hospital}.",
-        "errorToast": "Could not revoke consent. Try again."
-      },
       "summary": {
         "badge": "My 30-second summary",
         "titleBefore": "My ",
-        "titleEmphasis": "summary",
-        "subtitle": "The same code-built briefing hospitals see, generated from your own approved records."
+        "titleEmphasis": "30-second summary",
+        "subtitle": "A cue-tailored briefing built from your own records, with deterministic safety checks."
+      },
+      "doctors": {
+        "badge": "Consent control",
+        "titleBefore": "My ",
+        "titleEmphasis": "doctors",
+        "subtitle": "Choose which approved doctors can read your record. Grants and revocations take effect immediately.",
+        "emptyTitle": "No approved doctors yet",
+        "emptyBody": "Doctors approved by the administrator will appear here so you can grant access.",
+        "headers": [
+          "Doctor",
+          "Department",
+          "Consent"
+        ],
+        "grantedLabel": "Granted",
+        "revokedLabel": "Not granted",
+        "grantedToast": "Access granted to {doctor}.",
+        "revokedToast": "Access revoked for {doctor}.",
+        "errorToast": "Could not update consent. Try again."
+      },
+      "clinical": {
+        "badge": "My health record",
+        "savedToast": "Saved.",
+        "deletedToast": "Deleted.",
+        "visits": {
+          "title": "Visits",
+          "description": "Visits you have recorded. Edit or delete any visit.",
+          "noVisits": "No visits recorded yet. Add your first visit above.",
+          "hospitalLabel": "Hospital / clinic",
+          "doctorLabel": "Doctor",
+          "dateLabel": "Visit date",
+          "reasonLabel": "Reason for visit",
+          "diagnosisLabel": "Diagnosis",
+          "editLabel": "Edit",
+          "saveLabel": "Save",
+          "savingLabel": "Saving…",
+          "cancelLabel": "Cancel",
+          "deleteLabel": "Delete",
+          "deleteConfirmLabel": "Confirm delete",
+          "deleteConfirm": "Delete this visit? Its medicines and tests will also be removed."
+        },
+        "medicines": {
+          "headers": [
+            "Medicine",
+            "Dose",
+            "Prescribed",
+            "Status",
+            "Actions"
+          ],
+          "noMedications": "No medications recorded.",
+          "doseAria": "Dose for {name}",
+          "stopLabel": "Stop medicine",
+          "reactivateLabel": "Reactivate",
+          "deleteLabel": "Delete",
+          "deleteConfirmLabel": "Confirm delete",
+          "cancelLabel": "Cancel",
+          "deleteConfirm": "Delete this medicine record?"
+        },
+        "allergies": {
+          "title": "Allergies",
+          "description": "Allergies recorded on your record.",
+          "nameLabel": "Allergy",
+          "severityLabel": "Severity",
+          "recordedAtLabel": "Recorded on",
+          "addButton": "Add allergy",
+          "addingButton": "Adding…",
+          "headers": [
+            "Allergy",
+            "Severity",
+            "Recorded",
+            "Actions"
+          ],
+          "emptyTitle": "No allergies recorded",
+          "emptyBody": "Add allergies so safety checks can flag clashes.",
+          "deleteLabel": "Delete",
+          "deleteConfirmLabel": "Confirm delete",
+          "cancelLabel": "Cancel",
+          "deleteConfirm": "Delete this allergy record?"
+        },
+        "tests": {
+          "title": "Tests",
+          "description": "Tests and results recorded on your record.",
+          "visitLabel": "Visit",
+          "nameLabel": "Test",
+          "dateLabel": "Date",
+          "resultLabel": "Result",
+          "statusLabel": "Status",
+          "orderedLabel": "Ordered",
+          "completedLabel": "Completed",
+          "addButton": "Add test",
+          "addingButton": "Adding…",
+          "headers": [
+            "Test · date · result · status",
+            "Actions"
+          ],
+          "emptyTitle": "No tests recorded",
+          "emptyBody": "Add a test linked to one of your visits.",
+          "saveLabel": "Save",
+          "savingLabel": "Saving…",
+          "deleteLabel": "Delete",
+          "deleteConfirmLabel": "Confirm delete",
+          "cancelLabel": "Cancel",
+          "deleteConfirm": "Delete this test record?",
+          "noVisits": "Add a visit first so tests can be linked to it."
+        },
+        "eraseTitle": "Erase my history",
+        "eraseDescription": "Deletes all your visits, medicines, allergies and tests and clears your memory space.",
+        "eraseButton": "Erase all my history",
+        "eraseConfirmTitle": "Erase all history?",
+        "eraseConfirmBody": "This cannot be undone. All visits, medicines, allergies and tests will be deleted.",
+        "eraseConfirmYes": "Erase history",
+        "eraseConfirmNo": "Keep history"
       }
     }
   },
@@ -1119,8 +1167,8 @@
       "minimumReadSeconds": 10
     },
     "ask": {
-      "noRecords": "No clinical records are available for this patient yet.",
-      "fallback": "This patient has {visitCount} recorded visit(s). Allergies: {allergies}. Active medications: {medications}. Recent tests: {tests}.",
+      "noRecords": "You have no clinical records yet.",
+      "fallback": "You have {visitCount} recorded visit(s). Allergies: {allergies}. Active medications: {medications}. Recent tests: {tests}.",
       "intents": [
         {
           "id": "allergy",
@@ -1131,7 +1179,7 @@
             "sulfa"
           ],
           "template": "Recorded allergies: {allergies}. Avoid medicines in the same drug group.",
-          "empty": "No allergies are recorded for this patient."
+          "empty": "No allergies are recorded for you."
         },
         {
           "id": "treatment",
@@ -1145,7 +1193,7 @@
             "hospital b"
           ],
           "template": "Active medications: {medications}. Last recorded visit: {lastVisit}.",
-          "empty": "No medications are recorded for this patient."
+          "empty": "No medications are recorded for you."
         },
         {
           "id": "test",
@@ -1158,7 +1206,7 @@
             "hba1c"
           ],
           "template": "Recent diagnostics: {tests}.",
-          "empty": "No diagnostic tests are recorded for this patient."
+          "empty": "No diagnostic tests are recorded for you."
         },
         {
           "id": "visit",
@@ -1169,7 +1217,7 @@
             "diagnos"
           ],
           "template": "Recorded visits: {visits}.",
-          "empty": "No visits are recorded for this patient."
+          "empty": "No visits are recorded for you."
         }
       ],
       "joinSeparator": "; ",

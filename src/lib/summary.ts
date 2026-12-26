@@ -7,6 +7,7 @@ import type {
   SummaryResult
 } from "@/lib/config/types";
 import { computeAlerts } from "@/lib/alerts";
+import { hospitalForDate, hospitalForTest, hospitalLabel } from "@/lib/hospital";
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -24,8 +25,7 @@ function activeMedicines(records: PatientRecordSet): Medicine[] {
 
 export function buildSummary(
   records: PatientRecordSet,
-  reason: string,
-  hospitalNames: Record<string, string>
+  reason: string
 ): SummaryResult {
   const config = getConfig();
   const memory = config.memory.briefing;
@@ -36,14 +36,14 @@ export function buildSummary(
     fill(memory.allergyTemplate, {
       name: allergy.name,
       date: allergy.recordedAt,
-      hospital: hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
+      hospital: hospitalLabel(hospitalForDate(records.visits, allergy.recordedAt))
     })
   );
 
   const episodeLines = records.visits.slice(0, episodeLimit).map((visit) =>
     fill(memory.episodeTemplate, {
       date: visit.date,
-      hospital: hospitalNames[visit.hospitalId] ?? visit.hospitalId,
+      hospital: hospitalLabel(visit.hospitalName),
       reason: visit.reason,
       diagnosis: visit.diagnosis
     })
@@ -61,7 +61,7 @@ export function buildSummary(
     fill(memory.diagnosticTemplate, {
       name: test.name,
       date: test.date,
-      hospital: hospitalNames[test.hospitalId] ?? test.hospitalId,
+      hospital: hospitalLabel(hospitalForTest(records.visits, test)),
       result: test.result
     })
   );
@@ -90,11 +90,17 @@ export function buildSummary(
         date: latestVisit.date,
         medicineNames: latestMedicines.map((medicine) => medicine.name),
         testNames: latestTests.map((test) => test.name),
-        allergies: records.allergies.filter(
-          (allergy) => allergy.recordedAt <= latestVisit.date
-        ),
-        priorTests
-      }, hospitalNames)
+        allergies: records.allergies
+          .filter((allergy) => allergy.recordedAt <= latestVisit.date)
+          .map((allergy) => ({
+            ...allergy,
+            hospitalName: hospitalForDate(records.visits, allergy.recordedAt)
+          })),
+        priorTests: priorTests.map((test) => ({
+          ...test,
+          hospitalName: hospitalForTest(records.visits, test)
+        }))
+      })
     : [];
 
   const words = briefing.reduce((count, line) => count + line.text.split(/\s+/).length, 0);

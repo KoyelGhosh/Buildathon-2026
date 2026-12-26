@@ -1,4 +1,0 @@
-id,name,code,approved,email,password,password_hash
-HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee,Northaven Multispeciality Hospital,HOSP-6064D289,true,reception@northaven.example.com,Northaven@2026,scrypt$16384$8$1$qwsvOYGlNC6GzfBDFIt6JQ$eyM81mHsF0e62opAN-HFcbkA098YmmStlXVP4Y4vIrjOdGjBxDGSj6nVEcq5ERU6iOH0X-lhhyIe1d1WO7aVUw
-HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793,Bidhannagar Nursing Home,HOSP-1A8FE1AC,true,frontdesk@bidhannagar.example.com,Bidhannagar@2026,scrypt$16384$8$1$iIbbKHgVWuZHxOAoriv_nQ$eIJe06gATHKJRVpc2rzKubX-YPJKwsbR4lDFU3kJzfkAxWirspeej1a-ybW5YV3QGNzyrYkpZ4pukGTa2L7K_g
-HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e,Dakshin Kolkata Medical Centre,HOSP-AEE44AE3,true,helpdesk@dakshin.example.com,Dakshin@2026,scrypt$16384$8$1$qRqH5dhU6Kj-VsGJhcnH8w$UiqUfoyaubNCmvlsof6nSckm7M-qfZgnGA3kx2WCL8q78879Oe1bEaHu1FHdNSwEyEQ6BNBoqI1fM8kX5s5ufw

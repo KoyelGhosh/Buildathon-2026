@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
-import { getSessionHospital } from "@/lib/session";
+import { getSessionDoctor } from "@/lib/session";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { Badge, Card, PageHeader } from "@/components/ui/primitives";
 
-// Landing page for a signed-in hospital account that an administrator has not
+// Landing page for a signed-in doctor account that an administrator has not
 // approved yet. Inside the (site) group so it keeps the SiteNav chrome; gated
-// hospital pages redirect here via requireHospital().
+// doctor pages redirect here via requireDoctor().
 export default async function PendingPage() {
-  const hospital = await getSessionHospital();
-  if (!hospital) redirect("/login");
-  if (hospital.hospital.approved) redirect("/patients");
+  const doctor = await getSessionDoctor();
+  if (!doctor) redirect("/login");
+  if (doctor.approved) redirect("/patients");
 
   const config = getConfig();
   const copy = config.pages.pending;
@@ -31,7 +31,9 @@ export default async function PendingPage() {
             <p className="card-desc">{copy.panelDescription}</p>
           </div>
           <div className="card-body">
-            <Badge variant="warning">{hospital.hospital.name}</Badge>
+            <Badge variant="warning">
+              {doctor.name} · {doctor.department}
+            </Badge>
             <p className="card-desc">
               <strong>{copy.helpLabel}</strong> {copy.helpText}
             </p>

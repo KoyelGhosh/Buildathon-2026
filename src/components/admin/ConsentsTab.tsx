@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import type { AppConfig, Hospital, Patient } from "@/lib/config/types";
+import type { AppConfig, Doctor, Patient } from "@/lib/config/types";
 import { api } from "@/lib/api-client";
 import { notifyError, type ErrorCopy } from "@/lib/client/notify";
 import { Badge, Card, EmptyState, Switch } from "@/components/ui/primitives";
 
-type ConsentRow = { patientId: string; hospitalId: string; granted: boolean };
+type ConsentRow = { patientId: string; doctorId: string; granted: boolean };
 
 function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, key) =>
@@ -18,13 +18,13 @@ function fill(template: string, values: Record<string, string>): string {
 
 export function ConsentsTab({
   patients,
-  hospitals,
+  doctors,
   consents,
   copy,
   errors
 }: {
   patients: Patient[];
-  hospitals: Hospital[];
+  doctors: Doctor[];
   consents: ConsentRow[];
   copy: AppConfig["pages"]["admin"]["consents"];
   errors: ErrorCopy;
@@ -33,39 +33,42 @@ export function ConsentsTab({
   const [patientId, setPatientId] = useState(patients[0]?.id ?? "");
   const [grantedByKey, setGrantedByKey] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
-      consents.map((consent) => [`${consent.patientId}:${consent.hospitalId}`, consent.granted])
+      consents.map((consent) => [
+        `${consent.patientId}:${consent.doctorId}`,
+        consent.granted
+      ])
     )
   );
-  const [busyHospitalId, setBusyHospitalId] = useState<string | null>(null);
+  const [busyDoctorId, setBusyDoctorId] = useState<string | null>(null);
 
   const patient = useMemo(
     () => patients.find((candidate) => candidate.id === patientId) ?? null,
     [patients, patientId]
   );
 
-  async function toggle(hospital: Hospital) {
+  async function toggle(doctor: Doctor) {
     if (!patient) return;
-    const key = `${patient.id}:${hospital.id}`;
+    const key = `${patient.id}:${doctor.id}`;
     const next = !(grantedByKey[key] ?? false);
-    setBusyHospitalId(hospital.id);
+    setBusyDoctorId(doctor.id);
     try {
       const stored = await api.setAdminConsent({
         patientId: patient.id,
-        hospitalId: hospital.id,
+        doctorId: doctor.id,
         granted: next
       });
       setGrantedByKey((current) => ({ ...current, [key]: stored.granted }));
       toast.success(
         fill(stored.granted ? copy.grantedToast : copy.revokedToast, {
           patient: patient.name,
-          hospital: hospital.name
+          doctor: doctor.name
         })
       );
       router.refresh();
     } catch (error) {
       notifyError(error, errors);
     } finally {
-      setBusyHospitalId(null);
+      setBusyDoctorId(null);
     }
   }
 
@@ -92,35 +95,41 @@ export function ConsentsTab({
           </select>
         </div>
       </div>
-      {patients.length === 0 || !patient ? (
+      {patients.length === 0 || !patient || doctors.length === 0 ? (
         <EmptyState>{copy.description}</EmptyState>
       ) : (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>{copy.patientLabel}</th>
+                <th>{copy.doctorLabel}</th>
                 <th>{copy.grantedLabel}</th>
               </tr>
             </thead>
             <tbody>
-              {hospitals.map((hospital) => {
-                const granted = grantedByKey[`${patient.id}:${hospital.id}`] ?? false;
+              {doctors.map((doctor) => {
+                const granted = grantedByKey[`${patient.id}:${doctor.id}`] ?? false;
                 return (
-                  <tr key={hospital.id}>
+                  <tr key={doctor.id}>
                     <td>
-                      <strong>{hospital.name}</strong>{" "}
+                      <strong>{doctor.name}</strong>{" "}
                       <code style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
-                        {hospital.id}
+                        {doctor.department}
                       </code>
+                      {!doctor.approved ? (
+                        <>
+                          {" "}
+                          <Badge variant="warning">{copy.revokedLabel}</Badge>
+                        </>
+                      ) : null}
                     </td>
                     <td>
                       <div className="inline-actions">
                         <Switch
                           checked={granted}
-                          disabled={busyHospitalId === hospital.id}
-                          ariaLabel={`${copy.grantedLabel}: ${patient.name} → ${hospital.name}`}
-                          onToggle={() => toggle(hospital)}
+                          disabled={busyDoctorId === doctor.id || !doctor.approved}
+                          ariaLabel={`${copy.grantedLabel}: ${patient.name} → ${doctor.name}`}
+                          onToggle={() => toggle(doctor)}
                         />
                         <Badge variant={granted ? "success" : "default"}>
                           {granted ? copy.grantedLabel : copy.revokedLabel}

@@ -4,20 +4,13 @@ import type siteRaw from "@/data/config.json";
 export type AppConfig = typeof siteRaw;
 
 /** Clinical/dynamic records. These live in PostgreSQL (Phase 2), not JSON. */
-export type Hospital = {
-  id: string;
-  name: string;
-  code: string;
-  approved: boolean;
-};
-
 export type Doctor = {
   id: string;
   name: string;
   email: string;
-  hospitalId: string;
   department: string;
   role: string;
+  approved: boolean;
 };
 
 export type Patient = {
@@ -36,19 +29,22 @@ export type Patient = {
 
 export type Consent = {
   patientId: string;
-  hospitalId: string;
+  doctorId: string;
   granted: boolean;
 };
 
 export type Visit = {
   id: string;
   patientId: string;
-  hospitalId: string;
   doctorId: string;
+  /** Free-text hospital/site name entered by the patient; empty when unknown. */
+  hospitalName: string;
   date: string;
   reason: string;
   diagnosis: string;
   createdAt: string;
+  /** Legacy optional field kept for the standalone alert core contract. */
+  hospitalId?: string;
 };
 
 export type Medicine = {
@@ -59,7 +55,8 @@ export type Medicine = {
   dose: string;
   status: MedicineStatus;
   prescribedAt: string;
-  hospitalId: string;
+  /** Legacy optional field kept for the standalone alert core contract. */
+  hospitalId?: string;
 };
 
 export type Allergy = {
@@ -68,7 +65,8 @@ export type Allergy = {
   name: string;
   severity: string;
   recordedAt: string;
-  hospitalId: string;
+  /** Legacy optional field kept for the standalone alert core contract. */
+  hospitalId?: string;
 };
 
 export type DiagnosticTest = {
@@ -78,31 +76,12 @@ export type DiagnosticTest = {
   name: string;
   date: string;
   result: string;
-  hospitalId: string;
   status: string;
+  /** Legacy optional field kept for the standalone alert core contract. */
+  hospitalId?: string;
 };
 
 export type MedicineStatus = "active" | "stopped";
-
-export type DoctorWithHospital = Doctor & { hospital: Hospital };
-
-export type ApprovalRequestKind = "access" | "record";
-export type ApprovalRequestStatus = "pending" | "approved" | "rejected";
-
-/** Patient-approved access or record request (Phase 4). */
-export type ApprovalRequest = {
-  id: string;
-  patientId: string;
-  hospitalId: string;
-  doctorId: string | null;
-  kind: ApprovalRequestKind;
-  status: ApprovalRequestStatus;
-  payload: Record<string, unknown>;
-  createdAt: string;
-  decidedAt: string | null;
-  patientName?: string;
-  hospitalName?: string;
-};
 
 export type PatientRecordSet = {
   visits: Visit[];
@@ -112,7 +91,12 @@ export type PatientRecordSet = {
 };
 
 export type Alert = {
-  type: "allergy" | "repeatTest";
+  type:
+    | "allergy"
+    | "repeatTest"
+    | "duplicateTherapy"
+    | "staleTest"
+    | "noIndication";
   severity: "danger" | "warning";
   title: string;
   message: string;
@@ -126,6 +110,7 @@ export type BriefingLine = {
 export type MemoryProvider = "geniffy" | "demo" | "unavailable";
 
 export type MemoryBriefingPart = {
+  id?: number;
   title?: string | null;
   text: string;
   meta?: string | null;

@@ -143,6 +143,7 @@ export function ClinicalPanel({
             {data.visits.map((visit) => (
               <tr key={visit.id}>
                 <td>{visit.date}</td>
+                <td>{visit.hospitalName || "—"}</td>
                 <td>{visit.reason}</td>
                 <td>{visit.diagnosis}</td>
                 <td>
@@ -158,7 +159,7 @@ export function ClinicalPanel({
                     onCancel={() => setConfirmDeleteId(null)}
                     onConfirm={() =>
                       run(visit.id, async () => {
-                        await api.deleteVisit(visit.id);
+                        await api.deleteAdminVisit(visit.id);
                       }, copy.deletedToast)
                     }
                   />
@@ -195,7 +196,7 @@ export function ClinicalPanel({
                       event.preventDefault();
                       const form = new FormData(event.currentTarget);
                       void run(medicine.id, async () => {
-                        await api.updateMedicine(medicine.id, {
+                        await api.updateAdminMedicine(medicine.id, {
                           dose: String(form.get("dose") ?? ""),
                           status: String(form.get("status") ?? "active") as "active" | "stopped"
                         });
@@ -238,7 +239,7 @@ export function ClinicalPanel({
                     onCancel={() => setConfirmDeleteId(null)}
                     onConfirm={() =>
                       run(medicine.id, async () => {
-                        await api.deleteMedicine(medicine.id);
+                        await api.deleteAdminMedicine(medicine.id);
                       }, copy.deletedToast)
                     }
                   />
@@ -253,37 +254,37 @@ export function ClinicalPanel({
     body = (
       <>
         <div className="card-body">
-        <form
-          className="visit-form-grid"
-          onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            void run("add-allergy", async () => {
-              await api.addAllergy(patientId, {
-                name: allergyName.trim(),
-                severity: allergySeverity.trim() || undefined,
-                recordedAt: allergyRecordedAt
+          <form
+            className="visit-form-grid"
+            onSubmit={(event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              void run("add-allergy", async () => {
+                await api.addAdminAllergy(patientId, {
+                  name: allergyName.trim(),
+                  severity: allergySeverity.trim() || undefined,
+                  recordedAt: allergyRecordedAt
+                });
+                setAllergyName("");
+                setAllergySeverity("");
               });
-              setAllergyName("");
-              setAllergySeverity("");
-            });
-          }}
-        >
-          <div className="form-group">
-            <label className="label" htmlFor="allergy-name">{copy.allergies.nameLabel}</label>
-            <input className="input" id="allergy-name" value={allergyName} required onChange={(e) => setAllergyName(e.target.value)} />
-          </div>
-          <div className="form-group">
-            <label className="label" htmlFor="allergy-severity">{copy.allergies.severityLabel}</label>
-            <input className="input" id="allergy-severity" value={allergySeverity} onChange={(e) => setAllergySeverity(e.target.value)} />
-          </div>
-          <div className="form-group">
-            <label className="label" htmlFor="allergy-recorded">{copy.allergies.recordedAtLabel}</label>
-            <input className="input" id="allergy-recorded" type="date" value={allergyRecordedAt} required onChange={(e) => setAllergyRecordedAt(e.target.value)} />
-          </div>
-          <button type="submit" className="btn btn-primary" disabled={busy("add-allergy")}>
-            {busy("add-allergy") ? copy.allergies.addingButton : copy.allergies.addButton}
-          </button>
-        </form>
+            }}
+          >
+            <div className="form-group">
+              <label className="label" htmlFor="allergy-name">{copy.allergies.nameLabel}</label>
+              <input className="input" id="allergy-name" value={allergyName} required onChange={(e) => setAllergyName(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label className="label" htmlFor="allergy-severity">{copy.allergies.severityLabel}</label>
+              <input className="input" id="allergy-severity" value={allergySeverity} onChange={(e) => setAllergySeverity(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label className="label" htmlFor="allergy-recorded">{copy.allergies.recordedAtLabel}</label>
+              <input className="input" id="allergy-recorded" type="date" value={allergyRecordedAt} required onChange={(e) => setAllergyRecordedAt(e.target.value)} />
+            </div>
+            <button type="submit" className="btn btn-primary" disabled={busy("add-allergy")}>
+              {busy("add-allergy") ? copy.allergies.addingButton : copy.allergies.addButton}
+            </button>
+          </form>
         </div>
         {data.allergies.length === 0 ? (
           <EmptyState>
@@ -316,7 +317,7 @@ export function ClinicalPanel({
                         onCancel={() => setConfirmDeleteId(null)}
                         onConfirm={() =>
                           run(allergy.id, async () => {
-                            await api.deleteAllergy(allergy.id);
+                            await api.deleteAdminAllergy(allergy.id);
                           }, copy.deletedToast)
                         }
                       />
@@ -336,56 +337,56 @@ export function ClinicalPanel({
           <EmptyState>{copy.tests.noVisits}</EmptyState>
         ) : (
           <div className="card-body">
-          <form
-            key={patientId}
-            className="visit-form-grid"
-            onSubmit={(event: FormEvent<HTMLFormElement>) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              void run("add-test", async () => {
-                await api.addTest(patientId, {
-                  visitId: String(form.get("visitId") ?? ""),
-                  name: String(form.get("name") ?? ""),
-                  date: String(form.get("date") ?? ""),
-                  result: String(form.get("result") ?? "") || undefined,
-                  status: String(form.get("status") ?? "ordered") as "ordered" | "completed"
+            <form
+              key={patientId}
+              className="visit-form-grid"
+              onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void run("add-test", async () => {
+                  await api.addAdminTest(patientId, {
+                    visitId: String(form.get("visitId") ?? ""),
+                    name: String(form.get("name") ?? ""),
+                    date: String(form.get("date") ?? ""),
+                    result: String(form.get("result") ?? "") || undefined,
+                    status: String(form.get("status") ?? "ordered") as "ordered" | "completed"
+                  });
                 });
-              });
-            }}
-          >
-            <div className="form-group">
-              <label className="label" htmlFor="test-visit">{copy.tests.visitLabel}</label>
-              <select className="input" id="test-visit" name="visitId" defaultValue={data.visits[0]?.id}>
-                {data.visits.map((visit) => (
-                  <option key={visit.id} value={visit.id}>
-                    {visit.date} — {visit.reason}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="label" htmlFor="test-name">{copy.tests.nameLabel}</label>
-              <input className="input" id="test-name" name="name" required />
-            </div>
-            <div className="form-group">
-              <label className="label" htmlFor="test-date">{copy.tests.dateLabel}</label>
-              <input className="input" id="test-date" name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
-            </div>
-            <div className="form-group">
-              <label className="label" htmlFor="test-result">{copy.tests.resultLabel}</label>
-              <input className="input" id="test-result" name="result" />
-            </div>
-            <div className="form-group">
-              <label className="label" htmlFor="test-status">{copy.tests.statusLabel}</label>
-              <select className="input" id="test-status" name="status" defaultValue="ordered">
-                <option value="ordered">{copy.tests.orderedLabel}</option>
-                <option value="completed">{copy.tests.completedLabel}</option>
-              </select>
-            </div>
-            <button type="submit" className="btn btn-primary" disabled={busy("add-test")}>
-              {busy("add-test") ? copy.tests.addingButton : copy.tests.addButton}
-            </button>
-          </form>
+              }}
+            >
+              <div className="form-group">
+                <label className="label" htmlFor="test-visit">{copy.tests.visitLabel}</label>
+                <select className="input" id="test-visit" name="visitId" defaultValue={data.visits[0]?.id}>
+                  {data.visits.map((visit) => (
+                    <option key={visit.id} value={visit.id}>
+                      {visit.date} — {visit.reason}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="label" htmlFor="test-name">{copy.tests.nameLabel}</label>
+                <input className="input" id="test-name" name="name" required />
+              </div>
+              <div className="form-group">
+                <label className="label" htmlFor="test-date">{copy.tests.dateLabel}</label>
+                <input className="input" id="test-date" name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
+              </div>
+              <div className="form-group">
+                <label className="label" htmlFor="test-result">{copy.tests.resultLabel}</label>
+                <input className="input" id="test-result" name="result" />
+              </div>
+              <div className="form-group">
+                <label className="label" htmlFor="test-status">{copy.tests.statusLabel}</label>
+                <select className="input" id="test-status" name="status" defaultValue="ordered">
+                  <option value="ordered">{copy.tests.orderedLabel}</option>
+                  <option value="completed">{copy.tests.completedLabel}</option>
+                </select>
+              </div>
+              <button type="submit" className="btn btn-primary" disabled={busy("add-test")}>
+                {busy("add-test") ? copy.tests.addingButton : copy.tests.addButton}
+              </button>
+            </form>
           </div>
         )}
         {data.tests.length === 0 ? (
@@ -413,7 +414,7 @@ export function ClinicalPanel({
                           event.preventDefault();
                           const form = new FormData(event.currentTarget);
                           void run(test.id, async () => {
-                            await api.updateTest(test.id, {
+                            await api.updateAdminTest(test.id, {
                               result: String(form.get("result") ?? ""),
                               status: String(form.get("status") ?? "ordered") as "ordered" | "completed"
                             });
@@ -442,7 +443,7 @@ export function ClinicalPanel({
                         onCancel={() => setConfirmDeleteId(null)}
                         onConfirm={() =>
                           run(test.id, async () => {
-                            await api.deleteTest(test.id);
+                            await api.deleteAdminTest(test.id);
                           }, copy.deletedToast)
                         }
                       />

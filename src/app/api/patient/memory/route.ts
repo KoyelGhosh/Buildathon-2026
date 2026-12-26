@@ -9,7 +9,6 @@ import {
 } from "@/lib/api-helpers";
 import { answerMemoryQuestion } from "@/lib/memory";
 import { getRecordSet } from "@/lib/repositories/clinical";
-import { getHospitalNames } from "@/lib/repositories/doctors";
 import { memoryInputSchema } from "@/lib/validation";
 
 // "What do you remember?" for the patient's own records.
@@ -27,11 +26,8 @@ export const POST = withApi("/api/patient/memory", async (request, _context, log
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  const [records, hospitalNames] = await Promise.all([
-    getRecordSet(result.patient.id),
-    getHospitalNames()
-  ]);
+  const records = await getRecordSet(result.patient.id);
   return NextResponse.json(
-    await answerMemoryQuestion(result.patient.id, parsed.data.question, records, hospitalNames)
+    await answerMemoryQuestion(result.patient.id, parsed.data.question, records)
   );
 });

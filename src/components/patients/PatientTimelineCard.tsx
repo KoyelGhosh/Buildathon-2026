@@ -1,4 +1,5 @@
 import type { AppConfig, PatientRecordSet } from "@/lib/config/types";
+import { hospitalForTest, hospitalLabel } from "@/lib/hospital";
 import { Card, EmptyState } from "@/components/ui/primitives";
 
 type TimelineCopy = AppConfig["common"]["timeline"];
@@ -31,11 +32,9 @@ function normalizeName(name: string): string {
 
 export function PatientTimelineCard({
   records,
-  hospitalNames,
   copy
 }: {
   records: PatientRecordSet;
-  hospitalNames: Record<string, string>;
   copy: TimelineCopy;
 }) {
   const entries: TimelineEntry[] = [
@@ -44,10 +43,7 @@ export function PatientTimelineCard({
       date: visit.date,
       kind: copy.visitLabel,
       title: visit.reason || visit.diagnosis || copy.visitLabel,
-      detail: [
-        hospitalNames[visit.hospitalId] ?? visit.hospitalId,
-        visit.diagnosis
-      ]
+      detail: [hospitalLabel(visit.hospitalName), visit.diagnosis]
         .filter(Boolean)
         .join(" · ")
     })),
@@ -57,7 +53,7 @@ export function PatientTimelineCard({
       kind: test.status === "completed" ? copy.testLabel : copy.testOrderedLabel,
       title: test.name,
       detail: [
-        hospitalNames[test.hospitalId] ?? test.hospitalId,
+        hospitalLabel(hospitalForTest(records.visits, test)),
         test.result
       ]
         .filter(Boolean)

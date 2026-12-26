@@ -5,8 +5,8 @@ export type AlertInput = {
   date: string;
   medicineNames: string[];
   testNames: string[];
-  allergies: Allergy[];
-  priorTests: DiagnosticTest[];
+  allergies: (Allergy & { hospitalName?: string })[];
+  priorTests: (DiagnosticTest & { hospitalName?: string })[];
 };
 
 function normalize(value: string): string {
@@ -21,15 +21,16 @@ function daysBetween(from: string, to: string): number {
 }
 
 function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+  return template.replace(/\{(\w+)\}/g, (match, key) =>
     key in values ? String(values[key]) : match
   );
 }
 
-export function computeAlerts(
-  input: AlertInput,
-  hospitalNames: Record<string, string>
-): Alert[] {
+function hospitalLabel(name: string | undefined): string {
+  return name?.trim() || "unknown hospital";
+}
+
+export function computeAlerts(input: AlertInput): Alert[] {
   const config = getConfig();
   const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
   const alerts: Alert[] = [];
@@ -57,7 +58,7 @@ export function computeAlerts(
           medicine: rawName,
           allergy: allergy.name,
           date: allergy.recordedAt,
-          hospital: hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
+          hospital: hospitalLabel(allergy.hospitalName)
         })
       });
     }
@@ -83,7 +84,7 @@ export function computeAlerts(
         test: prior.name,
         days,
         date: prior.date,
-        hospital: hospitalNames[prior.hospitalId] ?? prior.hospitalId,
+        hospital: hospitalLabel(prior.hospitalName),
         result: prior.result || config.alerts.unknownResult
       })
     });

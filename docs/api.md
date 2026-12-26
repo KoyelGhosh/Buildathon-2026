@@ -1,34 +1,30 @@
 # API
 
-All routes except the Auth.js endpoints require a session. There are two account types: patients (Google sign-in, own row only) and hospitals (email + password). Clinical hospital routes also require patient consent for the signed-in hospital; patient routes always read the row resolved from the session email and never accept another patient's id. The dev-only admin session acts through its impersonated doctor's hospital.
+All routes except the Auth.js endpoints and doctor self-registration require a session. There are two account types plus the dev-only admin session:
+
+- **Patients** (email + password from `patients.password_hash`, or Google sign-in): own row only. Patient routes ignore any client-supplied patient id and always use the session email; a patient can never read or write another patient's data.
+- **Doctors** (email + password, admin-approved): read-only viewers. Doctor routes only show patients whose consent is currently granted to that doctor in `consents`; a missing consent returns `403 FORBIDDEN_CONSENT` before any patient read.
+- **Admin** (dev-only): acts through its impersonated doctor. Admin clinical routes re-check patient consent for that doctor; admin sign-in/dashboard stay dev-only.
+
+Hospital is no longer an entity or login. It exists only as the free-text `hospitalName` field on a patient-entered visit.
 
 Authentication uses Auth.js:
 
 | Route | Does |
 |---|---|
-| `GET/POST /api/auth/[...nextauth]` | Auth.js sign-in, callback and session endpoints (Google = patient, `hospital` Credentials = hospital, dev-only `admin`) |
-| `POST /api/auth/register-hospital` | Register a hospital (pending approval); password stored scrypt-hashed; `409` on duplicate email |
+| `GET/POST /api/auth/[...nextauth]` | Auth.js sign-in, callback and session endpoints (`patient` Credentials = patient email+password, Google = patient, `doctor` Credentials = approved doctor, dev-only `admin`) |
+| `POST /api/auth/register-doctor` | Public doctor self-registration (`name`, `email`, `department`, `password`); account starts unapproved (`approved=false`, lands on `/pending`); password stored scrypt-hashed; `409` on duplicate email |
 
-## Hospital routes (hospital session; patient sessions get `403 FORBIDDEN`)
+## Doctor routes (doctor session; patient sessions get `403 FORBIDDEN`)
 
 | Route | Input | Does |
 |---|---|---|
-| `GET /api/me` | none | Signed-in principal: `{ role, patient }`, `{ role, hospital }`, or `{ role: "admin", ... }` |
-| `GET /api/patients` | `limit`, `offset` query params | Patient list with name, age, sex, summary and consent flag |
-| `GET /api/patients/[id]` | none | Patient, consent flag and records; `records` is `null` without consent |
-| `POST /api/patients/[id]/consent-requests` | none | Ask the patient for access; `201 {requestId, status}`; `409` if consent is already granted or a request is pending |
-| `GET /api/patients/[id]/visits` | `limit`, `offset` query params | Visit history; requires consent |
-| `POST /api/patients/[id]/visits` | see `docs/fields.md` | Creates a pending `record` approval request, not a visit; `201 {requestId, status}`; `409` if one is already pending. Consent is granted when the patient approves |
-| `POST /api/patients/[id]/check` | date, medicine, allergy, test | Live alerts and fact preview; saves nothing; requires consent |
-| `POST /api/patients/[id]/summary` | `{ "reason": string }` | Records, alerts and 30-second briefing plus the `memory` block (`{ provider, text, episodes, lessons, intentions }` from Geniffy `briefingFull({ cue })`, or demo fallback); requires consent |
-| `POST /api/patients/[id]/memory` | `{ "question": string }` | "What do you remember?" answer via Geniffy `ask()` with optional `citations`, or demo fallback; requires consent |
-| `DELETE /api/patients/[id]/history` | none | Delete the patient's records and erase the Geniffy space; returns `{ deleted, memoryErased, memoryStatus }`; requires consent |
-| `PATCH /api/visits/[id]` | visit fields | Edit a visit and re-add its Geniffy source under the same `visit-<id>` externalId; creator hospital only (`403 FORBIDDEN` otherwise) and consent required; returns the visit plus `memoryStatus` |
-| `DELETE /api/visits/[id]` | none | Delete a visit (medicines/tests cascade) and its Geniffy source; returns `{ deleted, memoryStatus }`; creator hospital only and consent required |
-| `PATCH /api/medicines/[id]` | `{ "status"?: "active" \| "stopped", "dose"?: string }` | Stop/reactivate a medicine or change a dose and re-add the parent visit's Geniffy source; returns `{ id, memoryStatus }`; consent and the parent visit's creator hospital required |
-| `GET /api/hospital/requests` | none | Approval requests sent by the signed-in hospital, all statuses |
-| `GET/POST /api/hospital/doctors` | create: `{ "name", "email", "department" }` | The session hospital's own doctor directory (doctors are attribution, not logins) |
-| `PATCH/DELETE /api/hospital/doctors/[id]` | patch: `{ "name"?, "email"?, "department"? }` | Edit/delete a directory doctor of the session hospital |
+| `GET /api/me` | none | Signed-in principal: `{ role, patient }`, `{ role, doctor }`, or `{ role: "admin", admin, doctor }` |
+| `GET /api/patients` | `limit`, `offset` query params | Patients currently consented to the signed-in doctor (name, age, sex, summary, space, consent flag) |
+| `GET /api/patients/[id]` | none | Patient and records; requires granted consent (`403 FORBIDDEN_CONSENT` otherwise) |
+| `GET /api/patients/[id]/visits` | `limit`, `offset` query params | Visit history; requires granted consent |
+
+Doctors have no write routes. Patients enter and edit all clinical data themselves.
 
 ## Patient routes (patient session; all other roles get `403 FORBIDDEN`)
 
@@ -36,13 +32,27 @@ Authentication uses Auth.js:
 |---|---|---|
 | `GET /api/patient/me` | none | The signed-in patient's own row |
 | `PATCH /api/patient/me` | `{ "name"?, "age"?, "sex"?, "summary"? }` | Edit the signed-in patient's own profile; email is read-only |
-| `GET /api/patient/requests` | none | Pending access/record requests for the signed-in patient |
-| `POST /api/patient/requests/[id]/decide` | `{ "decision": "approve" \| "reject" }` | Approve grants consent (`access`) or executes the stored visit payload (`record`, also granting consent if missing) and then saves the visit to the patient's Geniffy space (`memoryStatus`); reject writes nothing to PostgreSQL or Geniffy. Only the request's own patient can decide; `409` after a decision |
-| `GET /api/patient/consents` | none | Hospitals that currently hold the patient's consent |
-| `DELETE /api/patient/consents/[hospitalId]` | none | Revoke consent, effective immediately |
+| `GET /api/patient/doctors` | none | Approved doctors directory for the patient's consent picker |
+| `GET /api/patient/consents` | none | All doctor consent rows for the signed-in patient (`patientId`, `doctorId`, `granted`) |
+| `PUT /api/patient/consents/[doctorId]` | `{ "granted": boolean }` | Grant or revoke a doctor's access, effective immediately; audited |
+| `DELETE /api/patient/consents/[doctorId]` | none | Revoke a doctor's consent |
+| `POST /api/patient/check` | date, doctorId, hospitalName, reason, diagnosis, medicine, allergies, test | Live deterministic alerts and fact preview for the patient's own draft visit; saves nothing; makes no Geniffy call |
+| `GET /api/patient/visits` | `limit`, `offset` query params | Own visit history (paginated, newest first) |
+| `POST /api/patient/visits` | `{ doctorId, hospitalName, date, reason, diagnosis, medicine?, allergies?, test? }` | Insert the visit directly into PostgreSQL (`doctorId` must be an approved doctor), then save one `visit-<id>` source to the patient's Geniffy space; returns `201 { visit, medicine, allergies, test, memoryStatus? }` |
+| `PATCH /api/patient/visits/[id]` | any of `doctorId`, `hospitalName`, `date`, `reason`, `diagnosis` | Edit an own visit and re-add its Geniffy source under the same `visit-<id>` externalId; returns the visit plus `memoryStatus` |
+| `DELETE /api/patient/visits/[id]` | none | Delete an own visit (medicines/tests cascade) and its Geniffy source; returns `{ deleted, memoryStatus }` |
+| `PATCH /api/patient/medicines/[id]` | `{ "status"?: "active" \| "stopped", "dose"?: string }` | Stop/reactivate an own medicine or change its dose and re-add the parent visit's Geniffy source; returns `{ id, memoryStatus }` |
+| `DELETE /api/patient/medicines/[id]` | none | Delete an own medicine and re-add the parent visit's Geniffy source |
+| `POST /api/patient/allergies` | `{ "name", "severity"?, "recordedAt" }` | Add an own allergy |
+| `DELETE /api/patient/allergies/[id]` | none | Delete an own allergy |
+| `POST /api/patient/tests` | `{ "visitId", "name", "date", "result"?, "status"? }` | Add an own test attached to one of the patient's visits (`400` if the visit belongs to another patient) |
+| `PATCH /api/patient/tests/[id]` | test fields | Edit an own test |
+| `DELETE /api/patient/tests/[id]` | none | Delete an own test |
 | `POST /api/patient/summary` | `{ "reason": string }` | 30-second summary built from the patient's own records, plus the `memory` block (`{ provider, text, episodes, lessons, intentions }` from Geniffy `briefingFull({ cue })`, or demo fallback) |
 | `POST /api/patient/memory` | `{ "question": string }` | Geniffy `ask()` answer with citations for the patient's own memory space, or demo fallback |
-| `GET /api/patient/memory/export` | none | Own memory download as a JSON attachment (`mycuresync-memory-<id>.json`): Geniffy `export()` for the signed-in patient's space, or the demo PostgreSQL export; no patient id parameter, patient session only; `503 MEMORY_UNAVAILABLE` when forced Geniffy fails |
+| `POST /api/patient/memory/intention` | `{ "id": number, "status": "done" \| "dropped" }` | Mark an own follow-up intention done/dropped in Geniffy (`503 MEMORY_UNAVAILABLE` when it fails) |
+| `GET /api/patient/memory/export` | none | Own memory download as a JSON attachment (`mycuresync-memory-<id>.json`): Geniffy `export()` for the signed-in patient's space, or the demo PostgreSQL export; no patient id parameter; `503 MEMORY_UNAVAILABLE` when forced Geniffy fails |
+| `DELETE /api/patient/history` | none | "Forget me": delete the patient's PostgreSQL history and erase the Geniffy space; returns `{ deleted, memoryErased, memoryStatus }`; audited |
 
 ## Development-only routes
 
@@ -52,33 +62,33 @@ Authentication uses Auth.js:
 
 ## Admin routes (dev-only admin session)
 
+Admin sign-in and the dashboard remain dev-only. Clinical admin routes act through the impersonated doctor and re-check that doctor's patient consent.
+
 | Route | Input | Does |
 |---|---|---|
-| `POST /api/admin/hospitals/[id]/approve` | `{ "name": string }` | Approve a pending hospital under the given display name; admin session required (`401` unauthenticated, `403 FORBIDDEN` for non-admin sessions) |
-| `POST /api/admin/hospitals/[id]/reject` | none | Reject a pending hospital: deletes the hospital and its doctors; `409` if approved or visits exist; admin session required |
-| `GET /api/admin/hospitals` | none | List all hospitals; admin session required. There is no create endpoint — hospitals self-register at `/register` |
-| `PATCH /api/admin/hospitals/[id]` | `{ "name"?, "code"?, "approved"? }` | Edit a hospital or grant/revoke approval (`409` on duplicate code); admin session required |
-| `GET/POST /api/admin/doctors` | create: `{ "name", "email", "hospitalId", "department", "role"? }` | List all doctors / create one (`409` on duplicate email, `400` on unknown hospital); admin session required |
-| `PATCH/DELETE /api/admin/doctors/[id]` | patch: any doctor fields | Edit a doctor / delete one (`409` if the doctor has visits or is the admin session's own doctor); admin session required |
+| `GET/POST /api/admin/doctors` | create: `{ "name", "email", "department", "role"?, "password", "approved"? }` | List all doctors / create one (`409` on duplicate email); admin session required |
+| `PATCH/DELETE /api/admin/doctors/[id]` | patch: `{ "name"?, "email"?, "department"?, "role"?, "password"?, "approved"? }` | Edit a doctor or approve/revoke (`409` duplicate email) / delete one (`409` if the doctor has visits or is the admin session's own doctor); admin session required |
+| `POST /api/admin/doctors/[id]/approve` | none | Approve a pending doctor; admin session required |
+| `POST /api/admin/doctors/[id]/reject` | none | Reject a pending doctor (deletes the row); `409` if approved or has visits; admin session required |
 | `GET/POST /api/admin/patients` | create: `{ "name", "age", "sex", "summary"?, "createdAt"? }` | List all patients (directory data) / create one; admin session required |
 | `PATCH/DELETE /api/admin/patients/[id]` | patch: patient fields | Edit a patient / delete one with all history (FK cascade); admin session required |
-| `PUT /api/admin/consents` | `{ "patientId", "hospitalId", "granted" }` | Grant or revoke consent for any patient/hospital pair (audited); admin session required |
-| `GET /api/admin/patients/[id]/clinical` | none | Visits, medicines, allergies and tests for one patient; admin session + patient consent for the admin's hospital required (`403 FORBIDDEN_CONSENT`) |
+| `PUT /api/admin/consents` | `{ "patientId", "doctorId", "granted" }` | Grant or revoke consent for any patient/doctor pair (audited); admin session required |
+| `GET /api/admin/patients/[id]/clinical` | none | Visits, medicines, allergies and tests for one patient; admin session + patient consent for the admin's doctor required (`403 FORBIDDEN_CONSENT`) |
 | `POST /api/admin/patients/[id]/allergies` | `{ "name", "severity"?, "recordedAt" }` | Add an allergy; admin session + consent required |
 | `POST /api/admin/patients/[id]/tests` | `{ "visitId", "name", "date", "result"?, "status"? }` | Add a test attached to one of the patient's visits (`400` if the visit belongs to another patient); admin session + consent required |
 | `PATCH/DELETE /api/admin/tests/[id]` | patch: test fields | Edit or delete a test; admin session + consent required |
 | `DELETE /api/admin/visits/[id]` | none | Delete a visit (its medicines/tests cascade); admin session + consent required |
-| `DELETE /api/admin/medicines/[id]` | none | Delete a medicine; admin session + consent required |
+| `PATCH/DELETE /api/admin/medicines/[id]` | patch: `{ "dose"?, "status"? }` | Edit or delete a medicine; admin session + consent required |
 | `DELETE /api/admin/allergies/[id]` | none | Delete an allergy; admin session + consent required |
 
 ## Pagination
 
-`GET /api/patients` and `GET /api/patients/[id]/visits` accept `limit` and `offset` query params:
+`GET /api/patients`, `GET /api/patients/[id]/visits` and `GET /api/patient/visits` accept `limit` and `offset` query params:
 
 - `limit`: integer from 1 to 100, default 50.
 - `offset`: integer from 0 up, default 0.
 
-Both return a `pagination` object:
+Responses return a `pagination` object:
 
 ```json
 { "pagination": { "limit": 50, "offset": 0, "total": 3, "hasMore": false } }
@@ -105,24 +115,24 @@ Errors use this shape:
 |---|---|---|
 | 400 | `VALIDATION_FAILED` | Body or query failed validation, or the body was invalid JSON / too large |
 | 401 | `UNAUTHORIZED` | No valid session |
-| 403 | `FORBIDDEN` | Signed in with the wrong account type (patient on a hospital route, hospital on a patient route) or a non-creator hospital tries to edit/delete a visit |
-| 403 | `FORBIDDEN_CONSENT` | The hospital has no consent for this patient |
-| 403 | `PENDING_APPROVAL` | Signed-in hospital whose account is not approved yet |
-| 404 | `NOT_FOUND` | Patient, visit, medicine, request or hospital does not exist (or belongs to someone else) |
-| 409 | `CONFLICT` | Duplicate hospital code/doctor email/hospital login email, a pending approval request already exists for this patient + hospital + kind, a request was already decided, or a delete/approve/reject is blocked by existing records |
-| 429 | `RATE_LIMITED` | More than 15 memory questions per minute for the same hospital+patient or patient |
+| 403 | `FORBIDDEN` | Signed in with the wrong account type (patient on a doctor route, doctor on a patient route) or a non-admin on an admin route |
+| 403 | `FORBIDDEN_CONSENT` | The doctor has no current patient consent |
+| 403 | `PENDING_APPROVAL` | Signed-in doctor whose account is not approved yet |
+| 404 | `NOT_FOUND` | Patient, visit, medicine, allergy, test, doctor or consent target does not exist (or belongs to someone else) |
+| 409 | `CONFLICT` | Duplicate doctor email, or a delete/approve/reject is blocked by existing records |
+| 429 | `RATE_LIMITED` | More than 15 memory questions per minute for the same patient |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `DB_UNAVAILABLE` | Database connection or configuration failure |
-| 503 | `MEMORY_UNAVAILABLE` | Forced-Geniffy memory call failed (e.g. export when `MEMORY_PROVIDER=geniffy`) |
+| 503 | `MEMORY_UNAVAILABLE` | Forced-Geniffy memory call failed (e.g. export or intention update when `MEMORY_PROVIDER=geniffy`) |
 
 Server errors are mapped generically. Responses never include SQL, connection strings or clinical text.
 
 ## Logging and privacy
 
-Each API request writes one structured log line with: request id, method, route pattern, status, duration, doctor id, hospital id, patient id and error code only. Consent changes, history deletion and approval decisions also write an audit line with ids only. Request and response bodies, reasons, questions, diagnoses and memory text are never logged. Responses include an `x-request-id` header that matches the log line.
+Each API request writes one structured log line with: request id, method, route pattern, status, duration, doctor id, patient id and error code only. Consent changes and history deletion also write an audit line with ids only. Request and response bodies, reasons, questions, diagnoses and memory text are never logged. Responses include an `x-request-id` header that matches the log line.
 
 ## Current storage
 
 Routes read and write Neon PostgreSQL through the async repositories in `src/lib/repositories/` (Phase 2). Mutations persist across dev-server restarts. PostgreSQL is the exact record and `src/lib/alerts.ts` decides alerts from it.
 
-Phase 5 adds Geniffy memory through `src/lib/memory.ts` (the only `geniffy` importer) and `src/lib/memory-sync.ts`. Memory calls run only after session and consent checks; a hospital without consent gets `403 FORBIDDEN_CONSENT` with zero Geniffy requests. A failed memory save never discards the PostgreSQL record: responses report `memoryStatus` (`Memory updating` / `Memory updated` / `Memory unavailable` / `Demo memory`) and, in `MEMORY_PROVIDER=auto`, summary/ask/profile/export fall back to the deterministic demo memory built from PostgreSQL. Geniffy errors log ids and `requestId` only, never memory or visit text. `POST /api/patients/[id]/check` and admin clinical CRUD intentionally make no Geniffy calls. Phase 5.5 extends summaries with `briefingFull()` parts (`episodes`, `lessons`, `intentions`), renders `profile(patientName)` on the hospital patient page (post-consent) and the patient portal, and adds the patient-own export route; the memory profile pages are server-rendered (no extra API routes). See [`docs/geniffy.md`](geniffy.md).
+Phase 5 adds Geniffy memory through `src/lib/memory.ts` (the only `geniffy` importer) and `src/lib/memory-sync.ts`. Memory calls run only after session and consent checks; a doctor without consent gets `403 FORBIDDEN_CONSENT` with zero Geniffy requests. A failed memory save never discards the PostgreSQL record: responses report `memoryStatus` (`Memory updating` / `Memory updated` / `Memory unavailable` / `Demo memory`) and, in `MEMORY_PROVIDER=auto`, summary/ask/profile/export fall back to the deterministic demo memory built from PostgreSQL. Geniffy errors log ids and `requestId` only, never memory or visit text. `POST /api/patient/check` and admin clinical CRUD intentionally make no Geniffy calls. The memory profile pages are server-rendered (no extra API routes). See [`docs/geniffy.md`](geniffy.md).

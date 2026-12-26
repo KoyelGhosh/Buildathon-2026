@@ -1,0 +1,429 @@
+[33mcommit ab93a8ef2e373e69d50a9218a33ecfd5787f620f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 12:27:32 2026 +0530
+
+    docs: record remaining Phase 7 care upgrades
+
+[33mcommit a93cb626a68ef003e4acf40bb3b25dd88f9a8438[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 12:27:32 2026 +0530
+
+    feat: add follow-up actions, usage meter, and patient timeline
+
+[33mcommit 838a480172c1eea22a848224fc7b239e9bbc6e14[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 12:18:35 2026 +0530
+
+    docs: record harmless Phase 7 batch and rate limit
+
+[33mcommit d1b4c2dcdfa80c77ddaaf19f1e017fcab552c8dc[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 12:18:34 2026 +0530
+
+    feat: add ask thread and printable summary
+
+[33mcommit a8a7e5cd9920cb8be7ac3d7a899f867462d9c79d[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 12:18:33 2026 +0530
+
+    feat: rate-limit memory asks and add llmAssist feature flag
+
+[33mcommit d31275cdab98d561d143299ede0c839846cc074e[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:56:54 2026 +0530
+
+    fix: read full reply including citations and related memory aloud
+
+[33mcommit 1bdd368b6f218ad7b094d141de58b4d313aed7c1[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:55:26 2026 +0530
+
+    fix: keep read-aloud controls visible before an answer
+
+[33mcommit e66cf2e4e2ccdc4a84ca120c1f51305e8ba77fc9[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:52:39 2026 +0530
+
+    docs: document Phase 7 summary upgrades and optional OpenRouter
+
+[33mcommit 914bd80bc59c1f522f54d815176f0280c01cb196[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:52:38 2026 +0530
+
+    feat: upgrade ask box mic and read-aloud controls
+
+[33mcommit ecc3ad114daf3c6fb33b942c4ef4800cbfa78642[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:52:37 2026 +0530
+
+    feat: add summary memory insights and optional OpenRouter assist
+
+[33mcommit e534624b833eae4bf71239f07bae403df00c1c0d[m
+Author: Sayantan-B-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 26 11:26:28 2026 +0530
+
+    docs: add Phase 7 upgrade roadmap with risk labels
+
+[33mcommit d08dec0ff673a5916c30421a96c9355ee7c3288d[m[33m ([m[1;31morigin/v2[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sun Dec 20 20:02:33 2026 +0530
+
+    docs: set team name to Qubits and sync demo video link
+
+[33mcommit 6d0a15426f7a8b9c5f9106987b0b6534b061c195[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sun Dec 20 19:50:04 2026 +0530
+
+    docs: rewrite README for Buildathon submission and add PPT context
+
+[33mcommit 428204d022ae271349d6de08af6499b2496f058e[m[33m ([m[1;31morigin/v4[m[33m)[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sun Dec 20 14:26:16 2026 +0530
+
+    chore: finalize MyCureSync logo assets and brand lockup
+
+[33mcommit 014552d749531d297fa335ac179f658c35596d77[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sun Dec 20 14:11:39 2026 +0530
+
+    feat: rebrand CareThread to MyCureSync
+
+[33mcommit 549f555cb7f7417dba260843bdbe5ee476513fed[m
+Merge: 369ca6e b342dd1
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 22:31:47 2026 +0530
+
+    Merge branch 'v2'
+
+[33mcommit b342dd187b5822dae212628e96d4e4e4cd26b07d[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 22:28:08 2026 +0530
+
+    docs: add timed demo video script
+    
+    Add docs/demo-video.md as a 3-minute Save and Return video script, link it from docs/demo.md and the README documentation table, and record it in docs/progress.md.
+
+[33mcommit 1700c5b8dce767a4845d5b61fee68a885e19d4e0[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 21:20:48 2026 +0530
+
+    resolve
+
+[33mcommit 83db1b60f23bf706dae8a2899ab90a57ffcc63fe[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 20:26:00 2026 +0530
+
+    fix: polish summary controls and visit badges on small screens
+
+[33mcommit 90aee2fcda157b29c81402e3da87335da494a46a[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 20:25:59 2026 +0530
+
+    feat: responsive navigation for mobile and desktop
+
+[33mcommit 2b6474f4278161340f9b74c368c6e631ae2d8826[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 20:12:44 2026 +0530
+
+    chore: add frontend design agent skills
+
+[33mcommit fb4db1f77b1f4b27a43c1e2c2cbd50c6eb392009[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 20:12:37 2026 +0530
+
+    docs: rewrite README and document Geniffy usage
+    
+    Add a judge-friendly README with the project logo and one simple Mermaid data-flow diagram, summarise where and how Geniffy is used, add lifecycle and file maps to docs/geniffy.md, and include the MIT license.
+
+[33mcommit 2ff5596c0414c525dfff836c5e23d488a500712b[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Sat Dec 19 20:12:32 2026 +0530
+
+    feat: polish landing UI and add Antigravity background
+    
+    Rebuild the landing hero and story sections, add the theme-aware WebGL2 Antigravity particle backdrop, remove one-sided card accents and fix mobile overflow across key pages.
+
+[33mcommit 0a339c424e8e5cfc00e70d81776809a21b2b8395[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 20:27:40 2026 +0530
+
+    phase 6 plan finalized
+
+[33mcommit 320965871bff81acfd232d8376232c63fc291847[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 00:44:13 2026 +0530
+
+    docs: record memory recall, ask flow, loading and profile updates
+
+[33mcommit 40a82588689c25b106712dc90772c4aac9a7e180[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 00:44:09 2026 +0530
+
+    feat: group memory profile into underlined topic sections
+
+[33mcommit 4e33ac5f1f78096e9c7c2b6e9ab697f2390dec0b[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 00:44:05 2026 +0530
+
+    feat: show global LifeLine loading overlay during requests and navigation
+
+[33mcommit 4f3302817fcfe63ea5e278478d73c99ad32c7595[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 00:44:00 2026 +0530
+
+    feat: turn summary memory recall into a dashboard and fix asking
+
+[33mcommit 90ea52c50ebee3b68f868c682638985667fa4249[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Fri Dec 18 00:43:52 2026 +0530
+
+    feat: use themed SVG nav icons and space login notes
+
+[33mcommit 02291add3f28c6e35f1f1446fe3b9ea703bf3c1e[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Wed Dec 16 21:41:05 2026 +0530
+
+    feat: replace demo seed with curated CSV data
+
+[33mcommit bc82080a38803094e88861f4661ef92c07f374a7[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Wed Dec 16 21:21:50 2026 +0530
+
+    feat: add Geniffy briefing parts, patient profile, export and Bengali dictation
+    
+    - read briefingFull() in recallBriefing and render episodes, lessons and open intentions in the summary "From memory" block
+    - add getPatientProfile() (profile() with Postgres demo fallback) and MemoryProfileCard on the hospital patient page after consent and on the patient portal
+    - add patient-own GET /api/patient/memory/export (export() with demo fallback) behind "Download my memory" in the patient portal
+    - add shared en-IN/bn-IN Web Speech dictation toggle to the visit form and summary ask box; Bengali words save verbatim with no translation
+    - add opencode.json with the opencode-geniffy plugin
+    - update config copy and docs (geniffy, api, architecture, demo, progress, phases, README)
+    
+    Verified: npm run typecheck, lint and build clean; 43-check HTTP/SDK smoke test against the dev server plus demo and forced-Geniffy fallback servers (all temporary rows cleaned up).
+
+[33mcommit 9ab69560c8399c7c0b95609755d1deaf3784bca9[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Wed Dec 16 21:01:03 2026 +0530
+
+    feat: sync Geniffy memory on corrections, visit edits and deletion
+
+[33mcommit 2d80a02528c2cf22a3b8563e1473001536881e1b[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Wed Dec 16 20:55:15 2026 +0530
+
+    feat: wire Geniffy memory provider, save, briefing and ask
+
+[33mcommit c600f074352832c838b26691a02ec4b0a3119847[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:47 2026 +0530
+
+    feat: add own-patient mode to summary panel
+
+[33mcommit 889ab9f202dc732f0461965f9a9a544cd7defa40[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:46 2026 +0530
+
+    refactor: scope doctor directory APIs to hospital sessions
+
+[33mcommit 94ffa06891759dca7e808e68be08db68278a3507[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:30 2026 +0530
+
+    docs: update phase 4 accounts and approvals
+
+[33mcommit c47c514441770cb8cb789e296aeae60d034d7d21[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:23 2026 +0530
+
+    feat: add patient portal and approval UI
+
+[33mcommit 59f786cf0b0befe2b54290811a29512f4a574865[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:14 2026 +0530
+
+    feat: add patient and hospital sign-in screens
+
+[33mcommit 86055d20de614618a99bdd25471ebaf464ad343f[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:07 2026 +0530
+
+    refactor: scope hospital APIs to account sessions
+
+[33mcommit 94ddbc11545f8e5da2ef820f3b495a34609b47e5[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:33:00 2026 +0530
+
+    feat: add patient approval and record APIs
+
+[33mcommit 61fbd24ca973728bed6ef780584ed411a701d638[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:32:53 2026 +0530
+
+    feat: add patient and hospital authentication
+
+[33mcommit b758dc8ccac710bc1e562c3d0ce19fde9518e488[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Wed Dec 16 01:32:46 2026 +0530
+
+    feat: add phase 4 schema and approval repository
+
+[33mcommit b6171461add92070a562034ed3c5b19ad2455c97[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:54:32 2026 +0530
+
+    docs: Phase 4 patient/hospital accounts plan and documentation updates
+
+[33mcommit 2044255ff0e829418d8ede7327e413162bc4e06a[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:50:34 2026 +0530
+
+    feat: hospital-scoped doctors, visit/summary hubs, Phase 4 schema and dev reset
+
+[33mcommit 9fe53a67eebe5949d60ed485d035f9c0bc00159c[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:13:51 2026 +0530
+
+    chore(dev): show developer copy only outside production and remove demo sign-in
+
+[33mcommit 08da18a501e6eca0464b85514c25a184ce6eccaa[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:13:11 2026 +0530
+
+    fix(theme): inject pre-hydration theme script via useServerInsertedHTML
+
+[33mcommit 6942db0e6036f74aa7b12d177ca81d5ceb406cb7[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:13:03 2026 +0530
+
+    feat(ui): add patient switcher and navigation polish
+
+[33mcommit b3f3c64ef3438e32b7cb9e9652b654098608ac5a[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:12:49 2026 +0530
+
+    feat(admin): add pending-hospital approval and admin dashboard
+
+[33mcommit dbe4ae7bcc3e96f056568191646640dafced044a[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 22:12:06 2026 +0530
+
+    feat(api): complete Phase 3 API hardening with validation and pagination
+
+[33mcommit d19d8c1e3d11d7a0b54178d7b3664776e5d66e3c[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 16:53:35 2026 +0530
+
+    Resolve documentation merge conflicts
+
+[33mcommit 7d682f739a64894402fb5f9a256a724013b17ead[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:05 2026 +0530
+
+    chore: update generated next-env types
+
+[33mcommit 08918f0e3b478508bb28e8c9ea3dc9cb57198078[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:05 2026 +0530
+
+    chore: scrub secrets from .env.example
+
+[33mcommit d3ba37a18005fdeac357aaa21053f91c3869f682[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:04 2026 +0530
+
+    docs: mark Phase 2 database setup complete
+
+[33mcommit 7d45c8a9312083222ac7a119eb42db519fe7d8b1[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:04 2026 +0530
+
+    chore: remove in-memory demo store and demo JSON
+
+[33mcommit 5971a5a756b02724228c35621fd8258a4d99f2c9[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:03 2026 +0530
+
+    feat: use database in pages and API routes
+
+[33mcommit b91b6e037cfba2b7b60067d74fe94cbe321e4221[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:03 2026 +0530
+
+    refactor: pass hospital names into alerts, summary and memory
+
+[33mcommit 9ac5d33c9d32ae278b20a7823f81f258e5829ac2[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:02 2026 +0530
+
+    feat: switch repositories to Neon PostgreSQL
+
+[33mcommit 07107733d097efa2694554a1a7d4878e0f032fb9[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:01 2026 +0530
+
+    chore: add database setup scripts and Neon driver
+
+[33mcommit 1b6cc2e6a7ea0bb53124c59f1d4f81728dc3cf9d[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:46:01 2026 +0530
+
+    feat: add Neon schema, indexes and seed SQL
+
+[33mcommit c35e14ae5ac5cbf9f9f410f38ef4845fba0c2429[m
+Author: KoyelGhosh <ghoshkoyel880@gmail.com>
+Date:   Tue Dec 15 16:01:22 2026 +0530
+
+    upgrade reference folder to reference
+
+[33mcommit fc57d883886fe3b0c638ca768ac98342614301a7[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 14:58:17 2026 +0530
+
+    add admin login and split data config
+    
+    Split static site content into src/data/config.json while keeping dynamic demo entities in src/data/demo_data_config.json. Update the config loader, schemas, types, demo store, repositories, and overview page so static content and temporary demo data are loaded separately. This prepares the handoff for the teammate-owned Phase 2 database migration without changing the current in-memory repository behavior.
+    
+    Add a development-only admin sign-in using ADMIN_USERNAME and ADMIN_PASSWORD from .env.local. The login is exposed as a tiny Admin button in the nav with a popup form, is disabled in production, uses attempt limiting and timing-safe secret checks, supports an optional scrypt hash value in ADMIN_PASSWORD, and does not bypass patient consent.
+    
+    Keep the root layout scroll-behavior fix and title separator update. Update README, PHASES, architecture, and progress docs to reflect the data split and admin login; no db/ directory is included and Phase 2 SQL/repository migration remains teammate-owned.
+
+[33mcommit 5c3be8355cbeb2cdd23a19c2ffba7018a44220e5[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:54:13 2026 +0530
+
+    add branding and design document
+
+[33mcommit 7a67b03456213d0fe0f9eb29f7f6cd426e97e113[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:22:10 2026 +0530
+
+    align auth env variables
+
+[33mcommit 8224d141e4f224c7f6f3f3d0ffe830466e2bed73[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:10:06 2026 +0530
+
+    update project docs
+
+[33mcommit 705a35cebe0d776dcadb6028b3f76a1c73016eba[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:10:02 2026 +0530
+
+    add app pages
+
+[33mcommit 1d98f43d2244245a55452a272471de5e11710d13[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:09:57 2026 +0530
+
+    add patient and visit components
+
+[33mcommit 4a43fce03120de441052a3ffa6cd20642623b1e2[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:09:54 2026 +0530
+
+    add shared ui components
+
+[33mcommit c6ebb569ca683328762cb4b2db743910d691c40d[m
+Author: sayantan-b-dev <sayantanbharati611@gmail.com>
+Date:   Tue Dec 15 13:09:50 2026 +0530
+
+    add api routes

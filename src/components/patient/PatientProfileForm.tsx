@@ -109,11 +109,8 @@ export function PatientProfileForm({
           <Link href="/patient/summary" className="btn btn-outline">
             {copy.summaryLinkLabel}
           </Link>
-          <Link href="/patient/requests" className="btn btn-outline">
-            {copy.requestsLinkLabel}
-          </Link>
-          <Link href="/patient/hospitals" className="btn btn-outline">
-            {copy.hospitalsLinkLabel}
+          <Link href="/patient/doctors" className="btn btn-outline">
+            {copy.doctorsLinkLabel}
           </Link>
         </div>
       </form>

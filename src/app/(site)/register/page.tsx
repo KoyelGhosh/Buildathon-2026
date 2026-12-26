@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
 import { getSessionRole } from "@/lib/session";
-import { RegisterHospitalForm } from "@/components/auth/RegisterHospitalForm";
+import { RegisterDoctorForm } from "@/components/auth/RegisterDoctorForm";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Badge, Card, PageHeader } from "@/components/ui/primitives";
 
-// Public hospital self-registration. The new account starts unapproved and
-// appears in the existing admin approval queue.
+// Public doctor self-registration. The new account starts unapproved and
+// appears in the admin approval queue.
 export default async function RegisterPage() {
   const role = await getSessionRole();
   if (role) redirect(role === "patient" ? "/patient" : role === "admin" ? "/admin" : "/patients");
@@ -38,7 +38,7 @@ export default async function RegisterPage() {
             <p className="card-desc">{copy.panelDescription}</p>
           </div>
           <div className="card-body">
-            <RegisterHospitalForm copy={copy} errors={config.common.errors} />
+            <RegisterDoctorForm copy={copy} errors={config.common.errors} />
           </div>
         </Card>
       </div>

@@ -26,7 +26,6 @@ export const siteConfigSchema = z.object({
     signedOutLabel: z.string(),
     sessionTitle: z.string(),
     adminDashboardLabel: z.string().min(1),
-    manageDoctorsLabel: z.string().min(1),
     patientSelectLabel: z.string(),
     patientSelectedLabel: z.string(),
     items: z.array(

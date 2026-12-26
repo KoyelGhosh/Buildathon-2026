@@ -1,5 +1,5 @@
-id,patient_id,name,severity,recorded_at,hospital_id
-ALG-13da2302-ca77-4594-b258-52a60fb1b74b,PAT-31E7EE2F,penicillin,Severe,2026-12-01,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee
-ALG-959c5a13-8f98-497e-81d9-c52b21756986,PAT-10F700F2,sulfa,Moderate,2026-09-21,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-ALG-165be10d-c3a5-433e-a19f-5feb9bb67a87,PAT-7FBA6EC4,dust mite,Moderate,2026-07-12,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793
-ALG-4d9bee15-a638-4de3-b95b-6d93f7dd840b,PAT-C1775D7F,iodinated contrast,Mild,2026-05-06,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e
+id,patient_id,name,severity,recorded_at
+ALG-13da2302-ca77-4594-b258-52a60fb1b74b,PAT-31E7EE2F,penicillin,Severe,2026-12-01
+ALG-959c5a13-8f98-497e-81d9-c52b21756986,PAT-10F700F2,sulfa,Moderate,2026-09-21
+ALG-165be10d-c3a5-433e-a19f-5feb9bb67a87,PAT-7FBA6EC4,dust mite,Moderate,2026-07-12
+ALG-4d9bee15-a638-4de3-b95b-6d93f7dd840b,PAT-C1775D7F,iodinated contrast,Mild,2026-05-06

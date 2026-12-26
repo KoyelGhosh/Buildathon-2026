@@ -1,250 +1,112 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Doctor, DoctorWithHospital, Hospital } from "@/lib/config/types";
+import type { Doctor } from "@/lib/config/types";
 import { getSql } from "@/lib/server/db";
-
-type HospitalRow = {
-  id: string;
-  name: string;
-  code: string;
-  approved: boolean;
-};
-
-export type PendingHospitalRequest = {
-  id: string;
-  name: string;
-  code: string;
-  doctorId: string | null;
-  doctorName: string | null;
-  doctorEmail: string | null;
-};
-
-type PendingHospitalRow = {
-  id: string;
-  name: string;
-  code: string;
-  doctor_id: string | null;
-  doctor_name: string | null;
-  doctor_email: string | null;
-};
 
 type DoctorRow = {
   id: string;
   name: string;
   email: string;
-  hospital_id: string;
   department: string;
   role: string;
+  approved: boolean;
 };
-
-type DoctorHospitalRow = DoctorRow & {
-  hosp_id: string;
-  hosp_name: string;
-  hosp_code: string;
-  hosp_approved: boolean;
-};
-
-function toHospital(row: HospitalRow): Hospital {
-  return { id: row.id, name: row.name, code: row.code, approved: row.approved };
-}
 
 function toDoctor(row: DoctorRow): Doctor {
   return {
     id: row.id,
     name: row.name,
     email: row.email,
-    hospitalId: row.hospital_id,
     department: row.department,
-    role: row.role
+    role: row.role,
+    approved: row.approved
   };
 }
 
-function toDoctorWithHospital(row: DoctorHospitalRow): DoctorWithHospital {
-  return {
-    ...toDoctor(row),
-    hospital: {
-      id: row.hosp_id,
-      name: row.hosp_name,
-      code: row.hosp_code,
-      approved: row.hosp_approved
-    }
-  };
-}
+const DOCTOR_COLUMNS = "id, name, email, department, role, approved";
 
-export async function getHospitals(): Promise<Hospital[]> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, code, approved FROM hospitals ORDER BY id ASC
-  `) as HospitalRow[];
-  return rows.map(toHospital);
-}
-
-export async function getHospitalById(id: string): Promise<Hospital | null> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, code, approved FROM hospitals WHERE id = ${id}
-  `) as HospitalRow[];
-  return rows[0] ? toHospital(rows[0]) : null;
-}
-
-export async function listPendingHospitals(): Promise<PendingHospitalRequest[]> {
+export async function getDoctors(): Promise<Doctor[]> {
   const sql = getSql();
   const rows = (await sql.query(
-    `
-      SELECT h.id, h.name, h.code,
-             d.id AS doctor_id, d.name AS doctor_name, d.email AS doctor_email
-      FROM hospitals h
-      LEFT JOIN doctors d ON d.hospital_id = h.id
-      WHERE h.approved = FALSE
-      ORDER BY h.name ASC, h.id ASC
-    `
-  )) as PendingHospitalRow[];
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    code: row.code,
-    doctorId: row.doctor_id,
-    doctorName: row.doctor_name,
-    doctorEmail: row.doctor_email
-  }));
+    `SELECT ${DOCTOR_COLUMNS} FROM doctors ORDER BY name ASC, id ASC`
+  )) as DoctorRow[];
+  return rows.map(toDoctor);
 }
 
-export async function approveHospital(id: string, name: string): Promise<Hospital | null> {
-  const sql = getSql();
-  const rows = (await sql`
-    UPDATE hospitals
-    SET name = ${name.trim()}, approved = TRUE
-    WHERE id = ${id}
-    RETURNING id, name, code, approved
-  `) as HospitalRow[];
-  return rows[0] ? toHospital(rows[0]) : null;
-}
-
-export async function getHospitalByCode(code: string): Promise<Hospital | null> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, code, approved FROM hospitals WHERE code = ${code}
-  `) as HospitalRow[];
-  return rows[0] ? toHospital(rows[0]) : null;
-}
-
-/** Resolve a hospital account (login identity) by its contact email. */
-export async function getHospitalByEmail(email: string): Promise<Hospital | null> {
+/** Approved doctors only, for patient dropdowns and consent pickers. */
+export async function getDoctorsForPicker(): Promise<Doctor[]> {
   const sql = getSql();
   const rows = (await sql.query(
-    `SELECT id, name, code, approved FROM hospitals WHERE lower(email) = lower($1)`,
+    `SELECT ${DOCTOR_COLUMNS} FROM doctors WHERE approved = TRUE ORDER BY name ASC, id ASC`
+  )) as DoctorRow[];
+  return rows.map(toDoctor);
+}
+
+export async function getDoctorById(id: string): Promise<Doctor | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${DOCTOR_COLUMNS} FROM doctors WHERE id = $1`,
+    [id]
+  )) as DoctorRow[];
+  return rows[0] ? toDoctor(rows[0]) : null;
+}
+
+export async function getDoctorByEmail(email: string): Promise<Doctor | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${DOCTOR_COLUMNS} FROM doctors WHERE lower(email) = lower($1)`,
     [email.trim()]
-  )) as HospitalRow[];
-  return rows[0] ? toHospital(rows[0]) : null;
+  )) as DoctorRow[];
+  return rows[0] ? toDoctor(rows[0]) : null;
 }
 
 /**
- * Hospital login lookup: the hospital row plus its scrypt password hash.
+ * Doctor login lookup: the doctor row plus its scrypt password hash.
  * Resolved fresh on every credential check; the hash never leaves the server.
  */
-export async function getHospitalAccountByEmail(
+export async function getDoctorAccountByEmail(
   email: string
-): Promise<{ hospital: Hospital; passwordHash: string | null } | null> {
+): Promise<{ doctor: Doctor; passwordHash: string | null } | null> {
   const sql = getSql();
   const rows = (await sql.query(
-    `SELECT id, name, code, approved, password_hash
-     FROM hospitals WHERE lower(email) = lower($1)`,
+    `SELECT ${DOCTOR_COLUMNS}, password_hash FROM doctors WHERE lower(email) = lower($1)`,
     [email.trim()]
-  )) as (HospitalRow & { password_hash: string | null })[];
+  )) as (DoctorRow & { password_hash: string | null })[];
   if (!rows[0]) return null;
-  return {
-    hospital: toHospital(rows[0]),
-    passwordHash: rows[0].password_hash
-  };
+  return { doctor: toDoctor(rows[0]), passwordHash: rows[0].password_hash };
 }
 
-/**
- * Register a hospital account (Phase 4). The row starts unapproved so it lands
- * in the admin queue; the password is already scrypt-hashed by the caller.
- */
-export async function createHospitalAccount(input: {
+/** Self-registration: starts unapproved so it lands in the admin queue. */
+export async function createDoctorAccount(input: {
   name: string;
   email: string;
+  department: string;
   passwordHash: string;
-}): Promise<Hospital> {
+}): Promise<Doctor> {
   const sql = getSql();
-  const id = `HOSP-${randomUUID()}`;
-  const code = `HOSP-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const id = `DOC-${randomUUID()}`;
   const rows = (await sql`
-    INSERT INTO hospitals (id, name, code, approved, email, password_hash)
-    VALUES (${id}, ${input.name.trim()}, ${code}, FALSE, ${input.email.trim().toLowerCase()}, ${input.passwordHash})
-    RETURNING id, name, code, approved
-  `) as HospitalRow[];
-  return toHospital(rows[0]);
-}
-
-export async function updateHospital(
-  id: string,
-  patch: { name?: string; code?: string; approved?: boolean }
-): Promise<Hospital | null> {
-  const sql = getSql();
-  const sets: string[] = [];
-  const values: unknown[] = [];
-  if (patch.name !== undefined) {
-    values.push(patch.name.trim());
-    sets.push(`name = $${values.length}`);
-  }
-  if (patch.code !== undefined) {
-    values.push(patch.code.trim());
-    sets.push(`code = $${values.length}`);
-  }
-  if (patch.approved !== undefined) {
-    values.push(patch.approved);
-    sets.push(`approved = $${values.length}`);
-  }
-  if (sets.length === 0) return getHospitalById(id);
-  values.push(id);
-  const rows = (await sql.query(
-    `UPDATE hospitals SET ${sets.join(", ")} WHERE id = $${values.length}
-     RETURNING id, name, code, approved`,
-    values
-  )) as HospitalRow[];
-  return rows[0] ? toHospital(rows[0]) : null;
-}
-
-export type RejectHospitalResult = "rejected" | "not_found" | "not_pending" | "has_visits";
-
-/**
- * Reject a pending hospital application: deletes its doctors and the hospital
- * row (consents cascade). Only pending hospitals can be rejected; an approved
- * hospital must be revoked instead. Blocked when visits reference the hospital.
- */
-export async function rejectPendingHospital(id: string): Promise<RejectHospitalResult> {
-  const hospital = await getHospitalById(id);
-  if (!hospital) return "not_found";
-  if (hospital.approved) return "not_pending";
-
-  const sql = getSql();
-  const visitRows = (await sql`
-    SELECT COUNT(*)::int AS total FROM visits WHERE hospital_id = ${id}
-  `) as { total: number }[];
-  if (Number(visitRows[0]?.total ?? 0) > 0) return "has_visits";
-
-  await sql.transaction([
-    sql`DELETE FROM doctors WHERE hospital_id = ${id}`,
-    sql`DELETE FROM hospitals WHERE id = ${id}`
-  ]);
-  return "rejected";
+    INSERT INTO doctors (id, name, email, password_hash, department, role, approved)
+    VALUES (${id}, ${input.name.trim()}, ${input.email.trim().toLowerCase()}, ${input.passwordHash}, ${input.department.trim()}, 'doctor', FALSE)
+    RETURNING ${sql.unsafe(DOCTOR_COLUMNS)}
+  `) as DoctorRow[];
+  return toDoctor(rows[0]);
 }
 
 export async function createDoctor(input: {
   name: string;
   email: string;
-  hospitalId: string;
   department: string;
   role: string;
+  passwordHash: string;
+  approved: boolean;
 }): Promise<Doctor> {
   const sql = getSql();
   const id = `DOC-${randomUUID()}`;
   const rows = (await sql`
-    INSERT INTO doctors (id, name, email, hospital_id, department, role)
-    VALUES (${id}, ${input.name.trim()}, ${input.email.trim()}, ${input.hospitalId}, ${input.department.trim()}, ${input.role})
-    RETURNING id, name, email, hospital_id, department, role
+    INSERT INTO doctors (id, name, email, password_hash, department, role, approved)
+    VALUES (${id}, ${input.name.trim()}, ${input.email.trim().toLowerCase()}, ${input.passwordHash}, ${input.department.trim()}, ${input.role}, ${input.approved})
+    RETURNING ${sql.unsafe(DOCTOR_COLUMNS)}
   `) as DoctorRow[];
   return toDoctor(rows[0]);
 }
@@ -254,24 +116,30 @@ export async function updateDoctor(
   patch: {
     name?: string;
     email?: string;
-    hospitalId?: string;
     department?: string;
     role?: string;
+    passwordHash?: string;
+    approved?: boolean;
   }
 ): Promise<Doctor | null> {
   const sql = getSql();
   const sets: string[] = [];
   const values: unknown[] = [];
-  const fields: [string | undefined, string][] = [
+  const fields: [unknown, string][] = [
     [patch.name, "name"],
     [patch.email, "email"],
-    [patch.hospitalId, "hospital_id"],
     [patch.department, "department"],
-    [patch.role, "role"]
+    [patch.role, "role"],
+    [patch.passwordHash, "password_hash"],
+    [patch.approved, "approved"]
   ];
   for (const [value, column] of fields) {
     if (value !== undefined) {
-      values.push(column === "email" || column === "name" || column === "department" ? value.trim() : value);
+      values.push(
+        typeof value === "string" && column !== "password_hash" && column !== "role"
+          ? value.trim()
+          : value
+      );
       sets.push(`${column} = $${values.length}`);
     }
   }
@@ -279,113 +147,56 @@ export async function updateDoctor(
   values.push(id);
   const rows = (await sql.query(
     `UPDATE doctors SET ${sets.join(", ")} WHERE id = $${values.length}
-     RETURNING id, name, email, hospital_id, department, role`,
+     RETURNING ${DOCTOR_COLUMNS}`,
     values
   )) as DoctorRow[];
   return rows[0] ? toDoctor(rows[0]) : null;
 }
 
-export async function deleteDoctor(id: string): Promise<boolean> {
+export async function approveDoctor(id: string): Promise<Doctor | null> {
+  const sql = getSql();
+  const rows = (await sql`
+    UPDATE doctors SET approved = TRUE WHERE id = ${id}
+    RETURNING ${sql.unsafe(DOCTOR_COLUMNS)}
+  `) as DoctorRow[];
+  return rows[0] ? toDoctor(rows[0]) : null;
+}
+
+export type RejectDoctorResult = "rejected" | "not_found" | "not_pending" | "has_visits";
+
+/** Reject a pending doctor registration. Blocked when visits reference the doctor. */
+export async function rejectPendingDoctor(id: string): Promise<RejectDoctorResult> {
+  const doctor = await getDoctorById(id);
+  if (!doctor) return "not_found";
+  if (doctor.approved) return "not_pending";
+  const sql = getSql();
+  const visitRows = (await sql`
+    SELECT COUNT(*)::int AS total FROM visits WHERE doctor_id = ${id}
+  `) as { total: number }[];
+  if (Number(visitRows[0]?.total ?? 0) > 0) return "has_visits";
+  const rows = (await sql`
+    DELETE FROM doctors WHERE id = ${id} RETURNING id
+  `) as { id: string }[];
+  return rows.length > 0 ? "rejected" : "not_found";
+}
+
+export async function countVisitsByDoctor(id: string): Promise<number> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT COUNT(*)::int AS total FROM visits WHERE doctor_id = ${id}
+  `) as { total: number }[];
+  return Number(rows[0]?.total ?? 0);
+}
+
+export type DeleteDoctorResult = "deleted" | "not_found" | "has_visits";
+
+export async function deleteDoctor(id: string): Promise<DeleteDoctorResult> {
+  const doctor = await getDoctorById(id);
+  if (!doctor) return "not_found";
+  if ((await countVisitsByDoctor(id)) > 0) return "has_visits";
   const sql = getSql();
   const rows = (await sql`
     DELETE FROM doctors WHERE id = ${id} RETURNING id
   `) as { id: string }[];
-  return rows.length > 0;
-}
-
-export async function getHospitalName(id: string): Promise<string> {
-  const hospital = await getHospitalById(id);
-  return hospital?.name ?? id;
-}
-
-/** Map of hospital id to name, for callers rendering many records at once. */
-export async function getHospitalNames(): Promise<Record<string, string>> {
-  const hospitals = await getHospitals();
-  return Object.fromEntries(hospitals.map((hospital) => [hospital.id, hospital.name]));
-}
-
-export async function getDoctors(): Promise<Doctor[]> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, email, hospital_id, department, role
-    FROM doctors
-    ORDER BY id ASC
-  `) as DoctorRow[];
-  return rows.map(toDoctor);
-}
-
-export async function getDoctorsByHospital(hospitalId: string): Promise<Doctor[]> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, email, hospital_id, department, role
-    FROM doctors
-    WHERE hospital_id = ${hospitalId}
-    ORDER BY name ASC, id ASC
-  `) as DoctorRow[];
-  return rows.map(toDoctor);
-}
-
-export async function getDoctorById(id: string): Promise<Doctor | null> {
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, email, hospital_id, department, role
-    FROM doctors
-    WHERE id = ${id}
-  `) as DoctorRow[];
-  return rows[0] ? toDoctor(rows[0]) : null;
-}
-
-export async function getDoctorByEmail(email: string): Promise<Doctor | null> {
-  const sql = getSql();
-  const needle = email.trim();
-  const rows = (await sql`
-    SELECT id, name, email, hospital_id, department, role
-    FROM doctors
-    WHERE lower(email) = lower(${needle})
-  `) as DoctorRow[];
-  return rows[0] ? toDoctor(rows[0]) : null;
-}
-
-export async function withHospital(doctor: Doctor): Promise<DoctorWithHospital | null> {
-  const hospital = await getHospitalById(doctor.hospitalId);
-  return hospital ? { ...doctor, hospital } : null;
-}
-
-const DOCTOR_WITH_HOSPITAL_COLUMNS = `
-  d.id, d.name, d.email, d.hospital_id, d.department, d.role,
-  h.id AS hosp_id, h.name AS hosp_name, h.code AS hosp_code,
-  h.approved AS hosp_approved
-`;
-
-export async function getDoctorWithHospitalByEmail(
-  email: string
-): Promise<DoctorWithHospital | null> {
-  const sql = getSql();
-  const needle = email.trim();
-  const rows = (await sql.query(
-    `
-      SELECT ${DOCTOR_WITH_HOSPITAL_COLUMNS}
-      FROM doctors d
-      JOIN hospitals h ON h.id = d.hospital_id
-      WHERE lower(d.email) = lower($1)
-    `,
-    [needle]
-  )) as DoctorHospitalRow[];
-  return rows[0] ? toDoctorWithHospital(rows[0]) : null;
-}
-
-export async function getDoctorWithHospitalById(
-  id: string
-): Promise<DoctorWithHospital | null> {
-  const sql = getSql();
-  const rows = (await sql.query(
-    `
-      SELECT ${DOCTOR_WITH_HOSPITAL_COLUMNS}
-      FROM doctors d
-      JOIN hospitals h ON h.id = d.hospital_id
-      WHERE d.id = $1
-    `,
-    [id]
-  )) as DoctorHospitalRow[];
-  return rows[0] ? toDoctorWithHospital(rows[0]) : null;
+  return rows.length > 0 ? "deleted" : "not_found";
 }

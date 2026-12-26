@@ -81,7 +81,6 @@ export function buildFactLines(input: FactInput): string[] {
 
 export type VisitFactsInput = {
   visit: Visit;
-  hospitalName: string;
   medicines: Medicine[];
   allergies: Allergy[];
   tests: DiagnosticTest[];
@@ -91,7 +90,8 @@ export type VisitFactsInput = {
 export function buildVisitFactLines(input: VisitFactsInput): string[] {
   const config = getConfig();
   const facts = config.memory.facts;
-  const { visit, hospitalName } = input;
+  const { visit } = input;
+  const hospitalName = visit.hospitalName.trim() || "unknown hospital";
   const lines: string[] = [];
 
   if (visit.reason || visit.diagnosis) {

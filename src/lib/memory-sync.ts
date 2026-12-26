@@ -2,26 +2,20 @@ import "server-only";
 import type { PatientRecordSet, Visit } from "@/lib/config/types";
 import { memoryMode, rememberVisit, type MemoryMode, type RememberResult } from "@/lib/memory";
 import { getRecordSet } from "@/lib/repositories/clinical";
-import { getHospitalNames } from "@/lib/repositories/doctors";
 import { getPatient, getPatients } from "@/lib/repositories/patients";
 
 function visitInput(
   patientId: string,
   patientName: string,
   records: PatientRecordSet,
-  hospitalNames: Record<string, string>,
   visit: Visit
 ) {
   return {
     patientId,
     patientName,
-    hospitalName: hospitalNames[visit.hospitalId] ?? visit.hospitalId,
     visit,
     medicines: records.medicines.filter((medicine) => medicine.visitId === visit.id),
-    allergies: records.allergies.filter(
-      (allergy) =>
-        allergy.recordedAt === visit.date && allergy.hospitalId === visit.hospitalId
-    ),
+    allergies: records.allergies.filter((allergy) => allergy.recordedAt === visit.date),
     tests: records.tests.filter((test) => test.visitId === visit.id)
   };
 }
@@ -37,14 +31,13 @@ export async function syncVisitMemory(
 ): Promise<RememberResult> {
   if (memoryMode() === "demo") return { status: "demo" };
   try {
-    const [patient, records, hospitalNames] = await Promise.all([
+    const [patient, records] = await Promise.all([
       getPatient(patientId),
-      getRecordSet(patientId),
-      getHospitalNames()
+      getRecordSet(patientId)
     ]);
     const visit = records.visits.find((item) => item.id === visitId);
     if (!patient || !visit) return { status: "unavailable" };
-    return await rememberVisit(visitInput(patient.id, patient.name, records, hospitalNames, visit));
+    return await rememberVisit(visitInput(patient.id, patient.name, records, visit));
   } catch {
     console.warn(
       JSON.stringify({
@@ -77,7 +70,6 @@ export async function syncAllMemory(): Promise<MemorySyncResult> {
     return { provider, patients: patients.length, visits: 0, saved: 0, unavailable: 0 };
   }
 
-  const hospitalNames = await getHospitalNames();
   let visits = 0;
   let saved = 0;
   let unavailable = 0;
@@ -87,7 +79,7 @@ export async function syncAllMemory(): Promise<MemorySyncResult> {
     for (const visit of records.visits) {
       visits += 1;
       const result = await rememberVisit(
-        visitInput(patient.id, patient.name, records, hospitalNames, visit)
+        visitInput(patient.id, patient.name, records, visit)
       );
       if (result.status === "saved") saved += 1;
       else unavailable += 1;

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Hospital, Patient } from "@/lib/config/types";
+import type { Doctor, Patient } from "@/lib/config/types";
 import { dateString, getSql } from "@/lib/server/db";
 
 export type PatientListItem = Patient & { consent: boolean };
@@ -16,7 +16,14 @@ type PatientRow = {
   created_at: unknown;
 };
 
-type PatientConsentRow = PatientRow & { granted: boolean | null };
+type DoctorRow = {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  role: string;
+  approved: boolean;
+};
 
 const PATIENT_COLUMNS = "id, name, age, sex, summary, space, email, created_at";
 
@@ -30,6 +37,17 @@ function toPatient(row: PatientRow): Patient {
     space: row.space,
     email: row.email ?? null,
     createdAt: dateString(row.created_at)
+  };
+}
+
+function toDoctor(row: DoctorRow): Doctor {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    department: row.department,
+    role: row.role,
+    approved: row.approved
   };
 }
 
@@ -57,6 +75,22 @@ export async function getPatientByEmail(email: string): Promise<Patient | null> 
     [email.trim()]
   )) as PatientRow[];
   return rows[0] ? toPatient(rows[0]) : null;
+}
+
+/**
+ * Patient login lookup: the patient row plus its scrypt password hash.
+ * Resolved fresh on every credential check; the hash never leaves the server.
+ */
+export async function getPatientAccountByEmail(
+  email: string
+): Promise<{ patient: Patient; passwordHash: string | null } | null> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT ${PATIENT_COLUMNS}, password_hash FROM patients WHERE lower(email) = lower($1)`,
+    [email.trim()]
+  )) as (PatientRow & { password_hash: string | null })[];
+  if (!rows[0]) return null;
+  return { patient: toPatient(rows[0]), passwordHash: rows[0].password_hash };
 }
 
 /**
@@ -94,25 +128,25 @@ export async function ensurePatientForGoogleLogin(input: {
   return created;
 }
 
-export async function getConsent(patientId: string, hospitalId: string): Promise<boolean> {
+export async function getConsent(patientId: string, doctorId: string): Promise<boolean> {
   const sql = getSql();
   const rows = (await sql`
     SELECT granted FROM consents
-    WHERE patient_id = ${patientId} AND hospital_id = ${hospitalId}
+    WHERE patient_id = ${patientId} AND doctor_id = ${doctorId}
   `) as { granted: boolean }[];
   return rows[0]?.granted ?? false;
 }
 
 export async function setConsent(
   patientId: string,
-  hospitalId: string,
+  doctorId: string,
   granted: boolean
 ): Promise<boolean> {
   const sql = getSql();
   const rows = (await sql`
-    INSERT INTO consents (patient_id, hospital_id, granted)
-    VALUES (${patientId}, ${hospitalId}, ${granted})
-    ON CONFLICT (patient_id, hospital_id) DO UPDATE SET granted = EXCLUDED.granted
+    INSERT INTO consents (patient_id, doctor_id, granted)
+    VALUES (${patientId}, ${doctorId}, ${granted})
+    ON CONFLICT (patient_id, doctor_id) DO UPDATE SET granted = EXCLUDED.granted
     RETURNING granted
   `) as { granted: boolean }[];
   return rows[0]?.granted ?? granted;
@@ -120,20 +154,20 @@ export async function setConsent(
 
 export type ConsentRow = {
   patientId: string;
-  hospitalId: string;
+  doctorId: string;
   granted: boolean;
 };
 
 export async function getConsentsForPatient(patientId: string): Promise<ConsentRow[]> {
   const sql = getSql();
   const rows = (await sql`
-    SELECT patient_id, hospital_id, granted FROM consents
+    SELECT patient_id, doctor_id, granted FROM consents
     WHERE patient_id = ${patientId}
-    ORDER BY hospital_id ASC
-  `) as { patient_id: string; hospital_id: string; granted: boolean }[];
+    ORDER BY doctor_id ASC
+  `) as { patient_id: string; doctor_id: string; granted: boolean }[];
   return rows.map((row) => ({
     patientId: row.patient_id,
-    hospitalId: row.hospital_id,
+    doctorId: row.doctor_id,
     granted: row.granted
   }));
 }
@@ -141,12 +175,12 @@ export async function getConsentsForPatient(patientId: string): Promise<ConsentR
 export async function getAllConsents(): Promise<ConsentRow[]> {
   const sql = getSql();
   const rows = (await sql`
-    SELECT patient_id, hospital_id, granted FROM consents
-    ORDER BY patient_id ASC, hospital_id ASC
-  `) as { patient_id: string; hospital_id: string; granted: boolean }[];
+    SELECT patient_id, doctor_id, granted FROM consents
+    ORDER BY patient_id ASC, doctor_id ASC
+  `) as { patient_id: string; doctor_id: string; granted: boolean }[];
   return rows.map((row) => ({
     patientId: row.patient_id,
-    hospitalId: row.hospital_id,
+    doctorId: row.doctor_id,
     granted: row.granted
   }));
 }
@@ -159,8 +193,8 @@ export async function createPatient(input: {
   createdAt: string;
 }): Promise<Patient> {
   const sql = getSql();
-  const id = `PAT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  const space = `patient_${crypto.randomUUID().slice(0, 8)}`;
+  const id = `PAT-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const space = `patient_${randomUUID().slice(0, 8)}`;
   const rows = (await sql`
     INSERT INTO patients (id, name, age, sex, summary, space, created_at)
     VALUES (${id}, ${input.name.trim()}, ${input.age}, ${input.sex.trim()}, ${input.summary.trim()}, ${space}, ${input.createdAt})
@@ -207,62 +241,57 @@ export async function deletePatient(id: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-export async function listPatientsForHospital(
-  hospitalId: string
-): Promise<PatientListItem[]> {
+/** Patients who currently hold granted consent for this doctor (only these are visible). */
+export async function listPatientsForDoctor(doctorId: string): Promise<Patient[]> {
   const sql = getSql();
   const rows = (await sql.query(
-    `SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.email, p.created_at,
-            c.granted AS granted
+    `SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.email, p.created_at
      FROM patients p
-     LEFT JOIN consents c
-       ON c.patient_id = p.id AND c.hospital_id = $1
-     ORDER BY p.id ASC`,
-    [hospitalId]
-  )) as PatientConsentRow[];
-  return rows.map((row) => ({ ...toPatient(row), consent: row.granted ?? false }));
+     JOIN consents c ON c.patient_id = p.id
+     WHERE c.doctor_id = $1 AND c.granted = TRUE
+     ORDER BY p.name ASC, p.id ASC`,
+    [doctorId]
+  )) as PatientRow[];
+  return rows.map(toPatient);
 }
 
-/** Hospitals that currently hold granted consent for one patient. */
-export async function listGrantedHospitals(patientId: string): Promise<Hospital[]> {
-  const sql = getSql();
-  const rows = (await sql.query(
-    `SELECT h.id, h.name, h.code, h.approved
-     FROM consents c
-     JOIN hospitals h ON h.id = c.hospital_id
-     WHERE c.patient_id = $1 AND c.granted = TRUE
-     ORDER BY h.name ASC, h.id ASC`,
-    [patientId]
-  )) as { id: string; name: string; code: string; approved: boolean }[];
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    code: row.code,
-    approved: row.approved
-  }));
-}
-
-export async function listPatientsForHospitalPage(
-  hospitalId: string,
+export async function listPatientsForDoctorPage(
+  doctorId: string,
   limit: number,
   offset: number
 ): Promise<{ patients: PatientListItem[]; total: number }> {
   const sql = getSql();
   const [rows, countRows] = (await Promise.all([
     sql.query(
-      `SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.email, p.created_at,
-              c.granted AS granted
+      `SELECT p.id, p.name, p.age, p.sex, p.summary, p.space, p.email, p.created_at
        FROM patients p
-       LEFT JOIN consents c
-         ON c.patient_id = p.id AND c.hospital_id = $1
-       ORDER BY p.id ASC
+       JOIN consents c ON c.patient_id = p.id
+       WHERE c.doctor_id = $1 AND c.granted = TRUE
+       ORDER BY p.name ASC, p.id ASC
        LIMIT $2 OFFSET $3`,
-      [hospitalId, limit, offset]
+      [doctorId, limit, offset]
     ),
-    sql`SELECT COUNT(*)::int AS total FROM patients`
-  ])) as [PatientConsentRow[], { total: number }[]];
+    sql.query(
+      `SELECT COUNT(*)::int AS total FROM consents WHERE doctor_id = $1 AND granted = TRUE`,
+      [doctorId]
+    )
+  ])) as [PatientRow[], { total: number }[]];
   return {
-    patients: rows.map((row) => ({ ...toPatient(row), consent: row.granted ?? false })),
+    patients: rows.map((row) => ({ ...toPatient(row), consent: true })),
     total: Number(countRows[0]?.total ?? 0)
   };
+}
+
+/** Approved doctors who currently hold this patient's granted consent. */
+export async function listGrantedDoctors(patientId: string): Promise<Doctor[]> {
+  const sql = getSql();
+  const rows = (await sql.query(
+    `SELECT d.id, d.name, d.email, d.department, d.role, d.approved
+     FROM consents c
+     JOIN doctors d ON d.id = c.doctor_id
+     WHERE c.patient_id = $1 AND c.granted = TRUE AND d.approved = TRUE
+     ORDER BY d.name ASC, d.id ASC`,
+    [patientId]
+  )) as DoctorRow[];
+  return rows.map(toDoctor);
 }

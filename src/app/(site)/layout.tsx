@@ -1,7 +1,6 @@
 import { getConfig } from "@/lib/config/load";
 import {
   getSessionDoctor,
-  getSessionHospital,
   getSessionPatient,
   getSessionRole
 } from "@/lib/session";
@@ -11,27 +10,23 @@ import { SiteNav } from "@/components/shell/SiteNav";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { Motion } from "@/components/ui/Motion";
 import { adminLoginEnabled } from "@/lib/server/admin-auth";
-import { getHospitals } from "@/lib/repositories/doctors";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
   const role = await getSessionRole();
 
   let session: NavSession | null = null;
-  if (role === "hospital") {
-    const hospital = await getSessionHospital();
-    if (hospital) {
-      session = { role, name: hospital.hospital.name, hospitalName: hospital.hospital.name };
-    }
+  if (role === "doctor") {
+    const doctor = await getSessionDoctor();
+    if (doctor) session = { role, name: doctor.name };
   } else if (role === "patient") {
     const patient = await getSessionPatient();
-    if (patient) session = { role, name: patient.name, hospitalName: null };
+    if (patient) session = { role, name: patient.name };
   } else if (role === "admin") {
     const doctor = await getSessionDoctor();
     session = {
       role,
-      name: "Administrator",
-      hospitalName: doctor?.hospital.name ?? (await getHospitals())[0]?.name ?? config.brand.name
+      name: doctor ? `Admin · ${doctor.name}` : "Administrator"
     };
   }
 

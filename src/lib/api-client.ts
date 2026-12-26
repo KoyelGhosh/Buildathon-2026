@@ -1,10 +1,8 @@
 import type {
   Alert,
   Allergy,
-  ApprovalRequest,
   DiagnosticTest,
   Doctor,
-  Hospital,
   Medicine,
   MedicineStatus,
   MemoryBriefingPart,
@@ -59,7 +57,8 @@ async function request<T>(
 }
 
 export type CheckPayload = {
-  date: string;
+  date?: string;
+  hospitalName?: string;
   medicine: { name: string; dose: string; status: MedicineStatus } | null;
   allergy: string;
   test: string;
@@ -72,6 +71,7 @@ export type CheckResponse = {
 
 export type CreateVisitPayload = {
   doctorId: string;
+  hospitalName: string;
   date: string;
   reason: string;
   diagnosis: string;
@@ -81,19 +81,26 @@ export type CreateVisitPayload = {
 };
 
 export type CreateVisitResponse = {
-  requestId: string;
-  status: string;
-};
-
-export type RequestAccessResponse = {
-  requestId: string;
-  status: string;
-};
-
-export type DecideRequestResponse = {
-  status: string;
-  kind?: string;
+  visit: Visit;
+  medicine: Medicine | null;
+  allergies: Allergy[];
+  test: DiagnosticTest | null;
   memoryStatus?: string;
+};
+
+export type VisitPatch = {
+  date?: string;
+  reason?: string;
+  diagnosis?: string;
+  doctorId?: string;
+  hospitalName?: string;
+};
+
+export type Pagination = {
+  limit: number;
+  offset: number;
+  total: number;
+  hasMore: boolean;
 };
 
 export type MemoryResponse = {
@@ -107,29 +114,97 @@ export type MemoryResponse = {
   related?: MemoryBriefingPart[];
 };
 
+export type DoctorRegistrationResponse = {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  role: string;
+  approved: boolean;
+};
+
 export const api = {
-  registerHospital(input: {
+  // Public doctor self-registration.
+  registerDoctor(input: {
     name: string;
     email: string;
+    department: string;
     password: string;
-  }): Promise<{ id: string; name: string; code: string; approved: boolean }> {
-    return request("/api/auth/register-hospital", {
+  }): Promise<DoctorRegistrationResponse> {
+    return request("/api/auth/register-doctor", {
       method: "POST",
       body: JSON.stringify(input)
     });
   },
-  requestAccess(patientId: string): Promise<RequestAccessResponse> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/consent-requests`, {
-      method: "POST"
+
+  // Doctor viewer (read-only, consent-gated).
+  listPatients(params?: { limit?: number; offset?: number }): Promise<{
+    patients: (Patient & { consent: boolean })[];
+    pagination: Pagination;
+  }> {
+    const query = new URLSearchParams();
+    if (params?.limit !== undefined) query.set("limit", String(params.limit));
+    if (params?.offset !== undefined) query.set("offset", String(params.offset));
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    return request(`/api/patients${suffix}`);
+  },
+  getPatient(patientId: string): Promise<{
+    patient: Patient;
+    consent: boolean;
+    records: PatientRecordSet | null;
+  }> {
+    return request(`/api/patients/${encodeURIComponent(patientId)}`);
+  },
+  getPatientVisits(
+    patientId: string,
+    params?: { limit?: number; offset?: number }
+  ): Promise<{ visits: Visit[]; pagination: Pagination }> {
+    const query = new URLSearchParams();
+    if (params?.limit !== undefined) query.set("limit", String(params.limit));
+    if (params?.offset !== undefined) query.set("offset", String(params.offset));
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    return request(`/api/patients/${encodeURIComponent(patientId)}/visits${suffix}`);
+  },
+
+  // Patient portal (own record only).
+  getPatientMe(): Promise<{ patient: Patient }> {
+    return request("/api/patient/me");
+  },
+  updatePatientProfile(patch: {
+    name?: string;
+    age?: number;
+    sex?: string;
+    summary?: string;
+    doctorId?: string;
+  }): Promise<{ patient: Patient }> {
+    return request("/api/patient/me", {
+      method: "PATCH",
+      body: JSON.stringify(patch)
     });
   },
-  check(
-    patientId: string,
-    payload: CheckPayload,
-    options?: { silent?: boolean }
-  ): Promise<CheckResponse> {
+  getOwnDoctors(): Promise<{ doctors: Doctor[] }> {
+    return request("/api/patient/doctors");
+  },
+  getOwnConsents(): Promise<{ doctors: Doctor[] }> {
+    return request("/api/patient/consents");
+  },
+  setOwnConsent(doctorId: string, granted: boolean): Promise<{
+    doctorId: string;
+    granted: boolean;
+  }> {
+    return request("/api/patient/consents", {
+      method: "PUT",
+      body: JSON.stringify({ doctorId, granted })
+    });
+  },
+  revokeOwnConsent(doctorId: string): Promise<{ granted: boolean }> {
+    return request(`/api/patient/consents/${encodeURIComponent(doctorId)}`, {
+      method: "DELETE"
+    });
+  },
+  check(payload: CheckPayload, options?: { silent?: boolean }): Promise<CheckResponse> {
     return request(
-      `/api/patients/${encodeURIComponent(patientId)}/check`,
+      "/api/patient/check",
       {
         method: "POST",
         body: JSON.stringify(payload)
@@ -137,35 +212,93 @@ export const api = {
       options
     );
   },
-  createVisit(patientId: string, payload: CreateVisitPayload): Promise<CreateVisitResponse> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/visits`, {
+  createVisit(payload: CreateVisitPayload): Promise<CreateVisitResponse> {
+    return request("/api/patient/visits", {
       method: "POST",
       body: JSON.stringify(payload)
+    });
+  },
+  updateVisit(visitId: string, patch: VisitPatch): Promise<Visit & { memoryStatus?: string }> {
+    return request(`/api/patient/visits/${encodeURIComponent(visitId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch)
+    });
+  },
+  deleteVisit(visitId: string): Promise<{ deleted: boolean; memoryStatus?: string }> {
+    return request(`/api/patient/visits/${encodeURIComponent(visitId)}`, {
+      method: "DELETE"
     });
   },
   updateMedicine(
     medicineId: string,
     patch: { status?: MedicineStatus; dose?: string }
-  ): Promise<{ id: string; memoryStatus?: string }> {
-    return request(`/api/medicines/${encodeURIComponent(medicineId)}`, {
+  ): Promise<Medicine & { memoryStatus?: string }> {
+    return request(`/api/patient/medicines/${encodeURIComponent(medicineId)}`, {
       method: "PATCH",
       body: JSON.stringify(patch)
     });
   },
-  getSummary(patientId: string, reason: string): Promise<SummaryResult> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/summary`, {
+  deleteMedicine(medicineId: string): Promise<{ deleted: boolean; memoryStatus?: string }> {
+    return request(`/api/patient/medicines/${encodeURIComponent(medicineId)}`, {
+      method: "DELETE"
+    });
+  },
+  addAllergy(input: {
+    name: string;
+    severity?: string;
+    recordedAt: string;
+  }): Promise<Allergy> {
+    return request("/api/patient/allergies", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+  deleteAllergy(allergyId: string): Promise<{ deleted: boolean }> {
+    return request(`/api/patient/allergies/${encodeURIComponent(allergyId)}`, {
+      method: "DELETE"
+    });
+  },
+  addTest(input: {
+    visitId: string;
+    name: string;
+    date: string;
+    result?: string;
+    status?: "ordered" | "completed";
+  }): Promise<DiagnosticTest> {
+    return request("/api/patient/tests", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+  updateTest(
+    testId: string,
+    patch: {
+      name?: string;
+      date?: string;
+      result?: string;
+      status?: "ordered" | "completed";
+    }
+  ): Promise<DiagnosticTest> {
+    return request(`/api/patient/tests/${encodeURIComponent(testId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch)
+    });
+  },
+  deleteTest(testId: string): Promise<{ deleted: boolean }> {
+    return request(`/api/patient/tests/${encodeURIComponent(testId)}`, {
+      method: "DELETE"
+    });
+  },
+  getOwnSummary(reason: string): Promise<SummaryResult> {
+    return request("/api/patient/summary", {
       method: "POST",
       body: JSON.stringify({ reason })
     });
   },
-  markIntention(
-    patientId: string,
-    intentionId: number,
-    status: "done" | "dropped"
-  ): Promise<{ ok: boolean }> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/memory/intention`, {
+  askOwnMemory(question: string): Promise<MemoryResponse> {
+    return request("/api/patient/memory", {
       method: "POST",
-      body: JSON.stringify({ id: intentionId, status })
+      body: JSON.stringify({ question })
     });
   },
   markOwnIntention(
@@ -177,50 +310,27 @@ export const api = {
       body: JSON.stringify({ id: intentionId, status })
     });
   },
-  askMemory(patientId: string, question: string): Promise<MemoryResponse> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/memory`, {
-      method: "POST",
-      body: JSON.stringify({ question })
-    });
-  },
-  deleteHistory(patientId: string): Promise<{
+  deleteOwnHistory(): Promise<{
     deleted: boolean;
     memoryErased?: boolean;
     memoryStatus?: string;
   }> {
-    return request(`/api/patients/${encodeURIComponent(patientId)}/history`, {
+    return request("/api/patient/history", {
       method: "DELETE"
     });
   },
-  approveHospital(
-    hospitalId: string,
-    name: string
-  ): Promise<{ id: string; name: string; code: string; approved: boolean }> {
-    return request(`/api/admin/hospitals/${encodeURIComponent(hospitalId)}/approve`, {
-      method: "POST",
-      body: JSON.stringify({ name })
-    });
-  },
-  rejectHospital(hospitalId: string): Promise<{ id: string; rejected: boolean }> {
-    return request(`/api/admin/hospitals/${encodeURIComponent(hospitalId)}/reject`, {
-      method: "POST"
-    });
-  },
-  updateHospital(
-    hospitalId: string,
-    patch: { name?: string; code?: string; approved?: boolean }
-  ): Promise<Hospital> {
-    return request(`/api/admin/hospitals/${encodeURIComponent(hospitalId)}`, {
-      method: "PATCH",
-      body: JSON.stringify(patch)
-    });
+
+  // Dev-only admin dashboard.
+  getAdminDoctors(): Promise<{ doctors: Doctor[] }> {
+    return request("/api/admin/doctors");
   },
   createDoctor(input: {
     name: string;
     email: string;
-    hospitalId: string;
     department: string;
     role?: "doctor" | "admin";
+    password: string;
+    approved?: boolean;
   }): Promise<Doctor> {
     return request("/api/admin/doctors", {
       method: "POST",
@@ -232,9 +342,10 @@ export const api = {
     patch: {
       name?: string;
       email?: string;
-      hospitalId?: string;
       department?: string;
       role?: "doctor" | "admin";
+      password?: string;
+      approved?: boolean;
     }
   ): Promise<Doctor> {
     return request(`/api/admin/doctors/${encodeURIComponent(doctorId)}`, {
@@ -247,29 +358,18 @@ export const api = {
       method: "DELETE"
     });
   },
-  createHospitalDoctor(input: {
-    name: string;
-    email: string;
-    department: string;
-  }): Promise<Doctor> {
-    return request("/api/hospital/doctors", {
-      method: "POST",
-      body: JSON.stringify(input)
+  approveDoctor(doctorId: string): Promise<Doctor> {
+    return request(`/api/admin/doctors/${encodeURIComponent(doctorId)}/approve`, {
+      method: "POST"
     });
   },
-  updateHospitalDoctor(
-    doctorId: string,
-    patch: { name?: string; email?: string; department?: string }
-  ): Promise<Doctor> {
-    return request(`/api/hospital/doctors/${encodeURIComponent(doctorId)}`, {
-      method: "PATCH",
-      body: JSON.stringify(patch)
+  rejectDoctor(doctorId: string): Promise<{ id: string; rejected: boolean }> {
+    return request(`/api/admin/doctors/${encodeURIComponent(doctorId)}/reject`, {
+      method: "POST"
     });
   },
-  deleteHospitalDoctor(doctorId: string): Promise<{ deleted: boolean }> {
-    return request(`/api/hospital/doctors/${encodeURIComponent(doctorId)}`, {
-      method: "DELETE"
-    });
+  getAdminPatients(): Promise<{ patients: Patient[] }> {
+    return request("/api/admin/patients");
   },
   createPatient(input: {
     name: string;
@@ -299,9 +399,9 @@ export const api = {
   },
   setAdminConsent(input: {
     patientId: string;
-    hospitalId: string;
+    doctorId: string;
     granted: boolean;
-  }): Promise<{ patientId: string; hospitalId: string; granted: boolean }> {
+  }): Promise<{ patientId: string; doctorId: string; granted: boolean }> {
     return request("/api/admin/consents", {
       method: "PUT",
       body: JSON.stringify(input)
@@ -310,7 +410,7 @@ export const api = {
   getAdminClinical(patientId: string): Promise<PatientRecordSet> {
     return request(`/api/admin/patients/${encodeURIComponent(patientId)}/clinical`);
   },
-  addAllergy(
+  addAdminAllergy(
     patientId: string,
     input: { name: string; severity?: string; recordedAt: string }
   ): Promise<Allergy> {
@@ -319,12 +419,12 @@ export const api = {
       body: JSON.stringify(input)
     });
   },
-  deleteAllergy(allergyId: string): Promise<{ deleted: boolean }> {
+  deleteAdminAllergy(allergyId: string): Promise<{ deleted: boolean }> {
     return request(`/api/admin/allergies/${encodeURIComponent(allergyId)}`, {
       method: "DELETE"
     });
   },
-  addTest(
+  addAdminTest(
     patientId: string,
     input: {
       visitId: string;
@@ -339,7 +439,7 @@ export const api = {
       body: JSON.stringify(input)
     });
   },
-  updateTest(
+  updateAdminTest(
     testId: string,
     patch: {
       name?: string;
@@ -353,72 +453,32 @@ export const api = {
       body: JSON.stringify(patch)
     });
   },
-  deleteTest(testId: string): Promise<{ deleted: boolean }> {
+  deleteAdminTest(testId: string): Promise<{ deleted: boolean }> {
     return request(`/api/admin/tests/${encodeURIComponent(testId)}`, {
       method: "DELETE"
     });
   },
-  deleteVisit(visitId: string): Promise<{ deleted: boolean }> {
+  deleteAdminVisit(visitId: string): Promise<{ deleted: boolean }> {
     return request(`/api/admin/visits/${encodeURIComponent(visitId)}`, {
       method: "DELETE"
     });
   },
-  deleteMedicine(medicineId: string): Promise<{ deleted: boolean }> {
+  updateAdminMedicine(
+    medicineId: string,
+    patch: { status?: MedicineStatus; dose?: string }
+  ): Promise<Medicine & { memoryStatus?: string }> {
     return request(`/api/admin/medicines/${encodeURIComponent(medicineId)}`, {
-      method: "DELETE"
-    });
-  },
-  // Phase 4: patient portal (own row only).
-  getPatientMe(): Promise<{ patient: Patient }> {
-    return request("/api/patient/me");
-  },
-  updatePatientProfile(patch: {
-    name?: string;
-    age?: number;
-    sex?: string;
-    summary?: string;
-  }): Promise<{ patient: Patient }> {
-    return request("/api/patient/me", {
       method: "PATCH",
       body: JSON.stringify(patch)
     });
   },
-  getPatientRequests(): Promise<{ requests: ApprovalRequest[] }> {
-    return request("/api/patient/requests");
-  },
-  decideRequest(
-    requestId: string,
-    decision: "approve" | "reject"
-  ): Promise<DecideRequestResponse> {
-    return request(`/api/patient/requests/${encodeURIComponent(requestId)}/decide`, {
-      method: "POST",
-      body: JSON.stringify({ decision })
-    });
-  },
-  getPatientConsents(): Promise<{ hospitals: Hospital[] }> {
-    return request("/api/patient/consents");
-  },
-  revokePatientConsent(hospitalId: string): Promise<{ granted: boolean }> {
-    return request(`/api/patient/consents/${encodeURIComponent(hospitalId)}`, {
+  deleteAdminMedicine(
+    medicineId: string
+  ): Promise<{ deleted: boolean; memoryStatus?: string }> {
+    return request(`/api/admin/medicines/${encodeURIComponent(medicineId)}`, {
       method: "DELETE"
     });
-  },
-  getOwnSummary(reason: string): Promise<SummaryResult> {
-    return request("/api/patient/summary", {
-      method: "POST",
-      body: JSON.stringify({ reason })
-    });
-  },
-  askOwnMemory(question: string): Promise<MemoryResponse> {
-    return request("/api/patient/memory", {
-      method: "POST",
-      body: JSON.stringify({ question })
-    });
-  },
-  // Phase 4: hospital-side request tracking.
-  getHospitalRequests(): Promise<{ requests: ApprovalRequest[] }> {
-    return request("/api/hospital/requests");
   }
 };
 
-export type { Doctor, Hospital, Medicine, Patient, Visit };
+export type { Doctor, Medicine, Patient, Visit };

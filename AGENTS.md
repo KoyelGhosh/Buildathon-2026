@@ -4,7 +4,7 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 
 ## Read before any task
 1. `README.md`: the product.
-2. `PLAN.md`: scope and schedule. `PHASES.md`: current phase spec (Phase 4 section governs patient/hospital account work). Do not build beyond them; do not invent flows they do not describe.
+2. `PLAN.md`: scope and schedule. `PHASES.md`: current phase spec (the v5 section at the end governs the current patient-owned record / doctor-account model). Do not build beyond them; do not invent flows they do not describe.
 3. `docs/progress.md`: done, next, broken.
 4. The doc for your task: `docs/architecture.md`, `docs/api.md`, `docs/geniffy.md`, `docs/fields.md` or `docs/demo.md`.
 5. For memory code, load the skill `mycuresync-memory`.
@@ -18,9 +18,8 @@ Patient record that travels between hospitals. Studio1 Buildathon 2026, PS-01. S
 - Keys stay server side in `.env.local`. Never commit or print them.
 - Only `lib/memory.ts` imports `geniffy`.
 - Check login and consent before any patient read or write.
-- Two account types only (Phase 4): patients (Google sign-in, own row only — never another patient's data) and hospitals (email+password). Doctors are directory names, never logins; the hospital credential holder enters records under the hospital identity.
-- Hospital-written records are approval requests until the patient approves them; never insert a visit directly from a hospital submit (see `PHASES.md` ## Phase 4 and `approval_requests` in `db/schema.sql`).
-- Only a visit's creator hospital may edit or delete that visit and its medicines.
+- Two account types only (v5): patients (Google sign-in, own row only — never another patient's data; they own and enter all clinical data) and doctors (email+password, admin-approved, read-only viewers who see only patients currently granting them consent via `consents(patient_id, doctor_id, granted)`). Hospital is only a free-text `hospitalName` on patient-entered visits; there is no hospital table, login or page.
+- No approval-request workflow. Patients enter visits, medicines, allergies and tests directly; doctors never write clinical data. The 30-second summary and "What do you remember?" memory ask are patient-side only.
 - Admin sign-in and dashboard stay dev-only and unchanged unless the task explicitly says otherwise.
 - PostgreSQL is the exact record. Alerts are decided by code from it.
 - Never log memory text or visit details.

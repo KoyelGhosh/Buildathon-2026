@@ -1,8 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { getHospitalAccountByEmail } from "@/lib/repositories/doctors";
-import { ensurePatientForGoogleLogin } from "@/lib/repositories/patients";
+import { getDoctorAccountByEmail } from "@/lib/repositories/doctors";
+import {
+  ensurePatientForGoogleLogin,
+  getPatientAccountByEmail
+} from "@/lib/repositories/patients";
 import { adminLoginEnabled, verifyAdminCredentials } from "@/lib/server/admin-auth";
 import { verifyPassword } from "@/lib/server/password-hash";
 
@@ -21,11 +24,12 @@ if (googleAuthConfigured) {
   );
 }
 
-// Phase 4: hospitals are email + password accounts. Doctors never log in.
+// Patients sign in with the email + password stored on their patient row
+// (seeded in patients.csv; Google-created patients can also use Google).
 providers.push(
   Credentials({
-    id: "hospital",
-    name: "Hospital account",
+    id: "patient",
+    name: "Patient account",
     credentials: {
       email: { label: "Email", type: "email" },
       password: { label: "Password", type: "password" }
@@ -35,16 +39,45 @@ providers.push(
       const password = typeof credentials?.password === "string" ? credentials.password : "";
       if (!email || !password) return null;
 
-      const account = await getHospitalAccountByEmail(email);
+      const account = await getPatientAccountByEmail(email);
       if (!account?.passwordHash) return null;
       if (!verifyPassword(password, account.passwordHash)) return null;
 
       return {
-        id: account.hospital.id,
-        name: account.hospital.name,
+        id: account.patient.id,
+        name: account.patient.name,
         email: email.toLowerCase(),
         image: null,
-        role: "hospital"
+        role: "patient"
+      };
+    }
+  })
+);
+
+// v5: doctors are email + password accounts approved by an administrator.
+providers.push(
+  Credentials({
+    id: "doctor",
+    name: "Doctor account",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" }
+    },
+    async authorize(credentials) {
+      const email = typeof credentials?.email === "string" ? credentials.email.trim() : "";
+      const password = typeof credentials?.password === "string" ? credentials.password : "";
+      if (!email || !password) return null;
+
+      const account = await getDoctorAccountByEmail(email);
+      if (!account?.passwordHash) return null;
+      if (!verifyPassword(password, account.passwordHash)) return null;
+
+      return {
+        id: account.doctor.id,
+        name: account.doctor.name,
+        email: email.toLowerCase(),
+        image: null,
+        role: "doctor"
       };
     }
   })

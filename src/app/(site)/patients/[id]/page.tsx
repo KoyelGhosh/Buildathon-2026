@@ -2,23 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/load";
 import { showTechNotes } from "@/lib/env";
-import {
-  getDoctors,
-  getHospitalNames
-} from "@/lib/repositories/doctors";
+import { getDoctors } from "@/lib/repositories/doctors";
 import { getRecordSet } from "@/lib/repositories/clinical";
 import {
   getConsent,
   getPatient,
-  listPatientsForHospital
+  listPatientsForDoctor
 } from "@/lib/repositories/patients";
+import { hospitalForDate, hospitalForTest, hospitalLabel } from "@/lib/hospital";
 import { getPatientProfile } from "@/lib/memory";
-import { requireHospital } from "@/lib/session";
-import { ConsentGate } from "@/components/patients/ConsentGate";
-import { MedicationTable } from "@/components/patients/MedicationTable";
+import { requireDoctor } from "@/lib/session";
 import { MemoryProfileCard } from "@/components/patients/MemoryProfileCard";
 import { PatientTimelineCard } from "@/components/patients/PatientTimelineCard";
-import { ForgetPatientButton } from "@/components/patients/ForgetPatientButton";
 import { PatientSwitcher } from "@/components/patients/PatientSwitcher";
 import {
   AlertBox,
@@ -28,48 +23,49 @@ import {
   PageHeader
 } from "@/components/ui/primitives";
 
+export const dynamic = "force-dynamic";
+
 export default async function PatientDetailPage({
   params
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const patient = await getPatient(id);
-  if (!patient) notFound();
-
-  const hospitalSession = await requireHospital();
+  const session = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.patientDetail;
 
-  if (!(await getConsent(patient.id, hospitalSession.hospitalId))) {
+  if (!(await getConsent(id, session.doctor.id))) {
     return (
-      <ConsentGate
-        title={copy.consentGateTitle}
-        body={copy.consentGateBody}
-        action={copy.consentGateAction}
-        sentLabel={copy.consentGateSent}
-        toastMessage={config.common.toasts.accessRequested}
-        patientId={patient.id}
-        patientName={patient.name}
-        hospitalName={hospitalSession.hospital.name}
-        errors={config.common.errors}
-      />
+      <>
+        <PageHeader
+          title={copy.noConsentTitle}
+          subtitle={copy.noConsentBody}
+          actions={
+            <Link href="/patients" className="btn btn-outline">
+              {copy.backLabel}
+            </Link>
+          }
+        />
+        <Card scroll="zoom-in">
+          <div className="card-body">
+            <AlertBox variant="neutral">{copy.noConsentBody}</AlertBox>
+          </div>
+        </Card>
+      </>
     );
   }
 
-  const [records, hospitalNames, doctors, patients] = await Promise.all([
+  const patient = await getPatient(id);
+  if (!patient) notFound();
+
+  const [records, doctors, patients] = await Promise.all([
     getRecordSet(patient.id),
-    getHospitalNames(),
     getDoctors(),
-    listPatientsForHospital(hospitalSession.hospitalId)
+    listPatientsForDoctor(session.doctor.id)
   ]);
   const doctorById = Object.fromEntries(doctors.map((item) => [item.id, item]));
-  const memoryProfile = await getPatientProfile(
-    patient.id,
-    patient.name,
-    records,
-    hospitalNames
-  );
+  const memoryProfile = await getPatientProfile(patient.id, patient.name, records);
 
   const drugGroups = config.alerts.drugGroups as Record<string, string[]>;
   function groupMembers(name: string): string {
@@ -105,15 +101,11 @@ export default async function PatientDetailPage({
                 {patient.space}
               </Badge>
             ) : null}
-            <Link href={`/patients/${patient.id}/visit`} className="btn btn-primary">
-              {copy.newVisitLabel}
-            </Link>
-            <Link href={`/patients/${patient.id}/summary`} className="btn btn-outline">
-              {copy.summaryLabel}
-            </Link>
           </>
         }
       />
+
+      <AlertBox variant="neutral">{copy.readOnlyNote}</AlertBox>
 
       <div className="grid-sidebar" data-scroll="zoom-in">
         <div className="stack">
@@ -137,16 +129,14 @@ export default async function PatientDetailPage({
                   );
                   const visitTests = records.tests.filter((test) => test.visitId === visit.id);
                   const visitAllergies = records.allergies.filter(
-                    (allergy) =>
-                      allergy.recordedAt === visit.date &&
-                      allergy.hospitalId === visit.hospitalId
+                    (allergy) => allergy.recordedAt === visit.date
                   );
                   return (
                     <div className="card visit-entry" key={visit.id}>
                       <div className="card-header">
                         <div className="card-header-row">
                           <strong>
-                            {visit.date} · {hospitalNames[visit.hospitalId] ?? visit.hospitalId}
+                            {visit.date} · {hospitalLabel(visit.hospitalName)}
                           </strong>
                           <Badge variant="primary">
                             {visitDoctor?.name ?? visit.doctorId}
@@ -191,12 +181,43 @@ export default async function PatientDetailPage({
               <h2 className="card-title">{copy.medicationsTitle}</h2>
               <p className="card-desc">{copy.medicationsDescription}</p>
             </div>
-            <MedicationTable
-              medicines={records.medicines}
-              copy={copy}
-              common={config.common}
-              hospitalNames={hospitalNames}
-            />
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    {copy.medHeaders.map((header) => (
+                      <th key={header}>{header}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.medicines.length === 0 ? (
+                    <tr>
+                      <td colSpan={copy.medHeaders.length}>{copy.noMedications}</td>
+                    </tr>
+                  ) : (
+                    records.medicines.map((medicine) => (
+                      <tr key={medicine.id}>
+                        <td>
+                          <strong>{medicine.name}</strong>
+                        </td>
+                        <td>{medicine.dose}</td>
+                        <td>{medicine.prescribedAt}</td>
+                        <td>
+                          <Badge
+                            variant={medicine.status === "active" ? "success" : "default"}
+                          >
+                            {medicine.status === "active"
+                              ? config.common.status.active
+                              : config.common.status.stopped}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </div>
 
@@ -221,7 +242,7 @@ export default async function PatientDetailPage({
                         .replace("{date}", allergy.recordedAt)
                         .replace(
                           "{hospital}",
-                          hospitalNames[allergy.hospitalId] ?? allergy.hospitalId
+                          hospitalLabel(hospitalForDate(records.visits, allergy.recordedAt))
                         )
                         .replace("{group}", groupMembers(allergy.name))}
                     </div>
@@ -245,7 +266,10 @@ export default async function PatientDetailPage({
                     <div style={{ fontSize: "0.875rem", marginTop: 2 }}>
                       {copy.testResultTemplate
                         .replace("{date}", test.date)
-                        .replace("{hospital}", hospitalNames[test.hospitalId] ?? test.hospitalId)
+                        .replace(
+                          "{hospital}",
+                          hospitalLabel(hospitalForTest(records.visits, test))
+                        )
                         .replace("{result}", test.result)}
                     </div>
                   </AlertBox>
@@ -261,18 +285,7 @@ export default async function PatientDetailPage({
             subject={patient.name}
           />
 
-          <PatientTimelineCard
-            records={records}
-            hospitalNames={hospitalNames}
-            copy={config.common.timeline}
-          />
-
-          <ForgetPatientButton
-            patientId={patient.id}
-            patientName={patient.name}
-            copy={copy}
-            common={config.common}
-          />
+          <PatientTimelineCard records={records} copy={config.common.timeline} />
         </div>
       </div>
     </>

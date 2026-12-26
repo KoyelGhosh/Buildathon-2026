@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import type { DoctorWithHospital, Patient } from "@/lib/config/types";
-import { getSessionDoctor, getSessionHospital, getSessionPatient, getSessionRole, type HospitalSession } from "@/lib/session";
+import type { Doctor, Patient } from "@/lib/config/types";
+import { getSessionDoctor, getSessionPatient, getSessionRole } from "@/lib/session";
 import { getConsent } from "@/lib/repositories/patients";
 import { idSchema } from "@/lib/validation";
 
@@ -34,7 +34,6 @@ export type ApiLogContext = {
   requestId: string;
   doctorId?: string;
   patientId?: string;
-  hospitalId?: string;
 };
 
 export function apiError(
@@ -46,13 +45,16 @@ export function apiError(
 }
 
 /**
- * Hospital principal for every clinical endpoint. Patient sessions fail
- * closed here (403), so no doctor API can ever serve another patient's data.
- * Admin sessions keep acting through the impersonated doctor's hospital.
+ * Doctor principal for every clinical endpoint. Patient sessions fail closed
+ * here (403), so no doctor API can ever serve another patient's data. Admin
+ * sessions act through the impersonated doctor.
  */
-export async function requireApiHospital(
+export async function requireApiDoctor(
   log?: ApiLogContext
-): Promise<{ hospital: HospitalSession; error?: never } | { hospital?: never; error: NextResponse }> {
+): Promise<
+  | { doctor: Doctor; isAdmin: boolean; error?: never }
+  | { doctor?: never; isAdmin?: never; error: NextResponse }
+> {
   const role = await getSessionRole();
   if (!role) return { error: apiError("UNAUTHORIZED", 401) };
   if (role === "patient") return { error: apiError("FORBIDDEN", 403) };
@@ -60,28 +62,17 @@ export async function requireApiHospital(
   if (role === "admin") {
     const doctor = await getSessionDoctor();
     if (!doctor) return { error: apiError("FORBIDDEN", 403) };
-    if (log) {
-      log.doctorId = doctor.id;
-      log.hospitalId = doctor.hospitalId;
-    }
-    return {
-      hospital: {
-        hospitalId: doctor.hospitalId,
-        hospital: doctor.hospital,
-        hospitalEmail: doctor.email,
-        isAdmin: true,
-        doctorId: doctor.id
-      }
-    };
+    if (log) log.doctorId = doctor.id;
+    return { doctor, isAdmin: true };
   }
 
-  const hospitalSession = await getSessionHospital();
-  if (!hospitalSession) return { error: apiError("UNAUTHORIZED", 401) };
-  if (log) log.hospitalId = hospitalSession.hospitalId;
-  if (!hospitalSession.hospital.approved) {
+  const doctor = await getSessionDoctor();
+  if (!doctor) return { error: apiError("UNAUTHORIZED", 401) };
+  if (log) log.doctorId = doctor.id;
+  if (!doctor.approved) {
     return { error: apiError("PENDING_APPROVAL", 403) };
   }
-  return { hospital: hospitalSession };
+  return { doctor, isAdmin: false };
 }
 
 /** Patient principal; every other role is refused (own row only). */
@@ -109,37 +100,36 @@ export async function requireApiAdmin(): Promise<
 
 /**
  * Admin session plus the doctor row it resolves to (the impersonated doctor).
- * Clinical admin operations use that doctor's hospital for consent checks, so
- * admin sign-in never bypasses patient consent.
+ * Clinical admin operations use that doctor's id for consent checks, so admin
+ * sign-in never bypasses patient consent.
  */
 export async function requireApiAdminDoctor(
   log?: ApiLogContext
 ): Promise<
-  | { admin: { email: string }; doctor: DoctorWithHospital; error?: never }
+  | { admin: { email: string }; doctor: Doctor; error?: never }
   | { admin?: never; doctor?: never; error: NextResponse }
 > {
   const adminResult = await requireApiAdmin();
   if (adminResult.error) return adminResult;
   const doctor = await getSessionDoctor();
   if (!doctor) return { error: apiError("UNAUTHORIZED", 401) };
-  if (log) {
-    log.doctorId = doctor.id;
-    log.hospitalId = doctor.hospitalId;
-  }
+  if (log) log.doctorId = doctor.id;
   return { admin: adminResult.admin, doctor };
 }
 
 export async function requireApiConsent(
-  hospitalId: string,
+  doctorId: string,
   patientId: string
 ): Promise<NextResponse | null> {
-  if (!(await getConsent(patientId, hospitalId))) {
+  if (!(await getConsent(patientId, doctorId))) {
     return apiError("FORBIDDEN_CONSENT", 403);
   }
   return null;
 }
 
-export function zodFields(error: { issues: { path: PropertyKey[]; message: string }[] }): Record<string, string> {
+export function zodFields(error: {
+  issues: { path: PropertyKey[]; message: string }[];
+}): Record<string, string> {
   const fields: Record<string, string> = {};
   for (const issue of error.issues) {
     const key = issue.path.map(String).join(".") || "form";
@@ -202,6 +192,7 @@ function mapServerError(error: unknown): NextResponse {
     error && typeof error === "object" && "code" in error
       ? String((error as { code?: unknown }).code ?? "")
       : "";
+  if (code === "23505" || code === "23503") return apiError("CONFLICT", 409);
   const isDatabaseIssue =
     message.includes("neon_database_url") ||
     message.includes("fetch failed") ||
@@ -227,18 +218,22 @@ type ApiHandler<P> = (
 
 /**
  * Wrap a route handler with request logging and generic error mapping.
- * Logs method, route pattern, status, duration, request id, doctor/hospital id
+ * Logs method, route pattern, status, duration, request id, doctor/patient id
  * and error code only. Never logs request or response bodies.
  */
 export function withApi<P extends Record<string, string>>(route: string, handler: ApiHandler<P>) {
-  return async (request: Request, context: { params: Promise<P> }): Promise<NextResponse> => {
+  return async (request: Request, context?: { params: Promise<P> }): Promise<NextResponse> => {
     const startedAt = Date.now();
     const requestId = crypto.randomUUID();
     const log: ApiLogContext = { requestId };
     let response: NextResponse;
 
     try {
-      response = await handler(request, context, log);
+      response = await handler(
+        request,
+        context ?? ({ params: Promise.resolve({} as P) } as { params: Promise<P> }),
+        log
+      );
     } catch (error) {
       response = mapServerError(error);
     }
@@ -263,7 +258,6 @@ export function withApi<P extends Record<string, string>>(route: string, handler
         status: response.status,
         durationMs: Date.now() - startedAt,
         doctorId: log.doctorId ?? null,
-        hospitalId: log.hospitalId ?? null,
         patientId: log.patientId ?? null,
         errorCode
       })
@@ -272,17 +266,14 @@ export function withApi<P extends Record<string, string>>(route: string, handler
   };
 }
 
-/** Audit-style log for consent changes, history deletion and approval decisions. */
+/** Audit-style log for consent changes and history deletion. */
 export function auditLog(
-  event: "consent_update" | "patient_history_delete" | "approval_decision",
+  event: "consent_update" | "patient_history_delete",
   fields: {
     requestId?: string;
     doctorId?: string | null;
-    hospitalId: string;
     patientId: string;
     granted?: boolean;
-    requestKind?: string;
-    decision?: "approve" | "reject";
   }
 ): void {
   console.info(

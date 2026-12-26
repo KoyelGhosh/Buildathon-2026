@@ -1,9 +1,9 @@
-id,name,age,sex,summary,email,created_at
-PAT-31E7EE2F,Sohini Chatterjee,46,Female,Penicillin allergy · recurrent dry cough · followed across two hospitals,sohini.chatterjee@example.com,2026-08-14
-PAT-AE1557D1,Debashish Banerjee,62,Male,Type 2 diabetes and hypertension · quarterly review,debashish.banerjee@example.com,2026-06-03
-PAT-10F700F2,Rukhsana Parvin,34,Female,Sulfa allergy · healing left wrist fracture after roadside fall,rukhsana.parvin@example.com,2026-09-21
-PAT-E7491D37,Anirban Mukherjee,58,Male,Atrial fibrillation on anticoagulant · hypertension,anirban.mukherjee@example.com,2026-05-19
-PAT-7FBA6EC4,Ishani Sengupta,9,Female,Paediatric asthma · dust mite sensitivity,ishani.sengupta@example.com,2026-07-08
-PAT-C1775D7F,Madhabi Santra,51,Female,Hypothyroidism with iron deficiency anaemia,madhabi.santra@example.com,2026-04-27
-PAT-F3511A5E,Sourav Dutta,29,Male,Acute gastroenteritis · no known drug allergies,sourav.dutta@example.com,2026-10-11
-PAT-2046192F,Tumpa Halder,41,Female,Chronic migraine · gastritis · under review,tumpa.halder@example.com,2026-09-02
+id,name,age,sex,summary,email,password,password_hash,created_at
+PAT-31E7EE2F,Sohini Chatterjee,46,Female,Penicillin allergy · recurrent dry cough · followed across two clinics,sayantanbharati611@gmail.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-08-14
+PAT-AE1557D1,Debashish Banerjee,62,Male,Type 2 diabetes and hypertension · quarterly review,debashish.banerjee@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-06-03
+PAT-10F700F2,Rukhsana Parvin,34,Female,Sulfa allergy · healing left wrist fracture after roadside fall,rukhsana.parvin@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-09-21
+PAT-E7491D37,Anirban Mukherjee,58,Male,Atrial fibrillation on anticoagulant · hypertension,anirban.mukherjee@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-05-19
+PAT-7FBA6EC4,Ishani Sengupta,9,Female,Paediatric asthma · dust mite sensitivity,ishani.sengupta@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-07-08
+PAT-C1775D7F,Madhabi Santra,51,Female,Hypothyroidism with iron deficiency anaemia,madhabi.santra@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-04-27
+PAT-F3511A5E,Sourav Dutta,29,Male,Acute gastroenteritis · no known drug allergies,sourav.dutta@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-10-11
+PAT-2046192F,Tumpa Halder,41,Female,Chronic migraine · gastritis · under review,tumpa.halder@example.com,Patient@2026,scrypt$16384$8$1$6Zsw_kZwghXkTT5dWEIzKA$tgov6fTG_vPYakuNKe5dblpwPbiV2K4IosbURYM6rmYNtN9FaQNe4bfjv0SJzP9m5N2SiZjq1CRDJf7sK7dyCg,2026-09-02

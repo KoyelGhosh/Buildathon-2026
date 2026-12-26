@@ -1,19 +1,19 @@
 import type { AppConfig } from "@/lib/config/types";
 
-export type NavAudience = "signedOut" | "hospital" | "patient" | "admin";
+export type NavAudience = "signedOut" | "doctor" | "patient" | "admin";
 
 const AUDIENCE_ITEMS: Record<NavAudience, string[]> = {
   signedOut: ["overview", "login"],
-  hospital: ["overview", "patients", "newVisit", "summary"],
-  admin: ["overview", "patients", "newVisit", "summary"],
-  patient: ["overview", "patientProfile", "patientRequests", "patientSummary", "patientHospitals"]
+  doctor: ["overview", "patients"],
+  admin: ["overview", "patients"],
+  patient: ["overview", "patientProfile", "patientDoctors", "patientSummary"]
 };
 
 /**
- * Nav visibility by principal: patients only see their own portal, hospitals
- * see the clinical screens, signed-out users only Overview + Login. Kept in a
- * plain module (not a Client Component) so both the client sidebar and the
- * server footer can import it.
+ * Nav visibility by principal: patients only see their own portal, doctors
+ * see the read-only patient list, signed-out users only Overview + Login.
+ * Kept in a plain module (not a Client Component) so both the client sidebar
+ * and the server footer can import it.
  */
 export function visibleNavItems(
   items: AppConfig["navigation"]["items"],

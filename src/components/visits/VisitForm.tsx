@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import type { Alert, AppConfig, MedicineStatus } from "@/lib/config/types";
-import { ApiError, api } from "@/lib/api-client";
+import { ApiError, api, type CheckPayload, type CreateVisitPayload } from "@/lib/api-client";
 import { startDictation, type DictationLang } from "@/lib/client/dictation";
 import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
@@ -22,6 +21,7 @@ type CommonCopy = AppConfig["common"];
 
 type FormState = {
   doctorId: string;
+  hospitalName: string;
   date: string;
   reason: string;
   diagnosis: string;
@@ -36,30 +36,21 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function fill(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key) =>
-    key in values ? values[key] : match
-  );
-}
-
 export function VisitForm({
-  patient,
   doctors,
-  hospitalName,
   copy,
   common,
   features
 }: {
-  patient: { id: string; name: string; age: number | null };
-  doctors: { id: string; name: string }[];
-  hospitalName: string;
+  doctors: { id: string; name: string; department?: string }[];
   copy: NewVisitCopy;
   common: CommonCopy;
   features: AppConfig["features"];
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<FormState>({
-    doctorId: doctors[0]?.id ?? "",
+  const emptyForm = (doctorId = doctors[0]?.id ?? ""): FormState => ({
+    doctorId,
+    hospitalName: "",
     date: today(),
     reason: "",
     diagnosis: "",
@@ -69,6 +60,7 @@ export function VisitForm({
     allergy: "",
     test: ""
   });
+  const [form, setForm] = useState<FormState>(() => emptyForm());
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [factPreview, setFactPreview] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -79,9 +71,10 @@ export function VisitForm({
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function payload() {
+  function checkPayload(): CheckPayload {
     return {
       date: form.date,
+      hospitalName: form.hospitalName.trim() || undefined,
       medicine: form.medicineName.trim()
         ? {
             name: form.medicineName.trim(),
@@ -91,6 +84,28 @@ export function VisitForm({
         : null,
       allergy: form.allergy,
       test: form.test
+    };
+  }
+
+  function submitPayload(): CreateVisitPayload {
+    return {
+      doctorId: form.doctorId,
+      hospitalName: form.hospitalName.trim(),
+      date: form.date,
+      reason: form.reason.trim(),
+      diagnosis: form.diagnosis.trim(),
+      medicine: form.medicineName.trim()
+        ? {
+            name: form.medicineName.trim(),
+            dose: form.medicineDose.trim(),
+            status: form.medicineStatus
+          }
+        : null,
+      allergies: form.allergy
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+      test: form.test.trim() ? { name: form.test.trim() } : null
     };
   }
 
@@ -109,7 +124,7 @@ export function VisitForm({
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const result = await api.check(patient.id, payload(), { silent: true });
+        const result = await api.check(checkPayload(), { silent: true });
         if (!cancelled) {
           setAlerts(result.alerts);
           setFactPreview(result.factPreview);
@@ -124,7 +139,8 @@ export function VisitForm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    patient.id,
+    form.doctorId,
+    form.hospitalName,
     form.date,
     form.reason,
     form.diagnosis,
@@ -141,16 +157,14 @@ export function VisitForm({
         <div className="card-body stack">
           <strong>{copy.noDoctorsTitle}</strong>
           <p className="card-desc">{copy.noDoctorsBody}</p>
-          <Link href="/hospital/doctors" className="btn btn-primary" style={{ width: "fit-content" }}>
-            {copy.noDoctorsLinkLabel}
-          </Link>
         </div>
       </Card>
     );
   }
 
-  async function runCheck(notify: boolean) {    try {
-      const result = await api.check(patient.id, payload());
+  async function runCheck(notify: boolean) {
+    try {
+      const result = await api.check(checkPayload());
       setAlerts(result.alerts);
       setFactPreview(result.factPreview);
       if (notify) {
@@ -164,6 +178,7 @@ export function VisitForm({
 
   async function submit() {
     const errors: Record<string, string> = {};
+    if (!form.hospitalName.trim()) errors.hospitalName = copy.validation.hospitalName;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) errors.date = copy.validation.date;
     if (!form.doctorId) errors.doctorId = copy.validation.doctor;
     if (!form.reason.trim()) errors.reason = copy.validation.reason;
@@ -179,28 +194,17 @@ export function VisitForm({
 
     setSaving(true);
     try {
-      await api.createVisit(patient.id, {
-        doctorId: form.doctorId,
-        date: form.date,
-        reason: form.reason.trim(),
-        diagnosis: form.diagnosis.trim(),
-        medicine: form.medicineName.trim()
-          ? {
-              name: form.medicineName.trim(),
-              dose: form.medicineDose.trim(),
-              status: form.medicineStatus
-            }
-          : null,
-        allergies: form.allergy
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean),
-        test: form.test.trim() ? { name: form.test.trim() } : null
-      });
-      toast.success(
-        fill(common.toasts.visitSubmitted, { patient: patient.name })
-      );
-      router.push(`/patients/${patient.id}`);
+      const result = await api.createVisit(submitPayload());
+      if (result.memoryStatus === common.status.memoryUnavailable) {
+        toast.warning(common.toasts.savedMemoryUnavailable);
+      } else {
+        toast.success(common.toasts.visitSavedPlain);
+      }
+      setForm(emptyForm(form.doctorId));
+      setAlerts([]);
+      setFactPreview([]);
+      setFieldErrors({});
+      router.refresh();
     } catch (error) {
       if (error instanceof ApiError && error.fields) setFieldErrors(error.fields);
       notifyError(error, common.errors);
@@ -225,6 +229,7 @@ export function VisitForm({
   function loadPreset(values: NewVisitCopy["presets"][number]["values"]) {
     setForm({
       doctorId: form.doctorId,
+      hospitalName: values.hospitalName,
       date: values.date,
       reason: values.reason,
       diagnosis: values.diagnosis,
@@ -243,7 +248,7 @@ export function VisitForm({
         <div className="card-header">
           <div className="card-header-row">
             <h2 className="card-title">{copy.formTitle}</h2>
-            <Badge variant="primary">{hospitalName}</Badge>
+            <Badge variant="primary">{copy.badge}</Badge>
           </div>
           {showTechNotes ? <p className="card-desc">{copy.memoryNote}</p> : null}
         </div>
@@ -283,21 +288,36 @@ export function VisitForm({
             </div>
           </div>
 
-          <Field label={copy.doctorLabel} required error={fieldErrors.doctorId}>
-            <select
-              className="select"
-              value={form.doctorId}
-              aria-label={copy.doctorLabel}
-              onChange={(event) => update("doctorId", event.target.value)}
+          <div className="grid-2">
+            <Field
+              label={copy.fields.hospitalName.label}
+              required
+              error={fieldErrors.hospitalName}
             >
-              <option value="">{copy.doctorPlaceholder}</option>
-              {doctors.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {doctor.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+              <input
+                className="input"
+                value={form.hospitalName}
+                placeholder={copy.fields.hospitalName.placeholder}
+                maxLength={120}
+                onChange={(event) => update("hospitalName", event.target.value)}
+              />
+            </Field>
+            <Field label={copy.doctorLabel} required error={fieldErrors.doctorId}>
+              <select
+                className="select"
+                value={form.doctorId}
+                aria-label={copy.doctorLabel}
+                onChange={(event) => update("doctorId", event.target.value)}
+              >
+                <option value="">{copy.doctorPlaceholder}</option>
+                {doctors.map((doctor) => (
+                  <option key={doctor.id} value={doctor.id}>
+                    {doctor.department ? `${doctor.name} · ${doctor.department}` : doctor.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
 
           <div className="grid-2">
             <Field label={copy.fields.date.label} required error={fieldErrors.date}>
@@ -341,10 +361,10 @@ export function VisitForm({
               <button
                 type="button"
                 className="btn btn-secondary dictate-btn"
-              onClick={() => dictate("diagnosis")}
-            >
-              {common.voice.dictateLabel}
-            </button>
+                onClick={() => dictate("diagnosis")}
+              >
+                {common.voice.dictateLabel}
+              </button>
             }
           >
             <textarea
@@ -411,7 +431,11 @@ export function VisitForm({
 
           <div id="liveAlertsBox" className="stack" style={{ gap: "0.55rem" }}>
             {alerts.map((alert) => (
-              <AlertBox key={`${alert.type}-${alert.message}`} variant={alert.severity} title={alert.title}>
+              <AlertBox
+                key={`${alert.type}-${alert.message}`}
+                variant={alert.severity}
+                title={alert.title}
+              >
                 {alert.message}
               </AlertBox>
             ))}

@@ -8,26 +8,30 @@ import { api } from "@/lib/api-client";
 import { notifyError } from "@/lib/client/notify";
 import { Badge } from "@/components/ui/primitives";
 
+type ClinicalCopy = AppConfig["pages"]["patientPortal"]["clinical"];
+
 function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, key) =>
     key in values ? values[key] : match
   );
 }
 
+/** Patient-owned medicines table: dose correction, stop/reactivate and delete. */
 export function MedicationTable({
   medicines,
   copy,
   common,
-  hospitalNames
+  deletedToast
 }: {
   medicines: Medicine[];
-  copy: AppConfig["pages"]["patientDetail"];
+  copy: ClinicalCopy["medicines"];
   common: AppConfig["common"];
-  hospitalNames: Record<string, string>;
+  deletedToast: string;
 }) {
   const router = useRouter();
   const [doses, setDoses] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     setDoses(Object.fromEntries(medicines.map((medicine) => [medicine.id, medicine.dose])));
@@ -74,12 +78,30 @@ export function MedicationTable({
     }
   }
 
+  async function remove(medicine: Medicine) {
+    setPending(medicine.id);
+    try {
+      const result = await api.deleteMedicine(medicine.id);
+      if (result.memoryStatus === common.status.memoryUnavailable) {
+        toast.warning(common.toasts.savedMemoryUnavailable);
+      } else {
+        toast.success(deletedToast);
+      }
+      setConfirmDeleteId(null);
+      router.refresh();
+    } catch (error) {
+      notifyError(error, common.errors);
+    } finally {
+      setPending(null);
+    }
+  }
+
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            {copy.medHeaders.map((header) => (
+            {copy.headers.map((header) => (
               <th key={header}>{header}</th>
             ))}
           </tr>
@@ -87,7 +109,7 @@ export function MedicationTable({
         <tbody>
           {medicines.length === 0 ? (
             <tr>
-              <td colSpan={copy.medHeaders.length}>{copy.noMedications}</td>
+              <td colSpan={copy.headers.length}>{copy.noMedications}</td>
             </tr>
           ) : (
             medicines.map((medicine) => (
@@ -110,9 +132,7 @@ export function MedicationTable({
                     disabled={pending === medicine.id}
                   />
                 </td>
-                <td>
-                  {hospitalNames[medicine.hospitalId] ?? medicine.hospitalId} ({medicine.prescribedAt})
-                </td>
+                <td>{medicine.prescribedAt}</td>
                 <td>
                   <Badge variant={medicine.status === "active" ? "success" : "default"}>
                     {medicine.status === "active"
@@ -121,14 +141,50 @@ export function MedicationTable({
                   </Badge>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline"
-                    disabled={pending === medicine.id}
-                    onClick={() => toggleStatus(medicine)}
-                  >
-                    {medicine.status === "active" ? copy.stopLabel : copy.reactivateLabel}
-                  </button>
+                  {confirmDeleteId === medicine.id ? (
+                    <div className="inline-actions">
+                      <span style={{ fontSize: "0.875rem", color: "var(--signal-danger)" }}>
+                        {copy.deleteConfirm}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-danger"
+                        disabled={pending === medicine.id}
+                        onClick={() => remove(medicine)}
+                      >
+                        {copy.deleteConfirmLabel}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        disabled={pending === medicine.id}
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        {copy.cancelLabel}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="inline-actions">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        disabled={pending === medicine.id}
+                        onClick={() => toggleStatus(medicine)}
+                      >
+                        {medicine.status === "active"
+                          ? copy.stopLabel
+                          : copy.reactivateLabel}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        disabled={pending === medicine.id}
+                        onClick={() => setConfirmDeleteId(medicine.id)}
+                      >
+                        {copy.deleteLabel}
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))

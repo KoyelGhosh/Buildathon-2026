@@ -13,6 +13,7 @@ export type CreateVisitInput = {
   date: string;
   reason: string;
   diagnosis: string;
+  hospitalName: string;
   medicine?: { name: string; dose: string; status: MedicineStatus } | null;
   allergies: string[];
   test?: { name: string; result?: string } | null;
@@ -21,8 +22,8 @@ export type CreateVisitInput = {
 type VisitRow = {
   id: string;
   patient_id: string;
-  hospital_id: string;
   doctor_id: string;
+  hospital_name: string;
   date: unknown;
   reason: string;
   diagnosis: string;
@@ -37,7 +38,6 @@ type MedicineRow = {
   dose: string;
   status: MedicineStatus;
   prescribed_at: unknown;
-  hospital_id: string;
 };
 
 type AllergyRow = {
@@ -46,7 +46,6 @@ type AllergyRow = {
   name: string;
   severity: string;
   recorded_at: unknown;
-  hospital_id: string;
 };
 
 type TestRow = {
@@ -56,22 +55,20 @@ type TestRow = {
   name: string;
   date: unknown;
   result: string;
-  hospital_id: string;
   status: string;
 };
 
-const VISIT_COLUMNS = "id, patient_id, hospital_id, doctor_id, date, reason, diagnosis, created_at";
-const MEDICINE_COLUMNS =
-  "id, patient_id, visit_id, name, dose, status, prescribed_at, hospital_id";
-const ALLERGY_COLUMNS = "id, patient_id, name, severity, recorded_at, hospital_id";
-const TEST_COLUMNS = "id, patient_id, visit_id, name, date, result, hospital_id, status";
+const VISIT_COLUMNS = "id, patient_id, doctor_id, hospital_name, date, reason, diagnosis, created_at";
+const MEDICINE_COLUMNS = "id, patient_id, visit_id, name, dose, status, prescribed_at";
+const ALLERGY_COLUMNS = "id, patient_id, name, severity, recorded_at";
+const TEST_COLUMNS = "id, patient_id, visit_id, name, date, result, status";
 
 function toVisit(row: VisitRow): Visit {
   return {
     id: row.id,
     patientId: row.patient_id,
-    hospitalId: row.hospital_id,
     doctorId: row.doctor_id,
+    hospitalName: row.hospital_name ?? "",
     date: dateString(row.date),
     reason: row.reason,
     diagnosis: row.diagnosis,
@@ -87,8 +84,7 @@ function toMedicine(row: MedicineRow): Medicine {
     name: row.name,
     dose: row.dose,
     status: row.status,
-    prescribedAt: dateString(row.prescribed_at),
-    hospitalId: row.hospital_id
+    prescribedAt: dateString(row.prescribed_at)
   };
 }
 
@@ -98,8 +94,7 @@ function toAllergy(row: AllergyRow): Allergy {
     patientId: row.patient_id,
     name: row.name,
     severity: row.severity,
-    recordedAt: dateString(row.recorded_at),
-    hospitalId: row.hospital_id
+    recordedAt: dateString(row.recorded_at)
   };
 }
 
@@ -111,7 +106,6 @@ function toTest(row: TestRow): DiagnosticTest {
     name: row.name,
     date: dateString(row.date),
     result: row.result,
-    hospitalId: row.hospital_id,
     status: row.status
   };
 }
@@ -232,7 +226,6 @@ export async function getRecordSet(patientId: string): Promise<PatientRecordSet>
 export async function createVisit(
   input: CreateVisitInput & {
     patientId: string;
-    hospitalId: string;
     doctorId: string;
   }
 ): Promise<{ visit: Visit; medicine: Medicine | null; allergies: Allergy[]; test: DiagnosticTest | null }> {
@@ -243,8 +236,8 @@ export async function createVisit(
 
   const queries = [
     sql`
-      INSERT INTO visits (id, patient_id, hospital_id, doctor_id, date, reason, diagnosis)
-      VALUES (${visitId}, ${input.patientId}, ${input.hospitalId}, ${input.doctorId}, ${input.date}, ${input.reason}, ${input.diagnosis})
+      INSERT INTO visits (id, patient_id, doctor_id, hospital_name, date, reason, diagnosis)
+      VALUES (${visitId}, ${input.patientId}, ${input.doctorId}, ${input.hospitalName.trim()}, ${input.date}, ${input.reason}, ${input.diagnosis})
       RETURNING ${sql.unsafe(VISIT_COLUMNS)}
     `
   ];
@@ -252,16 +245,16 @@ export async function createVisit(
   const hasMedicine = Boolean(input.medicine?.name);
   if (hasMedicine && input.medicine) {
     queries.push(sql`
-      INSERT INTO medicines (id, patient_id, visit_id, name, dose, status, prescribed_at, hospital_id)
-      VALUES (${`MED-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.medicine.name}, ${input.medicine.dose}, ${input.medicine.status}, ${input.date}, ${input.hospitalId})
+      INSERT INTO medicines (id, patient_id, visit_id, name, dose, status, prescribed_at)
+      VALUES (${`MED-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.medicine.name}, ${input.medicine.dose}, ${input.medicine.status}, ${input.date})
       RETURNING ${sql.unsafe(MEDICINE_COLUMNS)}
     `);
   }
 
   for (const name of allergyNames) {
     queries.push(sql`
-      INSERT INTO allergies (id, patient_id, name, severity, recorded_at, hospital_id)
-      VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${name}, 'Recorded', ${input.date}, ${input.hospitalId})
+      INSERT INTO allergies (id, patient_id, name, severity, recorded_at)
+      VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${name}, 'Recorded', ${input.date})
       RETURNING ${sql.unsafe(ALLERGY_COLUMNS)}
     `);
   }
@@ -269,8 +262,8 @@ export async function createVisit(
   const hasTest = Boolean(input.test?.name);
   if (hasTest && input.test) {
     queries.push(sql`
-      INSERT INTO tests (id, patient_id, visit_id, name, date, result, hospital_id, status)
-      VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.test.name}, ${input.date}, ${testResult ?? "ordered"}, ${input.hospitalId}, ${testResult ? "completed" : "ordered"})
+      INSERT INTO tests (id, patient_id, visit_id, name, date, result, status)
+      VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${visitId}, ${input.test.name}, ${input.date}, ${testResult ?? "ordered"}, ${testResult ? "completed" : "ordered"})
       RETURNING ${sql.unsafe(TEST_COLUMNS)}
     `);
   }
@@ -278,8 +271,7 @@ export async function createVisit(
   const results = (await sql.transaction(queries)) as unknown[][];
   let index = 0;
   const visit = toVisit(results[index++][0] as VisitRow);
-  const medicine =
-    hasMedicine ? toMedicine(results[index++][0] as MedicineRow) : null;
+  const medicine = hasMedicine ? toMedicine(results[index++][0] as MedicineRow) : null;
   const allergies: Allergy[] = [];
   for (let i = 0; i < allergyNames.length; i++) {
     allergies.push(toAllergy(results[index++][0] as AllergyRow));
@@ -373,7 +365,13 @@ export async function deleteVisit(id: string): Promise<boolean> {
 
 export async function updateVisit(
   id: string,
-  patch: { date?: string; reason?: string; diagnosis?: string; doctorId?: string }
+  patch: {
+    date?: string;
+    reason?: string;
+    diagnosis?: string;
+    doctorId?: string;
+    hospitalName?: string;
+  }
 ): Promise<Visit | null> {
   const sql = getSql();
   const sets: string[] = [];
@@ -382,11 +380,16 @@ export async function updateVisit(
     [patch.date, "date"],
     [patch.reason, "reason"],
     [patch.diagnosis, "diagnosis"],
-    [patch.doctorId, "doctor_id"]
+    [patch.doctorId, "doctor_id"],
+    [patch.hospitalName, "hospital_name"]
   ];
   for (const [value, column] of fields) {
     if (value !== undefined) {
-      values.push(column === "reason" || column === "diagnosis" ? value.trim() : value);
+      values.push(
+        column === "reason" || column === "diagnosis" || column === "hospitalName"
+          ? value.trim()
+          : value
+      );
       sets.push(`${column} = $${values.length}`);
     }
   }
@@ -410,15 +413,14 @@ export async function deleteMedicine(id: string): Promise<boolean> {
 
 export async function addAllergy(input: {
   patientId: string;
-  hospitalId: string;
   name: string;
   severity: string;
   recordedAt: string;
 }): Promise<Allergy> {
   const sql = getSql();
   const rows = (await sql`
-    INSERT INTO allergies (id, patient_id, name, severity, recorded_at, hospital_id)
-    VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${input.name.trim()}, ${input.severity.trim()}, ${input.recordedAt}, ${input.hospitalId})
+    INSERT INTO allergies (id, patient_id, name, severity, recorded_at)
+    VALUES (${`ALG-${crypto.randomUUID()}`}, ${input.patientId}, ${input.name.trim()}, ${input.severity.trim()}, ${input.recordedAt})
     RETURNING ${sql.unsafe(ALLERGY_COLUMNS)}
   `) as AllergyRow[];
   return toAllergy(rows[0]);
@@ -434,7 +436,6 @@ export async function deleteAllergy(id: string): Promise<boolean> {
 
 export async function addTest(input: {
   patientId: string;
-  hospitalId: string;
   visitId: string;
   name: string;
   date: string;
@@ -443,8 +444,8 @@ export async function addTest(input: {
 }): Promise<DiagnosticTest> {
   const sql = getSql();
   const rows = (await sql`
-    INSERT INTO tests (id, patient_id, visit_id, name, date, result, hospital_id, status)
-    VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${input.visitId}, ${input.name.trim()}, ${input.date}, ${input.result.trim()}, ${input.hospitalId}, ${input.status})
+    INSERT INTO tests (id, patient_id, visit_id, name, date, result, status)
+    VALUES (${`TST-${crypto.randomUUID()}`}, ${input.patientId}, ${input.visitId}, ${input.name.trim()}, ${input.date}, ${input.result.trim()}, ${input.status})
     RETURNING ${sql.unsafe(TEST_COLUMNS)}
   `) as TestRow[];
   return toTest(rows[0]);

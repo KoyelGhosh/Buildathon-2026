@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import type {
@@ -243,15 +242,13 @@ export function SummaryPanel({
   initial,
   copy,
   common,
-  features,
-  own = false
+  features
 }: {
   patient: { id: string; name: string; age: number | null; space: string };
   initial: SummaryResult;
   copy: SummaryCopy;
   common: CommonCopy;
   features: AppConfig["features"];
-  own?: boolean;
 }) {
   const [summary, setSummary] = useState(initial);
   const [cue, setCue] = useState(initial.cue);
@@ -321,9 +318,7 @@ export function SummaryPanel({
     }
     setLoading(true);
     try {
-      const next = own
-        ? await api.getOwnSummary(reason)
-        : await api.getSummary(patient.id, reason);
+      const next = await api.getOwnSummary(reason);
       setSummary(next);
       setAnswer("");
       setAnswerSource(next.source);
@@ -359,9 +354,7 @@ export function SummaryPanel({
     setAnswerSuggestions([]);
     setAnswerRelated([]);
     try {
-      const result = own
-        ? await api.askOwnMemory(text)
-        : await api.askMemory(patient.id, text);
+      const result = await api.askOwnMemory(text);
       setAnswer(result.answer);
       setAnswerSource(result.source);
       setCitations(result.citations ?? []);
@@ -385,9 +378,7 @@ export function SummaryPanel({
           related: result.related ?? []
         }
       ]);
-      toast.success(
-        showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
-      );
+      toast.success(common.toasts.memoryQueriedPlain);
     } catch (error) {
       const message = errorMessage(error, common.errors);
       setAnswer(message);
@@ -413,15 +404,12 @@ export function SummaryPanel({
   async function markIntentionDone(id: number, status: "done" | "dropped") {
     setBusyIntentionId(id);
     try {
-      if (own) await api.markOwnIntention(id, status);
-      else await api.markIntention(patient.id, id, status);
+      await api.markOwnIntention(id, status);
       toast.success(
         status === "done" ? copy.intentionDoneToast : copy.intentionDropToast
       );
       const reason = summary.cue || cue.trim();
-      const next = own
-        ? await api.getOwnSummary(reason)
-        : await api.getSummary(patient.id, reason);
+      const next = await api.getOwnSummary(reason);
       setSummary(next);
     } catch (error) {
       notifyError(error, common.errors);
@@ -619,14 +607,6 @@ export function SummaryPanel({
                   {copy.spaceLabel}: <code>{patient.space}</code>
                 </span>
               ) : null}
-              {own ? null : (
-                <Link
-                  href={`/patients/${patient.id}`}
-                  className="btn btn-sm btn-outline"
-                >
-                  {copy.profileLinkLabel}
-                </Link>
-              )}
             </div>
             <span className="card-desc" style={{ color: "var(--signal-warn)" }}>
               {copy.disclaimer}

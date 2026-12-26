@@ -99,10 +99,10 @@ export async function verifyAdminCredentials(
   attemptsMap().delete(key);
   const doctor = (await getDoctors())[0];
 
-  // Dev-only convenience: sign in as the primary doctor in the database so
-  // existing hospital/consent flows keep working, while marking the session as admin.
+  // Dev-only convenience: sign in as the first doctor in the database so
+  // consent-gated clinical flows keep working, while marking the session as admin.
   // Zero-data bootstrap: with no doctor rows yet there is nobody to impersonate,
-  // so sign in as a synthetic admin identity instead (hospital approvals work;
+  // so sign in as a synthetic admin identity instead (doctor approvals work;
   // doctor-scoped clinical actions stay unavailable until a doctor exists).
   if (!doctor) {
     return {

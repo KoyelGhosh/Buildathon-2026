@@ -35,15 +35,13 @@ if (!url) {
 const sql = neon(url);
 const seedDir = "src/data/seed";
 const tables = [
-  "hospitals",
   "doctors",
   "patients",
   "consents",
   "visits",
   "medicines",
   "allergies",
-  "tests",
-  "approval_requests"
+  "tests"
 ];
 
 async function runFile(file) {
@@ -213,25 +211,13 @@ function verifyScrypt(password, stored) {
 }
 
 const csvColumns = {
-  hospitals: ["id", "name", "code", "approved", "email", "password", "password_hash"],
-  doctors: ["id", "name", "email", "hospital_id", "department", "role"],
-  patients: ["id", "name", "age", "sex", "summary", "email", "created_at"],
-  consents: ["patient_id", "hospital_id", "granted"],
-  visits: ["id", "patient_id", "hospital_id", "doctor_id", "date", "reason", "diagnosis", "created_at"],
-  medicines: ["id", "patient_id", "visit_id", "name", "dose", "status", "prescribed_at", "hospital_id"],
-  allergies: ["id", "patient_id", "name", "severity", "recorded_at", "hospital_id"],
-  tests: ["id", "patient_id", "visit_id", "name", "date", "result", "hospital_id", "status"],
-  approval_requests: [
-    "id",
-    "patient_id",
-    "hospital_id",
-    "doctor_id",
-    "kind",
-    "status",
-    "payload",
-    "created_at",
-    "decided_at"
-  ]
+  doctors: ["id", "name", "email", "department", "role", "approved", "password", "password_hash"],
+  patients: ["id", "name", "age", "sex", "summary", "email", "password", "password_hash", "created_at"],
+  consents: ["patient_id", "doctor_id", "granted"],
+  visits: ["id", "patient_id", "doctor_id", "hospital_name", "date", "reason", "diagnosis", "created_at"],
+  medicines: ["id", "patient_id", "visit_id", "name", "dose", "status", "prescribed_at"],
+  allergies: ["id", "patient_id", "name", "severity", "recorded_at"],
+  tests: ["id", "patient_id", "visit_id", "name", "date", "result", "status"]
 };
 
 function loadSeedTables() {
@@ -243,41 +229,32 @@ function loadSeedTables() {
 }
 
 function validateSeed(data) {
-  const hospitalIds = new Set();
-  const hospitalFile = "hospitals";
-  for (const { number, row } of data.hospitals) {
-    const id = requireText(hospitalFile, number, "id", row.id);
-    if (!/^HOSP-[0-9a-f-]{36}$/.test(id)) fail(hospitalFile, number, "id must look like HOSP-<uuid>");
-    if (hospitalIds.has(id)) fail(hospitalFile, number, `duplicate hospital id ${id}`);
-    hospitalIds.add(id);
-    const password = requireText(hospitalFile, number, "password", row.password);
-    const hash = requireText(hospitalFile, number, "password_hash", row.password_hash);
-    if (!hash.startsWith("scrypt$")) fail(hospitalFile, number, "password_hash must be scrypt$...");
-    if (!verifyScrypt(password, hash)) {
-      fail(hospitalFile, number, "password_hash does not match the raw password");
-    }
-    const code = requireText(hospitalFile, number, "code", row.code);
-    if (!/^HOSP-[0-9A-F]{8}$/.test(code)) fail(hospitalFile, number, "code must look like HOSP-XXXXXXXX");
-    requireText(hospitalFile, number, "name", row.name);
-    parseBool(hospitalFile, number, "approved", row.approved);
-  }
-
-  const doctorHospitals = new Map();
+  const doctorIds = new Set();
+  const doctorEmails = new Set();
   for (const { number, row } of data.doctors) {
     const id = requireText("doctors", number, "id", row.id);
     if (!/^DOC-[0-9a-f-]{36}$/.test(id)) fail("doctors", number, "id must look like DOC-<uuid>");
-    if (doctorHospitals.has(id)) fail("doctors", number, `duplicate doctor id ${id}`);
-    const hospitalId = requireText("doctors", number, "hospital_id", row.hospital_id);
-    if (!hospitalIds.has(hospitalId)) fail("doctors", number, `unknown hospital_id ${hospitalId}`);
-    doctorHospitals.set(id, hospitalId);
+    if (doctorIds.has(id)) fail("doctors", number, `duplicate doctor id ${id}`);
+    doctorIds.add(id);
     requireText("doctors", number, "name", row.name);
-    requireText("doctors", number, "email", row.email);
+    const email = requireText("doctors", number, "email", row.email).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("doctors", number, "email is invalid");
+    if (doctorEmails.has(email)) fail("doctors", number, `duplicate doctor email ${email}`);
+    doctorEmails.add(email);
+    const password = requireText("doctors", number, "password", row.password);
+    const hash = requireText("doctors", number, "password_hash", row.password_hash);
+    if (!hash.startsWith("scrypt$")) fail("doctors", number, "password_hash must be scrypt$...");
+    if (!verifyScrypt(password, hash)) {
+      fail("doctors", number, "password_hash does not match the raw password");
+    }
     requireText("doctors", number, "department", row.department);
     requireText("doctors", number, "role", row.role);
+    parseBool("doctors", number, "approved", row.approved);
   }
 
   const patientIds = new Set();
   const patientSpaces = new Set();
+  const patientEmails = new Set();
   for (const { number, row } of data.patients) {
     const id = requireText("patients", number, "id", row.id);
     if (!/^PAT-[0-9A-F]{8}$/.test(id)) fail("patients", number, "id must look like PAT-XXXXXXXX");
@@ -291,6 +268,16 @@ function validateSeed(data) {
       const age = Number(row.age);
       if (!Number.isInteger(age) || age < 0) fail("patients", number, "age must be a non-negative integer");
     }
+    const email = requireText("patients", number, "email", row.email).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("patients", number, "email is invalid");
+    if (patientEmails.has(email)) fail("patients", number, `duplicate patient email ${email}`);
+    patientEmails.add(email);
+    const password = requireText("patients", number, "password", row.password);
+    const hash = requireText("patients", number, "password_hash", row.password_hash);
+    if (!hash.startsWith("scrypt$")) fail("patients", number, "password_hash must be scrypt$...");
+    if (!verifyScrypt(password, hash)) {
+      fail("patients", number, "password_hash does not match the raw password");
+    }
     parseDate("patients", number, "created_at", row.created_at);
     requireText("patients", number, "summary", row.summary);
   }
@@ -299,10 +286,10 @@ function validateSeed(data) {
   const consentGranted = new Map();
   for (const { number, row } of data.consents) {
     const patientId = requireText("consents", number, "patient_id", row.patient_id);
-    const hospitalId = requireText("consents", number, "hospital_id", row.hospital_id);
+    const doctorId = requireText("consents", number, "doctor_id", row.doctor_id);
     if (!patientIds.has(patientId)) fail("consents", number, `unknown patient_id ${patientId}`);
-    if (!hospitalIds.has(hospitalId)) fail("consents", number, `unknown hospital_id ${hospitalId}`);
-    const pair = `${patientId}|${hospitalId}`;
+    if (!doctorIds.has(doctorId)) fail("consents", number, `unknown doctor_id ${doctorId}`);
+    const pair = `${patientId}|${doctorId}`;
     if (consentPairs.has(pair)) fail("consents", number, `duplicate consent for ${pair}`);
     consentPairs.add(pair);
     const granted = parseBool("consents", number, "granted", row.granted);
@@ -315,22 +302,18 @@ function validateSeed(data) {
     if (!/^VIS-[0-9a-f-]{36}$/.test(id)) fail("visits", number, "id must look like VIS-<uuid>");
     if (visits.has(id)) fail("visits", number, `duplicate visit id ${id}`);
     const patientId = requireText("visits", number, "patient_id", row.patient_id);
-    const hospitalId = requireText("visits", number, "hospital_id", row.hospital_id);
     const doctorId = requireText("visits", number, "doctor_id", row.doctor_id);
     if (!patientIds.has(patientId)) fail("visits", number, `unknown patient_id ${patientId}`);
-    if (!hospitalIds.has(hospitalId)) fail("visits", number, `unknown hospital_id ${hospitalId}`);
-    if (!doctorHospitals.has(doctorId)) fail("visits", number, `unknown doctor_id ${doctorId}`);
-    if (doctorHospitals.get(doctorId) !== hospitalId) {
-      fail("visits", number, "doctor_id does not belong to hospital_id");
+    if (!doctorIds.has(doctorId)) fail("visits", number, `unknown doctor_id ${doctorId}`);
+    if (consentGranted.get(`${patientId}|${doctorId}`) !== true) {
+      fail("visits", number, "doctor does not have granted consent for this patient");
     }
-    if (consentGranted.get(`${patientId}|${hospitalId}`) !== true) {
-      fail("visits", number, "hospital does not have granted consent for this patient");
-    }
+    requireText("visits", number, "hospital_name", row.hospital_name);
     parseDate("visits", number, "date", row.date);
     parseTransactionTimestamp("visits", number, "created_at", row.created_at);
     requireText("visits", number, "reason", row.reason);
     requireText("visits", number, "diagnosis", row.diagnosis);
-    visits.set(id, { patientId, hospitalId });
+    visits.set(id, { patientId, doctorId });
   }
 
   const medicineIds = new Set();
@@ -341,11 +324,9 @@ function validateSeed(data) {
     medicineIds.add(id);
     const patientId = requireText("medicines", number, "patient_id", row.patient_id);
     const visitId = requireText("medicines", number, "visit_id", row.visit_id);
-    const hospitalId = requireText("medicines", number, "hospital_id", row.hospital_id);
     if (!visits.has(visitId)) fail("medicines", number, `unknown visit_id ${visitId}`);
     const visit = visits.get(visitId);
     if (visit.patientId !== patientId) fail("medicines", number, "patient_id does not match the visit");
-    if (visit.hospitalId !== hospitalId) fail("medicines", number, "hospital_id does not match the visit");
     const status = requireText("medicines", number, "status", row.status);
     if (!["active", "stopped"].includes(status)) fail("medicines", number, "status must be active or stopped");
     parseDate("medicines", number, "prescribed_at", row.prescribed_at);
@@ -359,9 +340,7 @@ function validateSeed(data) {
     if (allergyIds.has(id)) fail("allergies", number, `duplicate allergy id ${id}`);
     allergyIds.add(id);
     const patientId = requireText("allergies", number, "patient_id", row.patient_id);
-    const hospitalId = requireText("allergies", number, "hospital_id", row.hospital_id);
     if (!patientIds.has(patientId)) fail("allergies", number, `unknown patient_id ${patientId}`);
-    if (!hospitalIds.has(hospitalId)) fail("allergies", number, `unknown hospital_id ${hospitalId}`);
     parseDate("allergies", number, "recorded_at", row.recorded_at);
     requireText("allergies", number, "name", row.name);
   }
@@ -374,68 +353,12 @@ function validateSeed(data) {
     testIds.add(id);
     const patientId = requireText("tests", number, "patient_id", row.patient_id);
     const visitId = requireText("tests", number, "visit_id", row.visit_id);
-    const hospitalId = requireText("tests", number, "hospital_id", row.hospital_id);
     if (!visits.has(visitId)) fail("tests", number, `unknown visit_id ${visitId}`);
     const visit = visits.get(visitId);
     if (visit.patientId !== patientId) fail("tests", number, "patient_id does not match the visit");
-    if (visit.hospitalId !== hospitalId) fail("tests", number, "hospital_id does not match the visit");
     parseDate("tests", number, "date", row.date);
     requireText("tests", number, "name", row.name);
     requireText("tests", number, "status", row.status);
-  }
-
-  const requestIds = new Set();
-  const pendingKeys = new Set();
-  for (const { number, row } of data.approval_requests) {
-    const id = requireText("approval_requests", number, "id", row.id);
-    if (!/^REQ-[0-9a-f-]{36}$/.test(id)) fail("approval_requests", number, "id must look like REQ-<uuid>");
-    if (requestIds.has(id)) fail("approval_requests", number, `duplicate request id ${id}`);
-    requestIds.add(id);
-    const patientId = requireText("approval_requests", number, "patient_id", row.patient_id);
-    const hospitalId = requireText("approval_requests", number, "hospital_id", row.hospital_id);
-    if (!patientIds.has(patientId)) fail("approval_requests", number, `unknown patient_id ${patientId}`);
-    if (!hospitalIds.has(hospitalId)) fail("approval_requests", number, `unknown hospital_id ${hospitalId}`);
-    const doctorId = emptyToNull(row.doctor_id);
-    if (doctorId) {
-      if (!doctorHospitals.has(doctorId)) fail("approval_requests", number, `unknown doctor_id ${doctorId}`);
-      if (doctorHospitals.get(doctorId) !== hospitalId) {
-        fail("approval_requests", number, "doctor_id does not belong to hospital_id");
-      }
-    }
-    const kind = requireText("approval_requests", number, "kind", row.kind);
-    if (!["access", "record"].includes(kind)) fail("approval_requests", number, "kind must be access or record");
-    const status = requireText("approval_requests", number, "status", row.status);
-    if (!["pending", "approved", "rejected"].includes(status)) {
-      fail("approval_requests", number, "status must be pending, approved or rejected");
-    }
-    if (status === "pending") {
-      const key = `${patientId}|${hospitalId}|${kind}`;
-      if (pendingKeys.has(key)) fail("approval_requests", number, `duplicate pending request ${key}`);
-      pendingKeys.add(key);
-    }
-    let payload;
-    try {
-      payload = JSON.parse(row.payload);
-    } catch {
-      fail("approval_requests", number, "payload must be valid JSON");
-    }
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      fail("approval_requests", number, "payload must be a JSON object");
-    }
-    if (kind === "record") {
-      const payloadDoctor = requireText("approval_requests", number, "payload.doctorId", payload.doctorId);
-      if (doctorHospitals.get(payloadDoctor) !== hospitalId) {
-        fail("approval_requests", number, "payload.doctorId does not belong to hospital_id");
-      }
-    }
-    parseTransactionTimestamp("approval_requests", number, "created_at", row.created_at);
-    parseTimestamp("approval_requests", number, "decided_at", row.decided_at);
-    if (status !== "pending" && !emptyToNull(row.decided_at)) {
-      fail("approval_requests", number, "decided_at is required once a request is decided");
-    }
-    if (status === "pending" && emptyToNull(row.decided_at)) {
-      fail("approval_requests", number, "decided_at must be empty while pending");
-    }
   }
 }
 
@@ -449,37 +372,24 @@ function parseTransactionTimestamp(file, row, key, value) {
 
 const seedSpecs = [
   {
-    table: "hospitals",
-    file: "hospitals",
-    columns: ["id", "name", "code", "approved", "email", "password_hash"],
-    conflict: ["id"],
-    transform: ({ row, file, number }) => [
-      requireText(file, number, "id", row.id),
-      requireText(file, number, "name", row.name),
-      requireText(file, number, "code", row.code),
-      parseBool(file, number, "approved", row.approved),
-      emptyToNull(row.email),
-      requireText(file, number, "password_hash", row.password_hash)
-    ]
-  },
-  {
     table: "doctors",
     file: "doctors",
-    columns: ["id", "name", "email", "hospital_id", "department", "role"],
+    columns: ["id", "name", "email", "password_hash", "department", "role", "approved"],
     conflict: ["id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "id", row.id),
       requireText(file, number, "name", row.name),
-      requireText(file, number, "email", row.email),
-      requireText(file, number, "hospital_id", row.hospital_id),
+      requireText(file, number, "email", row.email).toLowerCase(),
+      requireText(file, number, "password_hash", row.password_hash),
       requireText(file, number, "department", row.department),
-      requireText(file, number, "role", row.role)
+      requireText(file, number, "role", row.role),
+      parseBool(file, number, "approved", row.approved)
     ]
   },
   {
     table: "patients",
     file: "patients",
-    columns: ["id", "name", "age", "sex", "summary", "space", "email", "created_at"],
+    columns: ["id", "name", "age", "sex", "summary", "space", "email", "password_hash", "created_at"],
     conflict: ["id"],
     transform: ({ row, file, number }) => {
       const id = requireText(file, number, "id", row.id);
@@ -491,6 +401,7 @@ const seedSpecs = [
         requireText(file, number, "summary", row.summary),
         `patient_${id.slice(4).toLowerCase()}`,
         emptyToNull(row.email),
+        requireText(file, number, "password_hash", row.password_hash),
         parseDate(file, number, "created_at", row.created_at)
       ];
     }
@@ -498,24 +409,24 @@ const seedSpecs = [
   {
     table: "consents",
     file: "consents",
-    columns: ["patient_id", "hospital_id", "granted"],
-    conflict: ["patient_id", "hospital_id"],
+    columns: ["patient_id", "doctor_id", "granted"],
+    conflict: ["patient_id", "doctor_id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "patient_id", row.patient_id),
-      requireText(file, number, "hospital_id", row.hospital_id),
+      requireText(file, number, "doctor_id", row.doctor_id),
       parseBool(file, number, "granted", row.granted)
     ]
   },
   {
     table: "visits",
     file: "visits",
-    columns: ["id", "patient_id", "hospital_id", "doctor_id", "date", "reason", "diagnosis", "created_at"],
+    columns: ["id", "patient_id", "doctor_id", "hospital_name", "date", "reason", "diagnosis", "created_at"],
     conflict: ["id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "id", row.id),
       requireText(file, number, "patient_id", row.patient_id),
-      requireText(file, number, "hospital_id", row.hospital_id),
       requireText(file, number, "doctor_id", row.doctor_id),
+      requireText(file, number, "hospital_name", row.hospital_name),
       parseDate(file, number, "date", row.date),
       requireText(file, number, "reason", row.reason),
       requireText(file, number, "diagnosis", row.diagnosis),
@@ -525,7 +436,7 @@ const seedSpecs = [
   {
     table: "medicines",
     file: "medicines",
-    columns: ["id", "patient_id", "visit_id", "name", "dose", "status", "prescribed_at", "hospital_id"],
+    columns: ["id", "patient_id", "visit_id", "name", "dose", "status", "prescribed_at"],
     conflict: ["id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "id", row.id),
@@ -534,28 +445,26 @@ const seedSpecs = [
       requireText(file, number, "name", row.name),
       String(row.dose ?? "").trim(),
       requireText(file, number, "status", row.status),
-      parseDate(file, number, "prescribed_at", row.prescribed_at),
-      requireText(file, number, "hospital_id", row.hospital_id)
+      parseDate(file, number, "prescribed_at", row.prescribed_at)
     ]
   },
   {
     table: "allergies",
     file: "allergies",
-    columns: ["id", "patient_id", "name", "severity", "recorded_at", "hospital_id"],
+    columns: ["id", "patient_id", "name", "severity", "recorded_at"],
     conflict: ["id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "id", row.id),
       requireText(file, number, "patient_id", row.patient_id),
       requireText(file, number, "name", row.name),
       String(row.severity ?? "").trim(),
-      parseDate(file, number, "recorded_at", row.recorded_at),
-      requireText(file, number, "hospital_id", row.hospital_id)
+      parseDate(file, number, "recorded_at", row.recorded_at)
     ]
   },
   {
     table: "tests",
     file: "tests",
-    columns: ["id", "patient_id", "visit_id", "name", "date", "result", "hospital_id", "status"],
+    columns: ["id", "patient_id", "visit_id", "name", "date", "result", "status"],
     conflict: ["id"],
     transform: ({ row, file, number }) => [
       requireText(file, number, "id", row.id),
@@ -564,30 +473,8 @@ const seedSpecs = [
       requireText(file, number, "name", row.name),
       parseDate(file, number, "date", row.date),
       String(row.result ?? "").trim(),
-      requireText(file, number, "hospital_id", row.hospital_id),
       requireText(file, number, "status", row.status)
     ]
-  },
-  {
-    table: "approval_requests",
-    file: "approval_requests",
-    columns: ["id", "patient_id", "hospital_id", "doctor_id", "kind", "status", "payload", "created_at", "decided_at"],
-    conflict: ["id"],
-    jsonColumns: ["payload"],
-    transform: ({ row, file, number }) => {
-      const payload = JSON.parse(row.payload);
-      return [
-        requireText(file, number, "id", row.id),
-        requireText(file, number, "patient_id", row.patient_id),
-        requireText(file, number, "hospital_id", row.hospital_id),
-        emptyToNull(row.doctor_id),
-        requireText(file, number, "kind", row.kind),
-        requireText(file, number, "status", row.status),
-        JSON.stringify(payload),
-        parseTransactionTimestamp(file, number, "created_at", row.created_at),
-        parseTimestamp(file, number, "decided_at", row.decided_at)
-      ];
-    }
   }
 ];
 

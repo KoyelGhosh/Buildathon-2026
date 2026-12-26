@@ -18,19 +18,15 @@ type ThemeConfig = AppConfig["theme"];
 export type NavSession = {
   role: NavAudience;
   name: string;
-  hospitalName: string | null;
 };
 
 const NAV_ICONS: Record<string, IconName> = {
   overview: "home",
   login: "login",
   patients: "users",
-  newVisit: "addCircle",
-  summary: "summary",
   patientProfile: "user",
-  patientRequests: "inbox",
-  patientSummary: "summary",
-  patientHospitals: "hospital"
+  patientDoctors: "personAdd",
+  patientSummary: "summary"
 };
 
 export function SiteNav({
@@ -56,7 +52,7 @@ export function SiteNav({
   const [mobileOpen, setMobileOpen] = useState(false);
   const expanded = isDesktop ? desktopExpanded : mobileOpen;
   const audience: NavAudience = session?.role ?? "signedOut";
-  const chipLabel = session ? session.hospitalName ?? session.name : nav.signedOutLabel;
+  const chipLabel = session ? session.name : nav.signedOutLabel;
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 901px)");
@@ -146,15 +142,6 @@ export function SiteNav({
               <span>{item.label}</span>
             </Link>
           ))}
-          {audience === "hospital" || audience === "admin" ? (
-            <Link
-              href="/hospital/doctors"
-              className={`nav-item ${pathname.startsWith("/hospital/doctors") ? "active" : ""}`}
-            >
-              <Icon name="personAdd" size={20} className="nav-icon" />
-              <span>{nav.manageDoctorsLabel}</span>
-            </Link>
-          ) : null}
           {audience === "admin" ? (
             <Link
               href="/admin"

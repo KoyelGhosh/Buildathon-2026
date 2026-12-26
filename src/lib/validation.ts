@@ -22,6 +22,15 @@ const id = z
   .max(80, "Too long.")
   .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, "Invalid id.");
 
+const email = z
+  .string()
+  .trim()
+  .min(3)
+  .max(254)
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email.");
+
+const password = z.string().min(8, "Use at least 8 characters.").max(128);
+
 export const idSchema = id;
 
 export const paginationSchema = z
@@ -34,6 +43,7 @@ export const paginationSchema = z
 export const visitInputSchema = z
   .object({
     doctorId: id,
+    hospitalName: z.string().trim().min(1, "Hospital name is required.").max(120),
     date,
     reason: z.string().trim().min(1).max(200),
     diagnosis: z.string().trim().min(1).max(200),
@@ -63,7 +73,8 @@ export const visitPatchSchema = z
     date: date.optional(),
     reason: z.string().trim().min(1).max(200).optional(),
     diagnosis: z.string().trim().min(1).max(200).optional(),
-    doctorId: id.optional()
+    doctorId: id.optional(),
+    hospitalName: z.string().trim().min(1).max(120).optional()
   })
   .strict()
   .refine(
@@ -71,13 +82,15 @@ export const visitPatchSchema = z
       value.date !== undefined ||
       value.reason !== undefined ||
       value.diagnosis !== undefined ||
-      value.doctorId !== undefined,
+      value.doctorId !== undefined ||
+      value.hospitalName !== undefined,
     { message: "Provide at least one field to update.", path: ["form"] }
   );
 
 export const checkInputSchema = z
   .object({
     date: date.optional(),
+    hospitalName: z.string().trim().max(120).optional(),
     medicine: z
       .object({
         name: z.string().trim().min(1).max(120),
@@ -104,28 +117,12 @@ export const memoryInputSchema = z
   })
   .strict();
 
-export const hospitalApproveSchema = z
-  .object({
-    name: z.string().trim().min(2).max(120)
-  })
-  .strict();
-
-export const hospitalRegisterSchema = z
+export const doctorRegisterSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
-    email: z
-      .string()
-      .trim()
-      .min(3)
-      .max(254)
-      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email."),
-    password: z.string().min(8, "Use at least 8 characters.").max(128)
-  })
-  .strict();
-
-export const approvalDecisionSchema = z
-  .object({
-    decision: z.enum(["approve", "reject"])
+    email,
+    department: z.string().trim().min(1).max(120),
+    password
   })
   .strict();
 
@@ -134,7 +131,8 @@ export const patientProfilePatchSchema = z
     name: z.string().trim().min(1).max(120).optional(),
     age: z.number().int().min(0).max(150).optional(),
     sex: z.string().trim().min(1).max(40).optional(),
-    summary: z.string().trim().max(500).optional()
+    summary: z.string().trim().max(500).optional(),
+    doctorId: id.optional()
   })
   .strict()
   .refine(
@@ -142,74 +140,42 @@ export const patientProfilePatchSchema = z
       value.name !== undefined ||
       value.age !== undefined ||
       value.sex !== undefined ||
-      value.summary !== undefined,
+      value.summary !== undefined ||
+      value.doctorId !== undefined,
     { message: "Provide at least one field to update.", path: ["form"] }
   );
-
-export const hospitalPatchSchema = z
-  .object({
-    name: z.string().trim().min(2).max(120).optional(),
-    code: id.optional(),
-    approved: z.boolean().optional()
-  })
-  .strict()
-  .refine((value) => value.name !== undefined || value.code !== undefined || value.approved !== undefined, {
-    message: "Provide at least one field to update.",
-    path: ["form"]
-  });
 
 export const doctorRoleSchema = z.enum(["doctor", "admin"]);
 
 export const doctorCreateSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
-    email: z
-      .string()
-      .trim()
-      .min(3)
-      .max(254)
-      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email."),
-    hospitalId: id,
+    email,
     department: z.string().trim().min(1).max(120),
-    role: doctorRoleSchema.optional()
-  })
-  .strict();
-
-export const hospitalDoctorCreateSchema = z
-  .object({
-    name: z.string().trim().min(1).max(120),
-    email: z
-      .string()
-      .trim()
-      .min(3)
-      .max(254)
-      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email."),
-    department: z.string().trim().min(1).max(120)
+    role: doctorRoleSchema.optional(),
+    password,
+    approved: z.boolean().optional()
   })
   .strict();
 
 export const doctorPatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
-    email: z
-      .string()
-      .trim()
-      .min(3)
-      .max(254)
-      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email.")
-      .optional(),
-    hospitalId: id.optional(),
+    email: email.optional(),
     department: z.string().trim().min(1).max(120).optional(),
-    role: doctorRoleSchema.optional()
+    role: doctorRoleSchema.optional(),
+    password: password.optional(),
+    approved: z.boolean().optional()
   })
   .strict()
   .refine(
     (value) =>
       value.name !== undefined ||
       value.email !== undefined ||
-      value.hospitalId !== undefined ||
       value.department !== undefined ||
-      value.role !== undefined,
+      value.role !== undefined ||
+      value.password !== undefined ||
+      value.approved !== undefined,
     { message: "Provide at least one field to update.", path: ["form"] }
   );
 
@@ -243,7 +209,20 @@ export const patientPatchSchema = z
 export const consentSetSchema = z
   .object({
     patientId: id,
-    hospitalId: id,
+    doctorId: id,
+    granted: z.boolean()
+  })
+  .strict();
+
+export const patientConsentSetSchema = z
+  .object({
+    granted: z.boolean()
+  })
+  .strict();
+
+export const patientDoctorConsentSchema = z
+  .object({
+    doctorId: id,
     granted: z.boolean()
   })
   .strict();

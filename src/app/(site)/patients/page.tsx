@@ -1,15 +1,19 @@
 import { getConfig } from "@/lib/config/load";
 import { showTechNotes } from "@/lib/env";
-import { listPatientsForHospital } from "@/lib/repositories/patients";
-import { requireHospital } from "@/lib/session";
+import { listPatientsForDoctor } from "@/lib/repositories/patients";
+import { requireDoctor } from "@/lib/session";
 import { PatientsTable } from "@/components/patients/PatientsTable";
 import { AlertBox, Badge, PageHeader } from "@/components/ui/primitives";
 
+export const dynamic = "force-dynamic";
+
+// Doctor workspace: only patients who currently grant this doctor consent.
 export default async function PatientsPage() {
-  const hospitalSession = await requireHospital();
+  const session = await requireDoctor();
   const config = getConfig();
   const copy = config.pages.patients;
-  const patients = await listPatientsForHospital(hospitalSession.hospitalId);
+  const patients = await listPatientsForDoctor(session.doctor.id);
+  const rows = patients.map((patient) => ({ ...patient, consent: true }));
 
   return (
     <>
@@ -20,15 +24,12 @@ export default async function PatientsPage() {
         subtitle={showTechNotes ? copy.subtitle : undefined}
         actions={
           <Badge>
-            {copy.activeHospitalLabel}: <strong style={{ marginLeft: 4 }}>{hospitalSession.hospital.name}</strong>
+            {copy.activeDoctorLabel}:{" "}
+            <strong style={{ marginLeft: 4 }}>{session.doctor.name}</strong>
           </Badge>
         }
       />
-      <PatientsTable
-        patients={patients}
-        copy={copy}
-        common={config.common}
-      />
+      <PatientsTable patients={rows} copy={copy} />
       <AlertBox variant="neutral">{copy.consentRequiredNote}</AlertBox>
     </>
   );

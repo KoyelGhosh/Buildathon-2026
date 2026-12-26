@@ -24,7 +24,7 @@ export const POST = withApi<{ id: string }>(
 
     if (!(await getPatient(parsedId.id))) return apiError("NOT_FOUND", 404);
 
-    const consentError = await requireApiConsent(result.doctor.hospitalId, parsedId.id);
+    const consentError = await requireApiConsent(result.doctor.id, parsedId.id);
     if (consentError) return consentError;
 
     const body = await readJsonBody(request);
@@ -36,7 +36,6 @@ export const POST = withApi<{ id: string }>(
 
     const allergy = await addAllergy({
       patientId: parsedId.id,
-      hospitalId: result.doctor.hospitalId,
       name: parsed.data.name,
       severity: parsed.data.severity ?? "Recorded",
       recordedAt: parsed.data.recordedAt

@@ -7,7 +7,6 @@ import {
   zodFields
 } from "@/lib/api-helpers";
 import { getRecordSet } from "@/lib/repositories/clinical";
-import { getHospitalNames } from "@/lib/repositories/doctors";
 import { buildSummaryWithMemory } from "@/lib/memory";
 import { summaryInputSchema } from "@/lib/validation";
 
@@ -23,11 +22,8 @@ export const POST = withApi("/api/patient/summary", async (request, _context, lo
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  const [records, hospitalNames] = await Promise.all([
-    getRecordSet(result.patient.id),
-    getHospitalNames()
-  ]);
+  const records = await getRecordSet(result.patient.id);
   return NextResponse.json(
-    await buildSummaryWithMemory(result.patient.id, records, parsed.data.reason, hospitalNames)
+    await buildSummaryWithMemory(result.patient.id, records, parsed.data.reason)
   );
 });

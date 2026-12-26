@@ -4,6 +4,11 @@ import type {
   MemoryProfileItem,
   PatientRecordSet
 } from "@/lib/config/types";
+import {
+  hospitalForDate,
+  hospitalForTest,
+  hospitalLabel
+} from "@/lib/hospital";
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -13,10 +18,17 @@ function fill(template: string, values: Record<string, string | number>): string
 
 export function answerMemory(
   question: string,
-  records: PatientRecordSet,
-  hospitalNames: Record<string, string>
+  records: PatientRecordSet
 ): { answer: string; source: string } {
-  const hospitalName = (id: string) => hospitalNames[id] ?? id;
+  const hospitalForAllergy = (date: string) =>
+    hospitalLabel(hospitalForDate(records.visits, date));
+  const hospitalForTestVisit = (visitId: string, date: string) => {
+    const visit = records.visits.find((item) => item.id === visitId);
+    return hospitalLabel(
+      visit?.hospitalName?.trim() ||
+        hospitalForDate(records.visits, date)
+    );
+  };
   const config = getConfig();
   const ask = config.memory.ask;
   const separator = ask.listSeparator;
@@ -27,7 +39,7 @@ export function answerMemory(
 
   const allergies = records.allergies
     .map((allergy) =>
-      `${allergy.name} (${allergy.severity}, ${allergy.recordedAt}, ${hospitalName(allergy.hospitalId)})`
+      `${allergy.name} (${allergy.severity}, ${allergy.recordedAt}, ${hospitalForAllergy(allergy.recordedAt)})`
     )
     .join(separator);
 
@@ -39,14 +51,14 @@ export function answerMemory(
   const tests = records.tests
     .map(
       (test) =>
-        `${test.name} on ${test.date} at ${hospitalName(test.hospitalId)} (result: ${test.result})`
+        `${test.name} on ${test.date} at ${hospitalForTestVisit(test.visitId, test.date)} (result: ${test.result})`
     )
     .join(separator);
 
   const visitLines = records.visits.map((visit) =>
     fill(ask.visitSummaryTemplate, {
       date: visit.date,
-      hospital: hospitalName(visit.hospitalId),
+      hospital: hospitalLabel(visit.hospitalName),
       reason: visit.reason,
       diagnosis: visit.diagnosis
     })
@@ -90,14 +102,12 @@ export function answerMemory(
   };
 }
 
-export function buildDemoProfile(
-  records: PatientRecordSet,
-  hospitalNames: Record<string, string>
-): MemoryProfile {
+export function buildDemoProfile(records: PatientRecordSet): MemoryProfile {
   const config = getConfig();
   const profileCopy = config.memory.profile;
   const limit = config.memory.briefing.recentLimit;
-  const hospitalName = (id: string) => hospitalNames[id] ?? id;
+  const hospitalForAllergy = (date: string) =>
+    hospitalLabel(hospitalForDate(records.visits, date));
 
   const lasting: MemoryProfileItem[] = [
     ...records.allergies.map((allergy) => ({
@@ -105,7 +115,7 @@ export function buildDemoProfile(
         name: allergy.name,
         severity: allergy.severity,
         date: allergy.recordedAt,
-        hospital: hospitalName(allergy.hospitalId)
+        hospital: hospitalForAllergy(allergy.recordedAt)
       }),
       since: allergy.recordedAt
     })),
@@ -113,7 +123,7 @@ export function buildDemoProfile(
       text: fill(profileCopy.diagnosisTemplate, {
         diagnosis: visit.diagnosis,
         date: visit.date,
-        hospital: hospitalName(visit.hospitalId)
+        hospital: hospitalLabel(visit.hospitalName)
       }),
       since: visit.date
     })),
@@ -121,7 +131,7 @@ export function buildDemoProfile(
       text: fill(profileCopy.testTemplate, {
         name: test.name,
         date: test.date,
-        hospital: hospitalName(test.hospitalId),
+        hospital: hospitalLabel(hospitalForTest(records.visits, test)),
         result: test.result
       }),
       since: test.date
@@ -132,7 +142,7 @@ export function buildDemoProfile(
     ...records.visits.slice(0, 1).map((visit) => ({
       text: fill(profileCopy.visitTemplate, {
         date: visit.date,
-        hospital: hospitalName(visit.hospitalId),
+        hospital: hospitalLabel(visit.hospitalName),
         reason: visit.reason
       }),
       since: visit.date
@@ -171,7 +181,7 @@ export function buildDemoProfile(
           medicine: medicine.name,
           allergy: allergy.name,
           date: allergy.recordedAt,
-          hospital: hospitalName(allergy.hospitalId)
+          hospital: hospitalForAllergy(allergy.recordedAt)
         }),
         since: allergy.recordedAt,
         clash: true

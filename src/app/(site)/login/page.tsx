@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { googleAuthConfigured } from "@/auth";
 import { getConfig } from "@/lib/config/load";
 import { showTechNotes } from "@/lib/env";
-import { getSessionHospital, getSessionPatient, getSessionRole } from "@/lib/session";
+import { getSessionDoctor, getSessionPatient, getSessionRole } from "@/lib/session";
 import { SignInButton } from "@/components/auth/SignInButton";
-import { HospitalSignInForm } from "@/components/auth/HospitalSignInForm";
+import { PatientSignInForm } from "@/components/auth/PatientSignInForm";
+import { DoctorSignInForm } from "@/components/auth/DoctorSignInForm";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AlertBox, Badge, Card, PageHeader } from "@/components/ui/primitives";
 
@@ -27,9 +28,9 @@ export default async function LoginPage({
     if (patient) redirect("/patient");
   }
   if (role === "admin") redirect("/admin");
-  if (role === "hospital") {
-    const hospital = await getSessionHospital();
-    if (hospital) redirect(hospital.hospital.approved ? "/patients" : "/pending");
+  if (role === "doctor") {
+    const doctor = await getSessionDoctor();
+    if (doctor) redirect(doctor.approved ? "/patients" : "/pending");
   }
 
   const config = getConfig();
@@ -65,12 +66,25 @@ export default async function LoginPage({
           <div className="card-body">
             {errorMessage ? <AlertBox variant="danger">{errorMessage}</AlertBox> : null}
 
+            <PatientSignInForm
+              emailLabel={copy.emailLabel}
+              passwordLabel={copy.passwordLabel}
+              buttonLabel={copy.patientButton}
+              signingIn={copy.patientSigningIn}
+              errorMessage={copy.patientError}
+            />
+
             {googleAuthConfigured ? (
-              <SignInButton
-                label={copy.googleButton}
-                signingIn={copy.signingIn}
-                errorMessage={messages.default}
-              />
+              <>
+                <p className="card-desc" style={{ margin: "1rem 0 0.5rem" }}>
+                  {copy.patientOrGoogle}
+                </p>
+                <SignInButton
+                  label={copy.googleButton}
+                  signingIn={copy.signingIn}
+                  errorMessage={messages.default}
+                />
+              </>
             ) : showTechNotes ? (
               <AlertBox variant="warning" title={copy.oauthMissingTitle}>
                 {copy.oauthMissingBody}
@@ -94,16 +108,16 @@ export default async function LoginPage({
 
         <Card className="auth-panel">
           <div className="card-header">
-            <h2 className="card-title">{copy.hospitalPanelTitle}</h2>
-            <p className="card-desc">{copy.hospitalPanelDescription}</p>
+            <h2 className="card-title">{copy.doctorPanelTitle}</h2>
+            <p className="card-desc">{copy.doctorPanelDescription}</p>
           </div>
           <div className="card-body">
-            <HospitalSignInForm
+            <DoctorSignInForm
               emailLabel={copy.emailLabel}
               passwordLabel={copy.passwordLabel}
-              buttonLabel={copy.hospitalButton}
-              signingIn={copy.hospitalSigningIn}
-              errorMessage={copy.hospitalError}
+              buttonLabel={copy.doctorButton}
+              signingIn={copy.doctorSigningIn}
+              errorMessage={copy.doctorError}
             />
             <p className="card-desc">
               <strong>{copy.registerLinkLabel}</strong>{" "}

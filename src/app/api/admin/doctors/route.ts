@@ -6,12 +6,8 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
-import {
-  createDoctor,
-  getDoctorByEmail,
-  getDoctors,
-  getHospitalById
-} from "@/lib/repositories/doctors";
+import { createDoctor, getDoctorByEmail, getDoctors } from "@/lib/repositories/doctors";
+import { hashPassword } from "@/lib/server/password-hash";
 import { doctorCreateSchema } from "@/lib/validation";
 
 export const GET = withApi("/api/admin/doctors", async () => {
@@ -31,19 +27,19 @@ export const POST = withApi("/api/admin/doctors", async (request) => {
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  if (!(await getHospitalById(parsed.data.hospitalId))) {
-    return apiError("VALIDATION_FAILED", 400, { hospitalId: "Unknown hospital." });
-  }
   if (await getDoctorByEmail(parsed.data.email)) {
-    return apiError("CONFLICT", 409, { email: "A doctor with this email already exists." });
+    return apiError("CONFLICT", 409, {
+      email: "A doctor with this email already exists."
+    });
   }
 
   const doctor = await createDoctor({
     name: parsed.data.name,
     email: parsed.data.email,
-    hospitalId: parsed.data.hospitalId,
     department: parsed.data.department,
-    role: parsed.data.role ?? "doctor"
+    role: parsed.data.role ?? "doctor",
+    passwordHash: hashPassword(parsed.data.password),
+    approved: parsed.data.approved ?? true
   });
   return NextResponse.json(doctor, { status: 201 });
 });

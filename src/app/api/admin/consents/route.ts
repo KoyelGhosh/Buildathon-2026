@@ -7,7 +7,7 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
-import { getHospitalById } from "@/lib/repositories/doctors";
+import { getDoctorById } from "@/lib/repositories/doctors";
 import { getPatient, setConsent } from "@/lib/repositories/patients";
 import { consentSetSchema } from "@/lib/validation";
 
@@ -22,17 +22,16 @@ export const PUT = withApi("/api/admin/consents", async (request, _context, log)
     return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
   }
 
-  const { patientId, hospitalId, granted } = parsed.data;
+  const { patientId, doctorId, granted } = parsed.data;
   if (!(await getPatient(patientId))) return apiError("NOT_FOUND", 404);
-  if (!(await getHospitalById(hospitalId))) return apiError("NOT_FOUND", 404);
+  if (!(await getDoctorById(doctorId))) return apiError("NOT_FOUND", 404);
 
-  const stored = await setConsent(patientId, hospitalId, granted);
+  const stored = await setConsent(patientId, doctorId, granted);
   auditLog("consent_update", {
     requestId: log.requestId,
-    doctorId: result.doctor.id,
-    hospitalId,
+    doctorId,
     patientId,
     granted: stored
   });
-  return NextResponse.json({ patientId, hospitalId, granted: stored });
+  return NextResponse.json({ patientId, doctorId, granted: stored });
 });

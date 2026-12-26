@@ -1,7 +1,7 @@
-id,name,email,hospital_id,department,role
-DOC-b77d3579-7fe5-4a84-99e7-b44d4a0d004b,Dr. Madhumita Roy,madhumita.roy@northaven.example.com,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee,General Medicine,doctor
-DOC-4b6d85f9-d4dc-4de7-9c8e-6674500e1b29,Dr. Arindam Basu,arindam.basu@northaven.example.com,HOSP-0b7d8d71-d5a9-484a-b0ee-7534a93986ee,Pulmonology,doctor
-DOC-5896cd6b-f24b-4803-9331-046662003890,Dr. Rukmini Iyer,rukmini.iyer@bidhannagar.example.com,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793,Family Medicine,doctor
-DOC-719a887c-dbf2-4599-b23b-b5a1764151f1,Dr. Sayan Ghoshal,sayan.ghoshal@bidhannagar.example.com,HOSP-4d8dcfdd-251a-4c8a-b5ff-f4c25dc04793,Orthopaedics,doctor
-DOC-72cdb2c3-91e8-4f81-8f7a-a88a06b1fbe7,Dr. Farhan Qureshi,farhan.qureshi@dakshin.example.com,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e,Internal Medicine,doctor
-DOC-a8c55509-5c6f-4a43-9f50-c68d5dc73ee6,Dr. Tanuka Bhattacharya,tanuka.bhattacharya@dakshin.example.com,HOSP-c5144af1-4d27-4be6-b5e6-c00e0f0ed33e,Cardiology,doctor
+id,name,email,department,role,approved,password,password_hash
+DOC-b77d3579-7fe5-4a84-99e7-b44d4a0d004b,Dr. Madhumita Roy,madhumita.roy@doctors.example.com,General Medicine,doctor,true,Doctor@2026,scrypt$16384$8$1$fvVQ-MVUbjhVFuX-_5s5Tg$osqHjk31qReSawhDV8zL3Ut_7oPD5KCWl4RmO_uF8nm_Gqw5E1s-jNgcKFIQgy6vIp2xGuhBAtHFZ22PSgK5hg
+DOC-4b6d85f9-d4dc-4de7-9c8e-6674500e1b29,Dr. Arindam Basu,arindam.basu@doctors.example.com,Pulmonology,doctor,true,Doctor@2026,scrypt$16384$8$1$IBHepEPFZzXtCwLf7LFsDg$RinHPfpOgHEPE2C1VfcIY-GMoOGMz7uRvLQvlUwk5hB5Pii2HOr33OnTKZXZKNkVkqs4mSaI83jt_F4C2eBf5A
+DOC-5896cd6b-f24b-4803-9331-046662003890,Dr. Rukmini Iyer,rukmini.iyer@doctors.example.com,Family Medicine,doctor,true,Doctor@2026,scrypt$16384$8$1$KEkRagVZ9hqGjGIXrnrNDg$cCRP21OpEQtnjyzrtQQu5RGPKzePOWTWZZsQ87erHpQiUrSu_wkMcNAwffAp5qEkBfmqbR2IlNCwiloFI3HLJA
+DOC-719a887c-dbf2-4599-b23b-b5a1764151f1,Dr. Sayan Ghoshal,sayan.ghoshal@doctors.example.com,Orthopaedics,doctor,true,Doctor@2026,scrypt$16384$8$1$JeZLE0KKrgQLcPgAImUbSg$WNulUpbVgs25sqrfOzqKnnfJL4l2VXf1LrYM4rClwUxcDb0CF0YZk9ZCGQbNKhmHvIVrhkZWGYnoeZnkPpBmAQ
+DOC-72cdb2c3-91e8-4f81-8f7a-a88a06b1fbe7,Dr. Farhan Qureshi,farhan.qureshi@doctors.example.com,Internal Medicine,doctor,true,Doctor@2026,scrypt$16384$8$1$JtJP5graSt0kKiU4jjC4rw$GtJpWJi15cdIsW6H9J0OX8IF9Z0MReeO_fKmlUMSQv6g1lyU7fJq8vQThciDex36oaBStBfpSnMk0jRyzXBmcg
+DOC-a8c55509-5c6f-4a43-9f50-c68d5dc73ee6,Dr. Tanuka Bhattacharya,tanuka.bhattacharya@doctors.example.com,Cardiology,doctor,true,Doctor@2026,scrypt$16384$8$1$oxCmBwdBjzca0tshfpuKlQ$7ATuWFe8Pp2CRdFwR2xZ-5HSd_TZk3vzsYNmOAlnuwGoNVkeRpioYclyWP9C8sBXNWdba5IxQA76TSxXX3cABA

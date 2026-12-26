@@ -3,34 +3,21 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
 import type { AppConfig, Patient } from "@/lib/config/types";
-import { api } from "@/lib/api-client";
-import { notifyError } from "@/lib/client/notify";
 import { showTechNotes } from "@/lib/env";
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 
 type Row = Patient & { consent: boolean };
 
-function fill(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key) =>
-    key in values ? values[key] : match
-  );
-}
-
 export function PatientsTable({
   patients,
-  copy,
-  common
+  copy
 }: {
   patients: Row[];
   copy: AppConfig["pages"]["patients"];
-  common: AppConfig["common"];
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [pending, setPending] = useState<string | null>(null);
-  const [requested, setRequested] = useState<string[]>([]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -42,23 +29,9 @@ export function PatientsTable({
     );
   }, [patients, query]);
 
-  function openPatient(patient: Row) {
-    router.push(`/patients/${patient.id}`);
-  }
-
-  async function requestAccess(patient: Row) {
-    setPending(patient.id);
-    try {
-      await api.requestAccess(patient.id);
-      setRequested((current) => [...current, patient.id]);
-      toast.success(fill(common.toasts.accessRequested, { patient: patient.name }));
-      router.refresh();
-    } catch (error) {
-      notifyError(error, common.errors);
-    } finally {
-      setPending(null);
-    }
-  }
+  const columns = showTechNotes
+    ? copy.headers
+    : copy.headers.filter((_, index) => index !== 3);
 
   return (
     <Card scroll="zoom-in">
@@ -81,10 +54,7 @@ export function PatientsTable({
         <table>
           <thead>
             <tr>
-              {(showTechNotes
-                ? copy.headers
-                : copy.headers.filter((_, index) => index !== 3)
-              ).map((header) => (
+              {columns.map((header) => (
                 <th key={header}>{header}</th>
               ))}
             </tr>
@@ -92,7 +62,7 @@ export function PatientsTable({
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={showTechNotes ? copy.headers.length : copy.headers.length - 1}>
+                <td colSpan={columns.length}>
                   <EmptyState>
                     <strong>{copy.emptyTitle}</strong>
                     <div>{copy.emptyBody}</div>
@@ -112,7 +82,7 @@ export function PatientsTable({
                     ) {
                       return;
                     }
-                    openPatient(patient);
+                    router.push(`/patients/${patient.id}`);
                   }}
                 >
                   <td>
@@ -124,7 +94,7 @@ export function PatientsTable({
                       {patient.summary || copy.conditionFallback}
                     </div>
                   </td>
-                  <td>{patient.age}</td>
+                  <td>{patient.age ?? "—"}</td>
                   {showTechNotes ? (
                     <td>
                       <code>{patient.space}</code>
@@ -132,41 +102,12 @@ export function PatientsTable({
                   ) : null}
                   <td>
                     <div className="inline-actions">
-                      {patient.consent ? (
-                        <Badge variant="success">{copy.consentLabels.granted}</Badge>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline"
-                            disabled={pending === patient.id || requested.includes(patient.id)}
-                            onClick={() => requestAccess(patient)}
-                            aria-label={fill(copy.consentLabels.requestAria, {
-                              patient: patient.name
-                            })}
-                          >
-                            {requested.includes(patient.id)
-                              ? copy.consentLabels.requestSent
-                              : copy.consentLabels.requestAccess}
-                          </button>
-                          <Badge>{copy.consentLabels.revoked}</Badge>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="inline-actions">
+                      <Badge variant="success">{copy.consentLabels.granted}</Badge>
                       <Link
                         href={`/patients/${patient.id}`}
                         className="btn btn-sm btn-outline"
                       >
                         {copy.actions.history}
-                      </Link>
-                      <Link
-                        href={`/patients/${patient.id}/summary`}
-                        className="btn btn-sm btn-primary"
-                      >
-                        {copy.actions.summary}
                       </Link>
                     </div>
                   </td>

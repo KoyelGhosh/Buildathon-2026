@@ -8,14 +8,14 @@ import {
   withApi,
   zodFields
 } from "@/lib/api-helpers";
-import { countVisitsByDoctor } from "@/lib/repositories/clinical";
 import {
+  countVisitsByDoctor,
   deleteDoctor,
   getDoctorByEmail,
   getDoctorById,
-  getHospitalById,
   updateDoctor
 } from "@/lib/repositories/doctors";
+import { hashPassword } from "@/lib/server/password-hash";
 import { doctorPatchSchema } from "@/lib/validation";
 
 export const PATCH = withApi<{ id: string }>(
@@ -37,17 +37,23 @@ export const PATCH = withApi<{ id: string }>(
       return apiError("VALIDATION_FAILED", 400, zodFields(parsed.error));
     }
 
-    if (parsed.data.hospitalId && !(await getHospitalById(parsed.data.hospitalId))) {
-      return apiError("VALIDATION_FAILED", 400, { hospitalId: "Unknown hospital." });
-    }
     if (parsed.data.email) {
       const existing = await getDoctorByEmail(parsed.data.email);
       if (existing && existing.id !== parsedId.id) {
-        return apiError("CONFLICT", 409, { email: "A doctor with this email already exists." });
+        return apiError("CONFLICT", 409, {
+          email: "A doctor with this email already exists."
+        });
       }
     }
 
-    const doctor = await updateDoctor(parsedId.id, parsed.data);
+    const doctor = await updateDoctor(parsedId.id, {
+      name: parsed.data.name,
+      email: parsed.data.email?.trim().toLowerCase(),
+      department: parsed.data.department,
+      role: parsed.data.role,
+      passwordHash: parsed.data.password ? hashPassword(parsed.data.password) : undefined,
+      approved: parsed.data.approved
+    });
     if (!doctor) return apiError("NOT_FOUND", 404);
     return NextResponse.json(doctor);
   }
@@ -71,11 +77,13 @@ export const DELETE = withApi<{ id: string }>(
       });
     }
     if ((await countVisitsByDoctor(parsedId.id)) > 0) {
-      return apiError("CONFLICT", 409, { form: "This doctor has recorded visits and cannot be deleted." });
+      return apiError("CONFLICT", 409, {
+        form: "This doctor has recorded visits and cannot be deleted."
+      });
     }
 
     const deleted = await deleteDoctor(parsedId.id);
-    if (!deleted) return apiError("NOT_FOUND", 404);
+    if (deleted !== "deleted") return apiError("NOT_FOUND", 404);
     return NextResponse.json({ deleted: true });
   }
 );

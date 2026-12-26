@@ -1,29 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import type { AppConfig, Doctor, Hospital, Patient } from "@/lib/config/types";
+import type { AppConfig, Doctor, Patient } from "@/lib/config/types";
 import type { ErrorCopy } from "@/lib/client/notify";
-import { HospitalsTab } from "@/components/admin/HospitalsTab";
+import { PendingDoctors } from "@/components/admin/PendingDoctors";
 import { DoctorsTab } from "@/components/admin/DoctorsTab";
 import { PatientsTab } from "@/components/admin/PatientsTab";
 import { ConsentsTab } from "@/components/admin/ConsentsTab";
 import { ClinicalPanel, type ClinicalMode } from "@/components/admin/ClinicalPanel";
 
-type PendingHospital = {
-  id: string;
-  name: string;
-  code: string;
-  doctorId: string | null;
-  doctorName: string | null;
-  doctorEmail: string | null;
-};
+type ConsentRow = { patientId: string; doctorId: string; granted: boolean };
 
-type ConsentRow = { patientId: string; hospitalId: string; granted: boolean };
-
-type TabKey = "hospitals" | "doctors" | "patients" | "consents" | ClinicalMode;
+type TabKey = "doctors" | "patients" | "consents" | ClinicalMode;
 
 export function AdminDashboard({
-  hospitals,
   pending,
   doctors,
   patients,
@@ -33,8 +23,7 @@ export function AdminDashboard({
   copy,
   errors
 }: {
-  hospitals: Hospital[];
-  pending: PendingHospital[];
+  pending: Doctor[];
   doctors: Doctor[];
   patients: Patient[];
   consents: ConsentRow[];
@@ -53,10 +42,9 @@ export function AdminDashboard({
   copy: AppConfig["pages"]["admin"];
   errors: ErrorCopy;
 }) {
-  const [tab, setTab] = useState<TabKey>("hospitals");
+  const [tab, setTab] = useState<TabKey>("doctors");
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: "hospitals", label: copy.tabs.hospitals },
     { key: "doctors", label: copy.tabs.doctors },
     { key: "patients", label: copy.tabs.patients },
     { key: "consents", label: copy.tabs.consents },
@@ -102,14 +90,15 @@ export function AdminDashboard({
         ))}
       </div>
 
-      {tab === "hospitals" ? (
-        <HospitalsTab hospitals={hospitals} pending={pending} copy={copy} errors={errors} />
-      ) : tab === "doctors" ? (
-        <DoctorsTab doctors={doctors} hospitals={hospitals} copy={copy.doctors} errors={errors} />
+      {tab === "doctors" ? (
+        <>
+          <PendingDoctors pending={pending} copy={copy} errors={errors} />
+          <DoctorsTab doctors={doctors} copy={copy.doctors} errors={errors} />
+        </>
       ) : tab === "patients" ? (
         <PatientsTab patients={patients} copy={copy.patients} errors={errors} />
       ) : tab === "consents" ? (
-        <ConsentsTab patients={patients} hospitals={hospitals} consents={consents} copy={copy.consents} errors={errors} />
+        <ConsentsTab patients={patients} doctors={doctors} consents={consents} copy={copy.consents} errors={errors} />
       ) : (
         <ClinicalPanel mode={tab} patients={consentedPatients} copy={copy.clinical} errors={errors} />
       )}
