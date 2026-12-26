@@ -81,6 +81,8 @@ ADMIN_PASSWORD=
 NEON_DATABASE_URL=
 NEON_DATABASE_URL_UNPOOLED=
 GENIFFY_API_KEY=
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=
 ```
 
 `AUTH_*` and the dev-only admin variables drive sign-in; `PRODUCTION=true` additionally hides developer-only explanatory UI copy. `NEON_DATABASE_URL` (pooled) is used by the app; `NEON_DATABASE_URL_UNPOOLED` (direct) is used only by `scripts/db-run.mjs` setup. `GENIFFY_API_KEY` is read only in `src/lib/memory.ts`; `MEMORY_PROVIDER=auto|geniffy|demo` selects Geniffy, forced Geniffy, or the local demo fallback.
@@ -95,13 +97,13 @@ GENIFFY_API_KEY=
 - UI copy is English only; Bengali and English are supported for voice dictation (`en-IN`/`bn-IN`) and Bengali text is stored verbatim. Full UI translation remains future work.
 - No automated test suite in Phase 1, by request.
 
-## Adding an LLM later
+## Optional LLM helper (OpenRouter)
 
-Not built now. When added:
+Phase 7 adds a narrowly scoped, optional helper in `src/lib/summary.ts` (`assistQuestion`): when `OPENROUTER_API_KEY` is set, it asks OpenRouter (default `openrouter/auto`, override with `OPENROUTER_MODEL`) to interpret a "What do you remember?" question and propose up to four answer-specific follow-up questions from a compact record context (allergies, active medicines, recent test names/dates, last-visit reason/diagnosis; no patient name). It runs in parallel with Geniffy `ask()`.
 
-- It goes behind `src/lib/summary.ts`, so routes and screens do not change.
-- Input: the records and the briefing inside `<memory>` tags, as notes.
-- It only words the summary. Alerts stay in `src/lib/alerts.ts`.
+- The answer itself always comes from Geniffy (or the deterministic fallback), never from OpenRouter.
 - Its output is never saved to PostgreSQL or Geniffy.
-- If it fails, show the code-built summary.
-- Add `LLM_API_KEY` to `.env.example` and tell users their text goes to that provider.
+- Missing key, HTTP error, timeout (6 s) or invalid JSON silently returns null, so deterministic suggested questions/Geniffy answers keep working.
+- Errors log only `{ type: "llm_error", op, status }` with no question or record text.
+- Alerts stay in `src/lib/alerts.ts`; nothing here decides an alert.
+- Going further (wording the summary with an LLM, free-form chat) should follow the same rule: keep it behind `src/lib/summary.ts`, never save its output, keep the code-built summary as fallback, and disclose the provider.

@@ -156,6 +156,8 @@ Set these in `.env.local` (see [`.env.example`](.env.example)):
 | `NEON_DATABASE_URL`, `NEON_DATABASE_URL_UNPOOLED` | App database (pooled) and setup scripts (direct) |
 | `GENIFFY_API_KEY` | Geniffy memory; read only in `src/lib/memory.ts` |
 | `MEMORY_PROVIDER` | `auto` (default), `geniffy` or `demo` |
+| `OPENROUTER_API_KEY` | Optional: question interpretation and answer-specific follow-up suggestions; missing/failed calls silently fall back to deterministic suggestions |
+| `OPENROUTER_MODEL` | Optional: OpenRouter model override (default `openrouter/auto`) |
 | `ADMIN_LOGIN_ENABLED`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Development-only admin sign-in; never enable in production |
 | `PRODUCTION` | `true` in production to hide developer-only explanatory copy |
 
@@ -195,7 +197,7 @@ For Google OAuth, add `http://localhost:3000/api/auth/callback/google` as an aut
 - Hospital-submitted visits stay pending requests until the patient approves them.
 - Only the hospital that created a visit can edit or delete it.
 - No clinical text is logged. Geniffy errors log ids and `requestId` only.
-- Google OAuth sends sign-in identity to Google. Geniffy processes approved visit text on its servers. Voice dictation uses the browser speech service, which may send audio to its provider.
+- Google OAuth sends sign-in identity to Google. Geniffy processes approved visit text on its servers. If `OPENROUTER_API_KEY` is set, a "What do you remember?" question plus a compact record context (allergies, active medicines, recent tests, last-visit reason/diagnosis, no patient name) is sent to OpenRouter for interpretation and suggested follow-ups; the answer itself still comes from Geniffy and nothing from OpenRouter is saved. Voice dictation uses the browser speech service, which may send audio to its provider; "Read answer aloud" uses browser speech synthesis locally.
 - Alerts support the doctor's decision; they do not replace it. The absence of an alert does not mean a prescription is safe.
 
 ## More docs

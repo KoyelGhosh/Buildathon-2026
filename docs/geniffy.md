@@ -79,6 +79,13 @@ A failed memory save never discards the PostgreSQL record. Learning is asynchron
 - Bengali dictation: `src/lib/client/dictation.ts` wraps the Web Speech API with a `lang` parameter. The visit form (reason/diagnosis) and the summary ask box each have an `EN` / `বাংলা` toggle setting `en-IN` or `bn-IN`; transcripts fill the field/input verbatim and no translation or transliteration runs, so Bengali words are saved as typed in visits and facts. `features.voiceDictation` still gates the button.
 - Built-with config: `opencode.json` at the repo root adds the `opencode-geniffy` plugin (`"plugin": ["opencode-geniffy"]`). The per-machine sign-in (`opencode mcp auth geniffy`, then `geniffy login` in a chat) and the screenshot proof are manual Phase 6 items.
 
+## Ask box extras (Phase 7)
+
+- `ask()` results map `why` and `clash` into the answer payload; citations carry source title, kind and date.
+- `askPatientMemory` also calls `searchFull(question)` in parallel (failure-isolated) and returns up to 5 matching episodes, lessons and open intentions as "Related memory".
+- Suggested questions come from PostgreSQL records/intentions deterministically; when `OPENROUTER_API_KEY` is set, the optional OpenRouter helper in `src/lib/summary.ts` adds a question interpretation and up to 4 answer-specific follow-ups. Missing/failed OpenRouter calls fall back silently; Geniffy answers never depend on it.
+- Briefing freshness shows `updatedAt` (newest `learned_at`) or "Still learning" when `unread` turns exist.
+
 ## Visit text
 
 One fact per line, built from `memory.facts` templates in `src/data/config.json` via `buildVisitFactLines()` in `src/lib/visit-facts.ts` (the same templates the visit form previews):
