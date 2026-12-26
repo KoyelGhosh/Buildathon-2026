@@ -25,6 +25,17 @@ import { AlertBox, Badge, Card, Terminal } from "@/components/ui/primitives";
 type SummaryCopy = AppConfig["pages"]["summary"];
 type CommonCopy = AppConfig["common"];
 
+type AskExchange = {
+  id: number;
+  question: string;
+  answer: string;
+  source: string;
+  citations: MemoryCitation[];
+  why: string | null;
+  clash: boolean;
+  related: MemoryBriefingPart[];
+};
+
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key) =>
     key in values ? String(values[key]) : match
@@ -224,6 +235,9 @@ export function SummaryPanel({
   const [speechState, setSpeechState] = useState<"idle" | "speaking" | "paused">("idle");
   const dictationRef = useRef<DictationSession | null>(null);
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [thread, setThread] = useState<AskExchange[]>([]);
+  const [currentExchangeId, setCurrentExchangeId] = useState<number | null>(null);
+  const exchangeIdRef = useRef(0);
 
   function stopDictation() {
     dictationRef.current?.stop();
@@ -273,9 +287,16 @@ export function SummaryPanel({
         ? await api.getOwnSummary(reason)
         : await api.getSummary(patient.id, reason);
       setSummary(next);
+      setAnswer("");
+      setAnswerSource(next.source);
+      setCitations([]);
+      setAnswerWhy(null);
+      setAnswerClash(false);
       setAnswerInterpretation(null);
       setAnswerSuggestions([]);
       setAnswerRelated([]);
+      setThread([]);
+      setCurrentExchangeId(null);
       toast.success(fill(common.toasts.briefingGenerated, { cue: reason }));
     } catch (error) {
       notifyError(error, common.errors);
@@ -311,6 +332,21 @@ export function SummaryPanel({
       setAnswerInterpretation(result.interpretation ?? null);
       setAnswerSuggestions(result.suggestions ?? []);
       setAnswerRelated(result.related ?? []);
+      const id = ++exchangeIdRef.current;
+      setCurrentExchangeId(id);
+      setThread((previous) => [
+        ...previous,
+        {
+          id,
+          question: text,
+          answer: result.answer,
+          source: result.source,
+          citations: result.citations ?? [],
+          why: result.why ?? null,
+          clash: Boolean(result.clash),
+          related: result.related ?? []
+        }
+      ]);
       toast.success(
         showTechNotes ? common.toasts.memoryQueried : common.toasts.memoryQueriedPlain
       );
@@ -334,6 +370,7 @@ export function SummaryPanel({
   const whyText = answerWhy
     ? (copy.memoryWhy as Record<string, string>)[answerWhy] ?? null
     : null;
+  const priorExchanges = thread.filter((item) => item.id !== currentExchangeId);
 
   function toggleSpeech() {
     if (!answer.trim()) return;
@@ -415,7 +452,7 @@ export function SummaryPanel({
 
   return (
     <div className="stack">
-      <Card scroll="zoom-in">
+      <Card scroll="zoom-in" className="summary-cue-card">
         <div className="card-body">
           <div className="inline-actions summary-cue-row" style={{ justifyContent: "space-between" }}>
             <div className="form-group summary-cue-field">
@@ -507,6 +544,13 @@ export function SummaryPanel({
               </div>
             ) : null}
             <div className="read-row">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline no-print"
+                onClick={() => window.print()}
+              >
+                {copy.printLabel}
+              </button>
               {showTechNotes ? (
                 <span className="card-desc">
                   {copy.spaceLabel}: <code>{patient.space}</code>
@@ -527,7 +571,7 @@ export function SummaryPanel({
           </div>
         </Card>
 
-        <Card hover>
+        <Card hover className="summary-ask-card">
           <div className="card-header">
             <h2 className="card-title">{copy.askTitle}</h2>
             <p className="card-desc">{copy.askDescription}</p>
@@ -668,6 +712,16 @@ export function SummaryPanel({
               ))}
             </div>
             <Terminal className="briefing-terminal">
+              {priorExchanges.length ? (
+                <div className="ask-thread">
+                  {priorExchanges.map((item) => (
+                    <div key={item.id} className="thread-item">
+                      <div className="thread-question">{item.question}</div>
+                      <div className="thread-answer">{item.answer}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               <div className="muted" style={{ marginBottom: "0.25rem" }}>
                 {answerSource}
               </div>
