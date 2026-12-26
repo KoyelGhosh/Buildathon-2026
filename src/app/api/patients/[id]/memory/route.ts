@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   apiError,
+  enforceMemoryRateLimit,
   parseIdParam,
   readJsonBody,
   requireApiConsent,
@@ -27,6 +28,10 @@ export const POST = withApi<{ id: string }>(
     if (!(await getPatient(parsedId.id))) return apiError("NOT_FOUND", 404);
     const denied = await requireApiConsent(result.hospital.hospitalId, parsedId.id);
     if (denied) return denied;
+    const limited = enforceMemoryRateLimit(
+      `hospital:${result.hospital.hospitalId}:${parsedId.id}`
+    );
+    if (limited) return limited;
 
     const body = await readJsonBody(request);
     if (body.error) return body.error;

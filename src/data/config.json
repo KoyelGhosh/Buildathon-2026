@@ -110,6 +110,7 @@
       "NOT_FOUND": "The requested record was not found.",
       "VALIDATION_FAILED": "Please check the highlighted fields and try again.",
       "MEMORY_UNAVAILABLE": "Memory is temporarily unavailable.",
+      "RATE_LIMITED": "Too many memory questions. Please wait a minute and try again.",
       "UNKNOWN": "Something went wrong. Please try again."
     },
     "toasts": {
@@ -976,6 +977,7 @@
       "speakingLabel": "Reading answer aloud…",
       "speechPausedLabel": "Reading paused",
       "relatedTitle": "Related memory",
+      "printLabel": "Print summary",
       "quickQuestions": [
         "What allergies and recent blood tests does this patient have?",
         "What treatment was given at the last visit?",
@@ -1189,6 +1191,7 @@
   "features": {
     "demoPresets": true,
     "photoExtraction": false,
-    "voiceDictation": true
+    "voiceDictation": true,
+    "llmAssist": true
   }
 }

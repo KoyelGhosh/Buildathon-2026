@@ -7,6 +7,29 @@ import { idSchema } from "@/lib/validation";
 
 const MAX_BODY_BYTES = 32 * 1024;
 
+const memoryRateHits = new Map<string, number[]>();
+const MEMORY_RATE_LIMIT = 15;
+const MEMORY_RATE_WINDOW_MS = 60_000;
+
+/** Simple per-key in-process throttle for paid memory questions. */
+export function enforceMemoryRateLimit(key: string): NextResponse | null {
+  const now = Date.now();
+  const hits = (memoryRateHits.get(key) ?? []).filter(
+    (time) => now - time < MEMORY_RATE_WINDOW_MS
+  );
+  if (hits.length >= MEMORY_RATE_LIMIT) return apiError("RATE_LIMITED", 429);
+  hits.push(now);
+  memoryRateHits.set(key, hits);
+  if (memoryRateHits.size > 1000) {
+    for (const [entryKey, times] of memoryRateHits) {
+      if (!times.length || now - times[times.length - 1] >= MEMORY_RATE_WINDOW_MS) {
+        memoryRateHits.delete(entryKey);
+      }
+    }
+  }
+  return null;
+}
+
 export type ApiLogContext = {
   requestId: string;
   doctorId?: string;

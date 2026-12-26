@@ -137,6 +137,7 @@ export async function assistQuestion(
   question: string,
   records: PatientRecordSet
 ): Promise<QuestionAssist | null> {
+  if (!getConfig().features.llmAssist) return null;
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) return null;
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   apiError,
+  enforceMemoryRateLimit,
   readJsonBody,
   requireApiPatient,
   withApi,
@@ -15,6 +16,9 @@ import { memoryInputSchema } from "@/lib/validation";
 export const POST = withApi("/api/patient/memory", async (request, _context, log) => {
   const result = await requireApiPatient(log);
   if (result.error) return result.error;
+
+  const limited = enforceMemoryRateLimit(`patient:${result.patient.id}`);
+  if (limited) return limited;
 
   const body = await readJsonBody(request);
   if (body.error) return body.error;
