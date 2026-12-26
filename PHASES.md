@@ -137,7 +137,7 @@ Every item is tagged so nobody picks a risky one first:
 - [x] **[SAFE]** Query interpretation strip: show what the question was understood as (reuse `memory.ask.intents` keywords and/or citations). Keyword matching can mislabel free-form questions, so present it softly or skip it. A free-form interpretation needs an LLM later only behind `src/lib/summary.ts` per `docs/architecture.md`; not required now. (Implemented as optional OpenRouter helper in `summary.ts`; absent on missing key/failure, deterministic questions still shown.)
 - [x] **[SAFE]** Staged loading plus component-level answer cache: show "Reading memory / Checking sources / Writing answer", keep the previous answer visible while asking, cache recent Q/A in component state, disable quick questions while a question runs. Do not regress the existing stale-answer clearing on retry. (Implemented staged status and keeping the previous answer visible; state cache and full cache of Q/A not added.)
 - [x] **[SAFE]** "Memory covers / updating" indicator from `briefingFull()` (`unread`, newest source date) so the async learning delay is visible instead of looking broken. Handle missing fields as null; read-only.
-- [ ] **[CARE]** Session-only Q/A thread (mini chat) in the ask box; store nothing new server-side by default. Persisting a conversation to Geniffy (`session().save()`) must not happen without patient approval.
+- [x] **[CARE]** Session-only Q/A thread (mini chat) in the ask box; store nothing new server-side by default. Persisting a conversation to Geniffy (`session().save()`) must not happen without patient approval. (Implemented client-side: earlier completed exchanges render in an "ask-thread" above the latest answer, cleared on new briefing; no server writes.)
 - [x] **[SAFE]** Spoken answers (browser `speechSynthesis`, EN/BN) and Bengali copy for the ask box labels/empty states. Additive; browser support varies. ("Read answer aloud" implemented using the selected EN/BN dictation language; Bengali ask-box copy still pending, existing Bengali quick-question remains.)
 - [x] **[CARE]** Related-memory panel via `searchFull()`: matching episodes, lessons and open intentions for the current question below the answer. Adds a read per question (free, read-only) and latency; run it failure-isolated so the ask answer never breaks if it fails. (Runs in parallel with `ask()` and catches its own failure.)
 - [ ] **[CARE]** Mark follow-up done/dropped via `setIntention()` from the summary "Next steps / Follow-ups" list. This writes to Geniffy memory, so define who may mark a promise done (hospital vs patient) and handle failure before building.
@@ -156,9 +156,15 @@ Every item is tagged so nobody picks a risky one first:
 - [ ] **[CARE]** Extend code-decided alerts in `src/lib/alerts.ts`: duplicate-therapy detection, drug-class cross-reactivity beyond exact allergy match, stale-test threshold, active medicine without indication. Safety-critical: false positives or negatives change demo alerts. Add only rules with explicit test cases; never decided by Geniffy.
 - [ ] **[CARE]** Patient portal follow-up due list from Geniffy intentions (`due` / `overdue`) and recent-test reminders. Read-only, but handle the memory-unavailable fallback.
 - [ ] **[CARE]** Cross-hospital visit timeline and lab test trends (e.g. Hb, WBC, platelets over time) built from PostgreSQL on the patient profile. Modest scope; may touch repository queries.
-- [ ] **[SAFE]** Printable 30-second summary export (PostgreSQL facts + alerts + memory notes) for the doctor. Additive view; keep alerts and memory notes separated.
+- [x] **[SAFE]** Printable 30-second summary export (PostgreSQL facts + alerts + memory notes) for the doctor. Additive view; keep alerts and memory notes separated. (Implemented as a "Print summary" button + print CSS that hides nav/footer/background/ask/cue cards; alerts and memory notes remain separate.)
 - [ ] **[SAFE]** Full Bengali UI copy for the summary and patient portal (beyond the current key headings and dictation). Config/strings only; tedious but technically safe.
 - [ ] **[DESIGN FIRST]** Per-visit memory sync visibility (learned vs "Memory updating" vs failed) and an optimistic retry queue when Geniffy is temporarily unavailable. Status display is fine; a reliable retry queue needs persistence/job infrastructure and is overengineering right now.
+
+### Additional harmless upgrades (26 Dec 2026, done)
+
+- [x] **[SAFE]** In-process rate limit on both memory ask endpoints: 15 questions/minute per hospital+patient (hospital route) or per patient (own route); returns `429 RATE_LIMITED` and logs no clinical text.
+- [x] **[SAFE]** `features.llmAssist` boolean in `src/data/config.json` + schema: when false, OpenRouter interpretation/suggestions are disabled even if `OPENROUTER_API_KEY` is set; default true.
+- [x] **[SAFE]** Print-friendly summary (`Print summary` button + `@media print` rules hiding nav/footer/backdrop/ask/cue cards and forcing reveal elements visible).
 
 ### Suggested order
 

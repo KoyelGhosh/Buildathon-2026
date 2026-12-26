@@ -110,6 +110,7 @@ Errors use this shape:
 | 403 | `PENDING_APPROVAL` | Signed-in hospital whose account is not approved yet |
 | 404 | `NOT_FOUND` | Patient, visit, medicine, request or hospital does not exist (or belongs to someone else) |
 | 409 | `CONFLICT` | Duplicate hospital code/doctor email/hospital login email, a pending approval request already exists for this patient + hospital + kind, a request was already decided, or a delete/approve/reject is blocked by existing records |
+| 429 | `RATE_LIMITED` | More than 15 memory questions per minute for the same hospital+patient or patient |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `DB_UNAVAILABLE` | Database connection or configuration failure |
 | 503 | `MEMORY_UNAVAILABLE` | Forced-Geniffy memory call failed (e.g. export when `MEMORY_PROVIDER=geniffy`) |

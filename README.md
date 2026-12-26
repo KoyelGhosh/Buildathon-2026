@@ -156,7 +156,7 @@ Set these in `.env.local` (see [`.env.example`](.env.example)):
 | `NEON_DATABASE_URL`, `NEON_DATABASE_URL_UNPOOLED` | App database (pooled) and setup scripts (direct) |
 | `GENIFFY_API_KEY` | Geniffy memory; read only in `src/lib/memory.ts` |
 | `MEMORY_PROVIDER` | `auto` (default), `geniffy` or `demo` |
-| `OPENROUTER_API_KEY` | Optional: question interpretation and answer-specific follow-up suggestions; missing/failed calls silently fall back to deterministic suggestions |
+| `OPENROUTER_API_KEY` | Optional: question interpretation and answer-specific follow-up suggestions; missing/failed calls silently fall back to deterministic suggestions (`features.llmAssist` in `src/data/config.json` disables it even with a key) |
 | `OPENROUTER_MODEL` | Optional: OpenRouter model override (default `openrouter/auto`) |
 | `ADMIN_LOGIN_ENABLED`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Development-only admin sign-in; never enable in production |
 | `PRODUCTION` | `true` in production to hide developer-only explanatory copy |

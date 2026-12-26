@@ -103,7 +103,8 @@ Phase 7 adds a narrowly scoped, optional helper in `src/lib/summary.ts` (`assist
 
 - The answer itself always comes from Geniffy (or the deterministic fallback), never from OpenRouter.
 - Its output is never saved to PostgreSQL or Geniffy.
-- Missing key, HTTP error, timeout (6 s) or invalid JSON silently returns null, so deterministic suggested questions/Geniffy answers keep working.
+- Missing key, `features.llmAssist: false` in `src/data/config.json`, HTTP error, timeout (6 s) or invalid JSON silently returns null, so deterministic suggested questions/Geniffy answers keep working.
+- Both memory ask endpoints throttle to 15 questions/minute per hospital+patient or per patient (`429 RATE_LIMITED`), using an in-process map in `src/lib/api-helpers.ts`.
 - Errors log only `{ type: "llm_error", op, status }` with no question or record text.
 - Alerts stay in `src/lib/alerts.ts`; nothing here decides an alert.
 - Going further (wording the summary with an LLM, free-form chat) should follow the same rule: keep it behind `src/lib/summary.ts`, never save its output, keep the code-built summary as fallback, and disclose the provider.

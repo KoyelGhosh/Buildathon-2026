@@ -81,6 +81,8 @@ A failed memory save never discards the PostgreSQL record. Learning is asynchron
 
 ## Ask box extras (Phase 7)
 
+- The ask box keeps a client-side thread of earlier completed Q/A exchanges for the current session (no server persistence); "Print summary" hides it along with the ask controls.
+- Each memory ask endpoint is throttled in-process (15 questions/minute per hospital+patient or patient, `429 RATE_LIMITED`).
 - `ask()` results map `why` and `clash` into the answer payload; citations carry source title, kind and date.
 - `askPatientMemory` also calls `searchFull(question)` in parallel (failure-isolated) and returns up to 5 matching episodes, lessons and open intentions as "Related memory".
 - Suggested questions come from PostgreSQL records/intentions deterministically; when `OPENROUTER_API_KEY` is set, the optional OpenRouter helper in `src/lib/summary.ts` adds a question interpretation and up to 4 answer-specific follow-ups. Missing/failed OpenRouter calls fall back silently; Geniffy answers never depend on it.
