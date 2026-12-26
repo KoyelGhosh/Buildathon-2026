@@ -352,8 +352,28 @@ export function SummaryPanel({
       setSpeechState("speaking");
       return;
     }
+    const parts: string[] = [answer.trim()];
+    if (whyText) parts.push(whyText);
+    if (answerClash) parts.push(copy.memoryClash);
+    if (citations.length) {
+      parts.push(`${copy.citationsTitle}.`);
+      for (const citation of citations) {
+        const meta = [citation.title, citation.date, citation.kind]
+          .filter(Boolean)
+          .join(", ");
+        parts.push([meta, citation.text].filter(Boolean).join(". "));
+      }
+    }
+    if (answerRelated.length) {
+      parts.push(`${copy.relatedTitle}.`);
+      for (const item of answerRelated) {
+        parts.push([item.text, item.meta].filter(Boolean).join(". "));
+      }
+    }
+    const speechText = parts.filter((part) => part && part.trim()).join("\n\n");
+    if (!speechText) return;
     synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(answer);
+    const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = dictLang;
     utterance.onend = () => {
       if (speechUtteranceRef.current === utterance) {

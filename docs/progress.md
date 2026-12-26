@@ -59,6 +59,8 @@
 
 - Read-aloud transport (26 Dec 2026): ask box now shows a dedicated speech bar when an answer exists with play/pause toggle, stop button, animated equalizer bars (active while speaking, paused when paused, reduced-motion fallback), and status label; speech stops automatically when asking/generating/leaving the page, and uses the selected EN/BN language. Verified `npm run typecheck`, `npm run lint`, `npm run build` clean.
 
+- Read-aloud reads the full reply (26 Dec 2026): speech text now combines the answer, `why`/`clash` notes, "Based on" citations (source title/date/kind + memory text) and related memory items, not just the answer line. Verified `npm run typecheck`, `npm run lint`, `npm run build` clean.
+
 ## Next
 - Phase 7 upgrades planned in `PHASES.md` (PLANNED, not implemented; items risk-labelled SAFE / CARE / DESIGN FIRST, start with the SAFE batch): summary/ask-box upgrades (honest `why`/`clash` answer states, richer citations, deterministic suggested follow-ups, interpretation strip, staged loading, session-only thread, updating indicator), deeper Geniffy depth (`searchFull`, `setIntention`, live refresh via `changes()`, `addFile()` photo capture, sections, usage meter, optional graph/health), and deterministic clinical upgrades (extended alerts, follow-up due list, timeline/trends, printable summary, Bengali UI, memory retry queue).
 - Verify Google OAuth end to end on the deployed origin (authorized redirect URI must match) and confirm the same Google email reuses one patient row.
