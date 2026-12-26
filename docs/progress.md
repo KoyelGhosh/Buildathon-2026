@@ -52,6 +52,7 @@
 - Set team name to Qubits in `docs/ppt-context.md` and the README Team section and footer; synced the YouTube demo link (`https://www.youtube.com/watch?v=0UvIn9dlIX0`) from the README into `docs/ppt-context.md` (20 Dec 2026).
 
 ## Next
+- Phase 7 upgrades planned in `PHASES.md` (PLANNED, not implemented; items risk-labelled SAFE / CARE / DESIGN FIRST, start with the SAFE batch): summary/ask-box upgrades (honest `why`/`clash` answer states, richer citations, deterministic suggested follow-ups, interpretation strip, staged loading, session-only thread, updating indicator), deeper Geniffy depth (`searchFull`, `setIntention`, live refresh via `changes()`, `addFile()` photo capture, sections, usage meter, optional graph/health), and deterministic clinical upgrades (extended alerts, follow-up due list, timeline/trends, printable summary, Bengali UI, memory retry queue).
 - Verify Google OAuth end to end on the deployed origin (authorized redirect URI must match) and confirm the same Google email reuses one patient row.
 - Phase 6 manual submission items only: OpenCode Geniffy sign-in + MCP screenshot/clip proof, 3-minute demo video, developer feedback form (plus Bengali voice check and live-final rehearsal).
 

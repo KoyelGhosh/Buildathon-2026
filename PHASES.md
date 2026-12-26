@@ -115,3 +115,69 @@ Next (teammate-owned) — do the whole DB wireup, not just the SQL files:
 - [ ] Developer feedback form. (manual)
 
 Deadline 19 Dec 2026; no new features after Phase 5 sign-off.
+
+## Phase 7: Post-submission upgrades (PLANNED — not implemented)
+
+- Status: planned only; none of this is built yet. Phase 6 and the Phase 6 manual/submission items are done. All hard rules still apply: PostgreSQL is the exact record, alerts stay code-decided in `src/lib/alerts.ts`, only `src/lib/memory.ts` imports `geniffy`, session and consent checks run before every Geniffy call, fictional patients only, and memory/visit text is never logged.
+- Goal: make the summary / "What do you remember?" flow feel like a smart clinical assistant without adding an LLM dependency or new packages, and deepen Geniffy usage where the SDK already exposes capability the app does not use yet.
+
+### Risk labels
+
+Every item is tagged so nobody picks a risky one first:
+
+- **[SAFE]**: additive and easy to revert; no schema, auth, consent, or save/correct/forget changes. Do these first.
+- **[CARE]**: touches shared behaviour, adds a Geniffy write, or is safety-critical; needs explicit design and checks before building.
+- **[DESIGN FIRST]**: larger scope or new infrastructure; overengineering risk at the current stage. Do not start without a design pass and a strong reason.
+
+### Workstream A: Summary / ask-box upgrades (no new dependency, no external LLM)
+
+- [ ] **[SAFE]** Honest answer states: map the `ask()` result's `why` (`never_told`, `forgotten`, `out_of_date`, `held`) and `clash` through `askPatientMemory` / `MemoryAnswerPayload` (currently dropped) and render them in `SummaryPanel` ("not recorded yet", "memory disagrees", etc.).
+- [ ] **[SAFE]** Richer citations: show source title, date and hospital per citation instead of plain text bullets. Check which fields the SDK actually returns first.
+- [ ] **[SAFE]** Dynamic suggested follow-ups: build simple suggested questions deterministically from the patient's PostgreSQL records and latest answer/citations (allergy, recent test, follow-up due), replacing or augmenting the static `pages.summary.quickQuestions`; clicking a suggestion runs it. Keep it to simple rules, not a suggestion engine.
+- [ ] **[SAFE]** Query interpretation strip: show what the question was understood as (reuse `memory.ask.intents` keywords and/or citations). Keyword matching can mislabel free-form questions, so present it softly or skip it. A free-form interpretation needs an LLM later only behind `src/lib/summary.ts` per `docs/architecture.md`; not required now.
+- [ ] **[SAFE]** Staged loading plus component-level answer cache: show "Reading memory / Checking sources / Writing answer", keep the previous answer visible while asking, cache recent Q/A in component state, disable quick questions while a question runs. Do not regress the existing stale-answer clearing on retry.
+- [ ] **[SAFE]** "Memory covers / updating" indicator from `briefingFull()` (`unread`, newest source date) so the async learning delay is visible instead of looking broken. Handle missing fields as null; read-only.
+- [ ] **[CARE]** Session-only Q/A thread (mini chat) in the ask box; store nothing new server-side by default. Persisting a conversation to Geniffy (`session().save()`) must not happen without patient approval.
+- [ ] **[SAFE]** Spoken answers (browser `speechSynthesis`, EN/BN) and Bengali copy for the ask box labels/empty states. Additive; browser support varies.
+- [ ] **[CARE]** Related-memory panel via `searchFull()`: matching episodes, lessons and open intentions for the current question below the answer. Adds a read per question (free, read-only) and latency; run it failure-isolated so the ask answer never breaks if it fails.
+- [ ] **[CARE]** Mark follow-up done/dropped via `setIntention()` from the summary "Next steps / Follow-ups" list. This writes to Geniffy memory, so define who may mark a promise done (hospital vs patient) and handle failure before building.
+
+### Workstream B: Deeper Geniffy depth
+
+- [ ] **[DESIGN FIRST]** Live summary refresh: poll with `briefingFull()`'s cursor and `changes(cursor)` while the summary is open; when a newly approved visit is learned, show "Memory updated — refresh" and swap the briefing in. Polling/cursor state is extra infrastructure for marginal value; optional wow-factor only.
+- [ ] **[DESIGN FIRST]** Prescription / lab-photo capture via `addFile()` into a draft visit. Needs upload, storage, privacy handling and a new approval path. Must preserve the Phase 4 rule that hospital-written records stay `approval_requests` until the patient approves; the patient-upload path needs an explicit design decision before building.
+- [ ] **[DESIGN FIRST]** Custom profile sections via `sections.create()` instead of the current hard-coded topic grouping in `MemoryProfileCard`. Current local grouping and fallback already work; low gain for the risk.
+- [ ] **[CARE]** Dev/admin-only Geniffy `usage()` meter (plan state, answers used vs included, waiting tokens); never patient-facing. Harmless if hidden from patients; low value.
+- [ ] **[DESIGN FIRST]** Optional showcase: `graph()` (conditions/medicines/tests connections) and `memoryHealth()` on the patient profile or dev/admin dashboard. Optional extras, not next todos.
+- [ ] **[DESIGN FIRST]** Conversation capture via `wrap` / `session().save()` only if an external LLM chat layer is added later.
+
+### Workstream C: Clinical / deterministic upgrades (no model)
+
+- [ ] **[CARE]** Extend code-decided alerts in `src/lib/alerts.ts`: duplicate-therapy detection, drug-class cross-reactivity beyond exact allergy match, stale-test threshold, active medicine without indication. Safety-critical: false positives or negatives change demo alerts. Add only rules with explicit test cases; never decided by Geniffy.
+- [ ] **[CARE]** Patient portal follow-up due list from Geniffy intentions (`due` / `overdue`) and recent-test reminders. Read-only, but handle the memory-unavailable fallback.
+- [ ] **[CARE]** Cross-hospital visit timeline and lab test trends (e.g. Hb, WBC, platelets over time) built from PostgreSQL on the patient profile. Modest scope; may touch repository queries.
+- [ ] **[SAFE]** Printable 30-second summary export (PostgreSQL facts + alerts + memory notes) for the doctor. Additive view; keep alerts and memory notes separated.
+- [ ] **[SAFE]** Full Bengali UI copy for the summary and patient portal (beyond the current key headings and dictation). Config/strings only; tedious but technically safe.
+- [ ] **[DESIGN FIRST]** Per-visit memory sync visibility (learned vs "Memory updating" vs failed) and an optimistic retry queue when Geniffy is temporarily unavailable. Status display is fine; a reliable retry queue needs persistence/job infrastructure and is overengineering right now.
+
+### Suggested order
+
+1. Safe batch: answer states (`why`/`clash`), richer citations, staged loading, updating indicator.
+2. Safe follow-up: simple suggested follow-ups.
+3. Care item: `searchFull()` related recalls, failure-isolated.
+4. Only with deliberate design and time: `setIntention()`, alert rule expansion, timeline, printable summary, Bengali copy.
+5. Leave `[DESIGN FIRST]` items (`addFile`, live polling, retry queue, sections, graph/health, conversation capture) untouched unless they become a real requirement.
+
+### Done when
+
+- The ask box shows honest empty/clash states, richer citations, generated follow-ups, interpretation and staged loading without a new dependency or external LLM.
+- Suggested questions come from the patient's records and never invent facts; `ask()` answers still cite memory and never write to PostgreSQL or Geniffy.
+- Every new Geniffy call is consent-gated and scoped to the patient's own `patient_<id>` space, with fallback behaviour preserved.
+- Alerts remain purely deterministic from PostgreSQL; typecheck, lint and build are clean; docs and `docs/progress.md` are updated.
+
+### Non-goals
+
+- No new submission tasks; Phase 6 manual items are already done.
+- No replacing PostgreSQL as the record of truth or letting Geniffy decide alerts.
+- No auto-saving ask conversations into memory without patient approval.
+- No external LLM required; free-form interpretation/chat wording stays optional and behind `src/lib/summary.ts`.
